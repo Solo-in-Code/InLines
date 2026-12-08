@@ -1,0 +1,53 @@
+//! In Lines for Linux — GTK 4 / libadwaita.
+//!
+//! The Rust core is linked directly (no FFI). Secrets live in the Secret
+//! Service (GNOME Keyring, KWallet) through `oo7`; inside Flatpak, `oo7`
+//! uses the sandboxed keyring through the Secret portal.
+
+mod secrets;
+mod ui;
+
+use std::sync::OnceLock;
+
+use adw::prelude::*;
+
+pub const APP_ID: &str = "app.inlines.InLines";
+
+static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+
+pub fn runtime() -> &'static tokio::runtime::Runtime {
+    RUNTIME.get_or_init(|| {
+        tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .thread_name("inlines")
+            .enable_all()
+            .build()
+            .unwrap_or_else(|e| {
+                eprintln!("cannot start the async runtime: {e}");
+                std::process::exit(1)
+            })
+    })
+}
+
+/// Run a future on the Tokio runtime and await its result from the GTK
+/// main loop.
+pub async fn bg<T, F>(fut: F) -> Option<T>
+where
+    T: Send + 'static,
+    F: std::future::Future<Output = T> + Send + 'static,
+{
+    let (tx, rx) = async_channel::bounded(1);
+    runtime().spawn(async move {
+        let _ = tx.send(fut.await).await;
+    });
+    rx.recv().await.ok()
+}
+
+fn main() -> gtk::glib::ExitCode {
+    tracing_subscriber::fmt()
+        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
+        .init();
+    let app = adw::Application::builder().application_id(APP_ID).build();
+    app.connect_activate(ui::activate);
+    app.run()
+}

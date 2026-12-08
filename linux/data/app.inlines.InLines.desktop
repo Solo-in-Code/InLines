@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=In Lines
+GenericName=KeePass Sync
+Comment=Securely synchronize KeePass databases between your devices
+Exec=inlines-gtk
+Icon=app.inlines.InLines
+Terminal=false
+Type=Application
+Categories=Utility;Security;Network;GTK;
+Keywords=keepass;kdbx;password;sync;post-quantum;
+StartupNotify=true
