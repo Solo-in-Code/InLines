@@ -1,10 +1,11 @@
-# Flatpak manifest. Build with:
-#   flatpak-builder --user --install build linux/app.inlines.InLines.yml
-# Vendored crates (cargo-sources.json) are generated with
-# flatpak-cargo-generator.py from the workspace Cargo.lock.
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Flatpak manifest. Built by .github/workflows/linux.yml; locally:
+#   python3 flatpak-cargo-generator.py Cargo.lock -o linux/cargo-sources.json
+#   flatpak-builder --user --install --force-clean --install-deps-from=flathub build linux/app.inlines.InLines.yml
+# (flatpak-cargo-generator.py is in https://github.com/flatpak/flatpak-builder-tools, folder cargo/.)
 app-id: app.inlines.InLines
 runtime: org.gnome.Platform
-runtime-version: "47"
+runtime-version: "49"
 sdk: org.gnome.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
@@ -15,23 +16,30 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Folders are chosen through the file-chooser portal; no broad
-  # filesystem access is requested.
-  # Secrets: oo7 uses the Secret portal inside the sandbox.
+  # Folders are chosen through the file-chooser portal: no broad filesystem
+  # access. Keys are kept through the Secret portal (oo7).
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   env:
     CARGO_HOME: /run/build/inlines/cargo
+    CARGO_NET_OFFLINE: "true"
 modules:
   - name: inlines
     buildsystem: simple
     build-commands:
-      - cargo --offline build --release -p inlines-gtk
+      - cargo --offline build --release --locked -p inlines-gtk
       - install -Dm755 target/release/inlines-gtk /app/bin/inlines-gtk
       - install -Dm644 linux/data/app.inlines.InLines.desktop /app/share/applications/app.inlines.InLines.desktop
       - install -Dm644 linux/data/app.inlines.InLines.metainfo.xml /app/share/metainfo/app.inlines.InLines.metainfo.xml
-      - install -Dm644 Branding/inlines-icon.svg /app/share/icons/hicolor/scalable/apps/app.inlines.InLines.svg
+      - cp -r linux/data/icons /app/share/
     sources:
       - type: dir
         path: ..
+        skip:
+          - target
+          - android
+          - apple
+          - windows
+          - build
+          - .flatpak-builder
       - cargo-sources.json

@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds the Linux test app, like the Android workflow, as two artifacts:
+#   inlines-linux-flatpak  InLines.flatpak, for any distribution:
+#                          flatpak install --user InLines.flatpak
+#   inlines-linux-x86_64   a tarball with the app and the CLI for Ubuntu 24.04+,
+#                          Debian 13+, Fedora 40+: tar xf …; ./install.sh
+name: Linux
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tarball:
+    name: App + CLI tarball (x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: System packages
+        run: sudo apt-get update -q && sudo apt-get install -y -q libgtk-4-dev libadwaita-1-dev
+      - name: Build (release)
+        run: cargo build --release --locked -p inlines-gtk -p inlines-cli
+      - name: Package
+        run: |
+          d=InLines-linux-x86_64
+          mkdir -p $d/bin $d/share/applications $d/share/metainfo
+          cp target/release/inlines-gtk target/release/inlines $d/bin/
+          cp linux/data/app.inlines.InLines.desktop $d/share/applications/
+          cp linux/data/app.inlines.InLines.metainfo.xml $d/share/metainfo/
+          cp -r linux/data/icons $d/share/
+          cp linux/install.sh LICENSE APP_STORE_EXCEPTION.md $d/
+          cp linux/README.md $d/README.md
+          tar czf $d.tar.gz $d
+          sha256sum $d.tar.gz | tee $d.tar.gz.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inlines-linux-x86_64
+          path: |
+            InLines-linux-x86_64.tar.gz
+            InLines-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
+
+  cargo-sources:
+    name: Vendor Rust crates for Flatpak
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: flatpak/flatpak-builder-tools
+          ref: 9d86d336a39b9af38b86f114b6ce5820fe260f91
+          path: flatpak-builder-tools
+          persist-credentials: false
+      - name: Generate cargo-sources.json from Cargo.lock
+        run: |
+          pip install --quiet aiohttp toml tomlkit
+          python3 flatpak-builder-tools/cargo/flatpak-cargo-generator.py Cargo.lock -o cargo-sources.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cargo-sources
+          path: cargo-sources.json
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak bundle (x86_64)
+    needs: cargo-sources
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cargo-sources
+          path: linux
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@79327416609af08178ad73b352877e51450790b3 # v6.8
+        with:
+          bundle: InLines.flatpak
+          manifest-path: linux/app.inlines.InLines.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+          upload-artifact: false
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inlines-linux-flatpak
+          path: InLines.flatpak
+          if-no-files-found: error
