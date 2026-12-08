@@ -1,0 +1,18 @@
+[package]
+name = "inlines-cli"
+description = "In Lines: headless daemon and command-line client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "inlines"
+path = "src/main.rs"
+
+[dependencies]
+inlines-core.workspace = true
+tokio = { workspace = true, features = ["signal"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true

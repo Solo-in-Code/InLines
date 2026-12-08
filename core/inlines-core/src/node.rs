@@ -1134,11 +1134,12 @@ async fn run_session(
         close: Arc::new(Notify::new()),
     };
     let pid = peer.device_id;
-    {
+    let replaced = {
         let mut st = inner.state.lock().await;
         if st.run.is_none() {
             return Err(Error::NotRunning);
         }
+        let mut replaced = false;
         if let Some(existing) = st.sessions.get(&pid) {
             // Simultaneous connections: both sides keep the one opened by
             // the device with the smaller ID.
@@ -1147,6 +1148,7 @@ async fn run_session(
                 return Ok(());
             }
             existing.close.notify_one();
+            replaced = true;
         }
         st.sessions.insert(pid, handle.clone());
         st.joining.remove(&pid);
@@ -1157,8 +1159,11 @@ async fn run_session(
                 let _ = inner.save_config(&cfg);
             }
         }
+        replaced
+    };
+    if !replaced {
+        inner.emit(Event::DeviceConnected { device: pid, name: peer.name.clone() });
     }
-    inner.emit(Event::DeviceConnected { device: pid, name: peer.name.clone() });
 
     let writer = tokio::spawn(async move {
         let mut ping = tokio::time::interval(PING_INTERVAL);

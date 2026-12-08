@@ -1,0 +1,8 @@
+[bindings.swift]
+module_name = "InLinesCore"
+ffi_module_name = "InLinesCoreFFI"
+ffi_module_filename = "InLinesCoreFFI"
+
+[bindings.kotlin]
+package_name = "app.inlines.core"
+cdylib_name = "inlines_ffi"

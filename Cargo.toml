@@ -2,6 +2,8 @@
 resolver = "2"
 members = [
     "core/inlines-core",
+    "core/inlines-ffi",
+    "core/inlines-cli",
 ]
 
 [workspace.package]
