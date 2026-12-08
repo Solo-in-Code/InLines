@@ -1,0 +1,14 @@
+// free.xcodeproj — build and install directly, without the App Store
+// (Xcode "Run" on your own device, AltStore/SideStore, or a notarized-free
+// local macOS build). Any Apple ID works; with a free Apple ID iOS
+// installs must be re-signed every 7 days.
+#include "Common.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = app.inlines.free
+INLINES_DISPLAY_NAME = In Lines
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) INLINES_FREE
+CODE_SIGN_STYLE = Automatic
+// Set your own team in Xcode (Signing & Capabilities) for iOS devices.
+DEVELOPMENT_TEAM =
+// macOS: "Sign to Run Locally" when no team is set.
+CODE_SIGN_IDENTITY[sdk=macosx*] = -
+CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = Config/iOS-Free.entitlements

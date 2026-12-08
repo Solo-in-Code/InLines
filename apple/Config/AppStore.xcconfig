@@ -1,0 +1,9 @@
+// InLines.xcodeproj — App Store / TestFlight distribution.
+#include "Common.xcconfig"
+PRODUCT_BUNDLE_IDENTIFIER = app.inlines.InLines
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) INLINES_APPSTORE
+CODE_SIGN_STYLE = Automatic
+// Set the publisher's team ID here or in Xcode.
+DEVELOPMENT_TEAM =
+CODE_SIGN_IDENTITY[sdk=macosx*] = Apple Development
+CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = Config/iOS-AppStore.entitlements
