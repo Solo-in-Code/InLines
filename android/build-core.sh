@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Build the Rust core for Android and refresh the Kotlin bindings.
+# Needs: rustup, the Android NDK (ANDROID_NDK_HOME), and cargo-ndk
+#   cargo install cargo-ndk
+set -euo pipefail
+cd "$(dirname "$0")/.."
+PROFILE=${PROFILE:-release}
+FLAG=$([ "$PROFILE" = release ] && echo --release || echo)
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android >/dev/null
+cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 26 \
+  -o android/app/src/main/jniLibs build -p inlines-ffi --lib $FLAG
+cargo build -p inlines-ffi --features bindgen --bin uniffi-bindgen $FLAG
+cargo build -p inlines-ffi --lib $FLAG
+LIB=$(ls target/$PROFILE/libinlines_ffi.{so,dylib} 2>/dev/null | head -1)
+./target/$PROFILE/uniffi-bindgen generate --library "$LIB" --language kotlin \
+  --out-dir android/app/src/main/java --config core/inlines-ffi/uniffi.toml --no-format
+echo "Android core built into android/app/src/main/jniLibs"

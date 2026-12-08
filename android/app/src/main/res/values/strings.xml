@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">In Lines</string>
+    <string name="provider_root">In Lines vaults</string>
+</resources>

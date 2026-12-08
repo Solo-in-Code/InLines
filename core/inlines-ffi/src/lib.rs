@@ -22,25 +22,25 @@ uniffi::setup_scaffolding!();
 
 #[derive(Debug, thiserror::Error, uniffi::Error)]
 pub enum InLinesError {
-    #[error("{message}")]
-    Failed { message: String },
-    #[error("{message}")]
-    InvalidInput { message: String },
-    #[error("{message}")]
-    NotFound { message: String },
-    #[error("{message}")]
-    Security { message: String },
+    #[error("{reason}")]
+    Failed { reason: String },
+    #[error("{reason}")]
+    InvalidInput { reason: String },
+    #[error("{reason}")]
+    NotFound { reason: String },
+    #[error("{reason}")]
+    Security { reason: String },
 }
 
 impl From<inlines_core::Error> for InLinesError {
     fn from(e: inlines_core::Error) -> Self {
         use inlines_core::Error as E;
-        let message = e.to_string();
+        let reason = e.to_string();
         match e {
-            E::Invalid(_) | E::InvalidName(_) => InLinesError::InvalidInput { message },
-            E::NotFound(_) => InLinesError::NotFound { message },
-            E::Auth(_) | E::Integrity(_) | E::NotKdbx(_) | E::Crypto => InLinesError::Security { message },
-            _ => InLinesError::Failed { message },
+            E::Invalid(_) | E::InvalidName(_) => InLinesError::InvalidInput { reason },
+            E::NotFound(_) => InLinesError::NotFound { reason },
+            E::Auth(_) | E::Integrity(_) | E::NotKdbx(_) | E::Crypto => InLinesError::Security { reason },
+            _ => InLinesError::Failed { reason },
         }
     }
 }
@@ -284,7 +284,7 @@ impl InLinesNode {
             .thread_name("inlines")
             .enable_all()
             .build()
-            .map_err(|e| InLinesError::Failed { message: e.to_string() })?;
+            .map_err(|e| InLinesError::Failed { reason: e.to_string() })?;
         let node = Node::open(
             PathBuf::from(data_dir),
             Arc::new(SecretAdapter(secrets)),
