@@ -55,8 +55,7 @@ pub struct TlsCert {
 
 impl TlsCert {
     pub fn generate() -> Result<Self> {
-        let kp = rcgen::KeyPair::generate_for(&rcgen::PKCS_ED25519)
-            .map_err(|e| Error::Tls(e.to_string()))?;
+        let kp = rcgen::KeyPair::generate_for(&rcgen::PKCS_ED25519).map_err(|e| Error::Tls(e.to_string()))?;
         let params = rcgen::CertificateParams::new(vec!["inlines.invalid".to_string()])
             .map_err(|e| Error::Tls(e.to_string()))?;
         let cert = params.self_signed(&kp).map_err(|e| Error::Tls(e.to_string()))?;
@@ -207,7 +206,6 @@ pub fn client_config_with(cert: &TlsCert, provider: CryptoProvider) -> Result<Ar
 /// Server name used in the ClientHello. It carries no meaning: identity is
 /// verified in-tunnel.
 pub fn server_name() -> ServerName<'static> {
-    ServerName::try_from("inlines.invalid").unwrap_or(ServerName::IpAddress(
-        std::net::IpAddr::from([127, 0, 0, 1]).into(),
-    ))
+    ServerName::try_from("inlines.invalid")
+        .unwrap_or(ServerName::IpAddress(std::net::IpAddr::from([127, 0, 0, 1]).into()))
 }

@@ -101,9 +101,8 @@ impl Invite {
         if uri.len() > 4096 {
             return Err(Error::Invalid("invitation too long".into()));
         }
-        let q = uri
-            .strip_prefix(SCHEME)
-            .ok_or_else(|| Error::Invalid("not an In Lines invitation".into()))?;
+        let q =
+            uri.strip_prefix(SCHEME).ok_or_else(|| Error::Invalid("not an In Lines invitation".into()))?;
         let (mut v, mut id, mut secret, mut name, mut addrs) = (None, None, None, None, Vec::new());
         for pair in q.split('&') {
             let (k, val) = pair.split_once('=').unwrap_or((pair, ""));
@@ -115,9 +114,7 @@ impl Invite {
                     let b = data_encoding::BASE32_NOPAD
                         .decode(val.to_ascii_uppercase().as_bytes())
                         .map_err(|_| Error::Invalid("bad secret".into()))?;
-                    secret = Some(
-                        <[u8; 32]>::try_from(b).map_err(|_| Error::Invalid("bad secret".into()))?,
-                    );
+                    secret = Some(<[u8; 32]>::try_from(b).map_err(|_| Error::Invalid("bad secret".into()))?);
                 }
                 "n" => name = Some(crate::protocol::sanitize_label(&val)),
                 "a" if addrs.len() < MAX_ADDRS && validate_address(&val).is_ok() => addrs.push(val),

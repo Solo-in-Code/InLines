@@ -92,12 +92,7 @@ pub fn verify_hello(
     if !ct_eq(&b.cert_sha256, peer_cert_sha256) {
         return Err(Error::Auth("certificate binding mismatch"));
     }
-    verify_hybrid(
-        &b.ed25519_pk,
-        &b.mldsa65_pk,
-        &transcript(sender_role, exporter, b)?,
-        &hello.signature,
-    )?;
+    verify_hybrid(&b.ed25519_pk, &b.mldsa65_pk, &transcript(sender_role, exporter, b)?, &hello.signature)?;
     Ok(PeerIdentity {
         device_id: DeviceId::from_public_keys(&b.ed25519_pk, &b.mldsa65_pk),
         name: sanitize_label(&b.device_name),

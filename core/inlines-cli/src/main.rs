@@ -21,9 +21,13 @@ impl EventSink for Printer {
     fn on_event(&self, e: Event) {
         match e {
             Event::StateChanged => {}
-            Event::DeviceConnected { device, name } => println!("* connected: {name} ({})", device.short_display()),
+            Event::DeviceConnected { device, name } => {
+                println!("* connected: {name} ({})", device.short_display())
+            }
             Event::DeviceDisconnected { device } => println!("* disconnected: {}", device.short_display()),
-            Event::DevicePaired { device, name } => println!("* paired with {name} ({})", device.short_display()),
+            Event::DevicePaired { device, name } => {
+                println!("* paired with {name} ({})", device.short_display())
+            }
             Event::VaultOffered { device, vault, label } => println!(
                 "* {} offers vault \"{label}\" — accept with: accept {} {} <folder>",
                 device.short_display(),
@@ -33,7 +37,9 @@ impl EventSink for Printer {
             Event::FileUpdated { name, .. } => println!("* updated {name}"),
             Event::FileDeleted { name, .. } => println!("* deleted {name} (kept in version history)"),
             Event::ConflictCreated { name, conflict_name, .. } => {
-                println!("* CONFLICT on {name}: other version saved as \"{conflict_name}\" — merge it in KeePass")
+                println!(
+                    "* CONFLICT on {name}: other version saved as \"{conflict_name}\" — merge it in KeePass"
+                )
             }
             Event::Error { context, message } => eprintln!("! {context}: {message}"),
         }
@@ -72,7 +78,9 @@ fn parse_args() -> Result<Args, String> {
         match x.as_str() {
             "--data" => args.data = a.next().ok_or("--data needs a value")?.into(),
             "--name" => args.name = a.next().ok_or("--name needs a value")?,
-            "--port" => args.port = Some(a.next().ok_or("--port needs a value")?.parse().map_err(|_| "bad port")?),
+            "--port" => {
+                args.port = Some(a.next().ok_or("--port needs a value")?.parse().map_err(|_| "bad port")?)
+            }
             "--auto-accept" => args.auto_accept = Some(a.next().ok_or("--auto-accept needs a value")?.into()),
             "-h" | "--help" => args.command = "help".into(),
             c if !c.starts_with('-') && args.command.is_empty() => args.command = c.into(),
@@ -116,7 +124,9 @@ async fn main() {
         }
     };
     if args.command == "help" {
-        println!("usage: inlines [--data DIR] [--name NAME] [--port N] [--auto-accept DIR] (id | run)\n\n{HELP}");
+        println!(
+            "usage: inlines [--data DIR] [--name NAME] [--port N] [--auto-accept DIR] (id | run)\n\n{HELP}"
+        );
         return;
     }
     let secrets = match FileSecretStore::new(args.data.join("secrets")) {
@@ -126,13 +136,14 @@ async fn main() {
             std::process::exit(1);
         }
     };
-    let node = match Node::open(args.data.clone(), secrets, Arc::new(Printer), &args.name, NodeOptions::default()) {
-        Ok(n) => n,
-        Err(e) => {
-            eprintln!("cannot open node: {e}");
-            std::process::exit(1);
-        }
-    };
+    let node =
+        match Node::open(args.data.clone(), secrets, Arc::new(Printer), &args.name, NodeOptions::default()) {
+            Ok(n) => n,
+            Err(e) => {
+                eprintln!("cannot open node: {e}");
+                std::process::exit(1);
+            }
+        };
     match args.command.as_str() {
         "id" => println!("{}", node.device_id()),
         "run" => run(node, args).await,
@@ -218,7 +229,9 @@ async fn command(node: &Node, line: &str) -> bool {
             ["quit"] | ["exit"] => Err("quit".into()),
             ["invite"] => {
                 let uri = node.create_invite(vec![]).await.map_err(|e| e.to_string())?;
-                println!("{uri}\nShow this on the other device (or scan it as a QR code). Valid 15 minutes, once.");
+                println!(
+                    "{uri}\nShow this on the other device (or scan it as a QR code). Valid 15 minutes, once."
+                );
                 Ok(())
             }
             ["join", uri] => {
@@ -265,10 +278,9 @@ async fn command(node: &Node, line: &str) -> bool {
                 }
                 Ok(())
             }
-            ["accept", d, v, path] => node
-                .accept_offer(&dev(d)?, &vlt(v)?, &PathBuf::from(path))
-                .await
-                .map_err(|e| e.to_string()),
+            ["accept", d, v, path] => {
+                node.accept_offer(&dev(d)?, &vlt(v)?, &PathBuf::from(path)).await.map_err(|e| e.to_string())
+            }
             ["files", v] => {
                 for f in node.files(&vlt(v)?).await.map_err(|e| e.to_string())? {
                     println!(

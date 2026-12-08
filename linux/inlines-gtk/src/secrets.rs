@@ -52,10 +52,7 @@ impl SecretStore for KeyringStore {
 
     fn delete(&self, key: &str) -> Result<()> {
         crate::runtime().block_on(async {
-            self.keyring
-                .delete(&Self::attrs(key))
-                .await
-                .map_err(|e| Error::SecretStore(e.to_string()))
+            self.keyring.delete(&Self::attrs(key)).await.map_err(|e| Error::SecretStore(e.to_string()))
         })
     }
 }
