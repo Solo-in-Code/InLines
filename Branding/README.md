@@ -10,9 +10,11 @@ an orange line above and below "IN", so that it reads "IN LINES".
 
 The logo is in these files:
 
-- `Branding/inlines-wordmark.svg`, `Branding/inlines-logo.svg`, `Branding/inlines-icon.svg`,
-  `Branding/inlines-icon.png`, `Branding/inlines-icon-foreground.svg`,
+- `Branding/inlines-wordmark.svg`, `Branding/inlines-logo.svg`, `Branding/inlines-banner.svg`,
+  `Branding/inlines-icon.svg`, `Branding/inlines-icon.png`, `Branding/inlines-icon-foreground.svg`,
   `Branding/inlines-social-preview.svg` and `.png` (the masters)
+- everything in `Branding/Kit/` (the brand kit: every logo variant and banner, in several sizes;
+  see [Kit/README.md](Kit/README.md))
 - `Branding/make_logo.py` (the script that draws them)
 - `apple/Sources/Resources/Assets.xcassets/AppIcon.appiconset/*.png` (iPhone, iPad and Mac app icon)
 - `android/app/src/main/res/mipmap-*/ic_launcher*.png` and
@@ -52,14 +54,14 @@ own needs. For any other use of the logo, ask the In Lines project by opening an
 | Ivory `#fffff0` | L, E, S |
 | Orange `#f15a30` | I, N and the two lines |
 
-The lettering is IBM Plex Sans Bold, used under the SIL Open Font License 1.1 (that license covers
+The lettering is IBM Plex Sans Bold, and the tagline on the banners is IBM Plex Mono, both used under the SIL Open Font License 1.1 (that license covers
 the font, not the logo). The files contain the letters as outlines, so no font is needed to show
 them. The SVG files carry the rights notice as a comment.
 
 ## Drawing the files again
 
 ```sh
-python3 Branding/make_logo.py   # the masters (needs fonttools, uharfbuzz, IBM Plex Sans, rsvg-convert)
+python3 Branding/make_logo.py   # masters + brand kit (needs fonttools, uharfbuzz, IBM Plex Sans + Mono, rsvg-convert)
 scripts/make-icons.sh           # every platform's icon files (needs rsvg-convert, ImageMagick)
 ```
 
