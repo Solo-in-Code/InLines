@@ -60,19 +60,19 @@ fn vault(s: &str) -> R<VaultId> {
 
 /// Secure storage provided by the platform (Keychain, Android Keystore,
 /// libsecret, Windows Credential Manager/DPAPI).
-#[uniffi::export(with_foreign)]
+#[uniffi::export(callback_interface)]
 pub trait PlatformSecretStore: Send + Sync {
     fn get(&self, key: String) -> Option<Vec<u8>>;
     fn set(&self, key: String, value: Vec<u8>) -> bool;
     fn delete(&self, key: String) -> bool;
 }
 
-#[uniffi::export(with_foreign)]
+#[uniffi::export(callback_interface)]
 pub trait EventListener: Send + Sync {
     fn on_event(&self, event: NodeEvent);
 }
 
-struct SecretAdapter(Arc<dyn PlatformSecretStore>);
+struct SecretAdapter(Box<dyn PlatformSecretStore>);
 
 impl SecretStore for SecretAdapter {
     fn get(&self, key: &str) -> inlines_core::Result<Option<Vec<u8>>> {
@@ -94,7 +94,7 @@ impl SecretStore for SecretAdapter {
     }
 }
 
-struct EventAdapter(Arc<dyn EventListener>);
+struct EventAdapter(Box<dyn EventListener>);
 
 impl EventSink for EventAdapter {
     fn on_event(&self, e: Event) {
@@ -276,8 +276,8 @@ impl InLinesNode {
     pub fn new(
         data_dir: String,
         device_name: String,
-        secrets: Arc<dyn PlatformSecretStore>,
-        listener: Arc<dyn EventListener>,
+        secrets: Box<dyn PlatformSecretStore>,
+        listener: Box<dyn EventListener>,
     ) -> R<Arc<Self>> {
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)

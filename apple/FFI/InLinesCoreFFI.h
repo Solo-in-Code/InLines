@@ -297,26 +297,6 @@ typedef struct UniffiVTableCallbackInterfacePlatformSecretStore {
 } UniffiVTableCallbackInterfacePlatformSecretStore;
 
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CLONE_EVENTLISTENER
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CLONE_EVENTLISTENER
-void*_Nonnull uniffi_inlines_ffi_fn_clone_eventlistener(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FREE_EVENTLISTENER
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FREE_EVENTLISTENER
-void uniffi_inlines_ffi_fn_free_eventlistener(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_INIT_CALLBACK_VTABLE_EVENTLISTENER
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_INIT_CALLBACK_VTABLE_EVENTLISTENER
-void uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(const UniffiVTableCallbackInterfaceEventListener* _Nonnull vtable
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_EVENTLISTENER_ON_EVENT
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_EVENTLISTENER_ON_EVENT
-void uniffi_inlines_ffi_fn_method_eventlistener_on_event(void*_Nonnull ptr, RustBuffer event, RustCallStatus *_Nonnull out_status
-);
-#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CLONE_INLINESNODE
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CLONE_INLINESNODE
 void*_Nonnull uniffi_inlines_ffi_fn_clone_inlinesnode(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
@@ -329,7 +309,7 @@ void uniffi_inlines_ffi_fn_free_inlinesnode(void*_Nonnull ptr, RustCallStatus *_
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CONSTRUCTOR_INLINESNODE_NEW
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CONSTRUCTOR_INLINESNODE_NEW
-void*_Nonnull uniffi_inlines_ffi_fn_constructor_inlinesnode_new(RustBuffer data_dir, RustBuffer device_name, void*_Nonnull secrets, void*_Nonnull listener, RustCallStatus *_Nonnull out_status
+void*_Nonnull uniffi_inlines_ffi_fn_constructor_inlinesnode_new(RustBuffer data_dir, RustBuffer device_name, uint64_t secrets, uint64_t listener, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_ACCEPT_INVITE
@@ -487,34 +467,14 @@ RustBuffer uniffi_inlines_ffi_fn_method_inlinesnode_vaults(void*_Nonnull ptr, Ru
 RustBuffer uniffi_inlines_ffi_fn_method_inlinesnode_versions(void*_Nonnull ptr, RustBuffer vault_id, RustBuffer name, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CLONE_PLATFORMSECRETSTORE
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_CLONE_PLATFORMSECRETSTORE
-void*_Nonnull uniffi_inlines_ffi_fn_clone_platformsecretstore(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FREE_PLATFORMSECRETSTORE
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FREE_PLATFORMSECRETSTORE
-void uniffi_inlines_ffi_fn_free_platformsecretstore(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_INIT_CALLBACK_VTABLE_EVENTLISTENER
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_INIT_CALLBACK_VTABLE_EVENTLISTENER
+void uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(UniffiVTableCallbackInterfaceEventListener* _Nonnull vtable
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_INIT_CALLBACK_VTABLE_PLATFORMSECRETSTORE
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_INIT_CALLBACK_VTABLE_PLATFORMSECRETSTORE
-void uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(const UniffiVTableCallbackInterfacePlatformSecretStore* _Nonnull vtable
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_PLATFORMSECRETSTORE_GET
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_PLATFORMSECRETSTORE_GET
-RustBuffer uniffi_inlines_ffi_fn_method_platformsecretstore_get(void*_Nonnull ptr, RustBuffer key, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_PLATFORMSECRETSTORE_SET
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_PLATFORMSECRETSTORE_SET
-int8_t uniffi_inlines_ffi_fn_method_platformsecretstore_set(void*_Nonnull ptr, RustBuffer key, RustBuffer value, RustCallStatus *_Nonnull out_status
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_PLATFORMSECRETSTORE_DELETE
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_PLATFORMSECRETSTORE_DELETE
-int8_t uniffi_inlines_ffi_fn_method_platformsecretstore_delete(void*_Nonnull ptr, RustBuffer key, RustCallStatus *_Nonnull out_status
+void uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(UniffiVTableCallbackInterfacePlatformSecretStore* _Nonnull vtable
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FUNC_CORE_VERSION
@@ -832,12 +792,6 @@ uint16_t uniffi_inlines_ffi_checksum_func_security_info(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_EVENTLISTENER_ON_EVENT
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_EVENTLISTENER_ON_EVENT
-uint16_t uniffi_inlines_ffi_checksum_method_eventlistener_on_event(void
-    
-);
-#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_ACCEPT_INVITE
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_ACCEPT_INVITE
 uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_accept_invite(void
@@ -1024,6 +978,18 @@ uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_versions(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_CONSTRUCTOR_INLINESNODE_NEW
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_CONSTRUCTOR_INLINESNODE_NEW
+uint16_t uniffi_inlines_ffi_checksum_constructor_inlinesnode_new(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_EVENTLISTENER_ON_EVENT
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_EVENTLISTENER_ON_EVENT
+uint16_t uniffi_inlines_ffi_checksum_method_eventlistener_on_event(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_PLATFORMSECRETSTORE_GET
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_PLATFORMSECRETSTORE_GET
 uint16_t uniffi_inlines_ffi_checksum_method_platformsecretstore_get(void
@@ -1039,12 +1005,6 @@ uint16_t uniffi_inlines_ffi_checksum_method_platformsecretstore_set(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_PLATFORMSECRETSTORE_DELETE
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_PLATFORMSECRETSTORE_DELETE
 uint16_t uniffi_inlines_ffi_checksum_method_platformsecretstore_delete(void
-    
-);
-#endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_CONSTRUCTOR_INLINESNODE_NEW
-#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_CONSTRUCTOR_INLINESNODE_NEW
-uint16_t uniffi_inlines_ffi_checksum_constructor_inlinesnode_new(void
     
 );
 #endif
