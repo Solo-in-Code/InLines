@@ -63,8 +63,13 @@ security-relevant decision.
    are kept; merge them with your KeePass app's *Merge database* command.
 
 Devices must reach each other directly: on the same network, through a
-forwarded port, or over a private network (VPN) that links your devices.
-These open-source options can be fully self-hosted:
+forwarded port, or over a private network (VPN) that links your devices,
+for example:
+
+- **[Tailscale](https://tailscale.com)**: the quickest to set up; a WireGuard
+  mesh whose control server is a hosted service run by Tailscale.
+
+Or one of these open-source options, which you can fully self-host:
 
 - **[WireGuard](https://www.wireguard.com)**: the simplest and most widely
   audited; one VPN between your devices, with a home router or small server
