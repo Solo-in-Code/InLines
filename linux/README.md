@@ -1,4 +1,4 @@
-# In Lines for Linux
+# InLines for Linux
 
 Native GTK 4 / libadwaita app. It links the Rust core directly.
 
@@ -11,12 +11,25 @@ Every push builds the app on GitHub (Actions › **Linux**), like the Android ap
   flatpak install --user InLines.flatpak     # GNOME 49 runtime comes from Flathub
   flatpak run app.inlines.InLines
   ```
-- **`inlines-linux-x86_64`** — a tarball with the app and the `inlines` CLI, for Ubuntu 24.04+,
-  Debian 13+, Fedora 40+:
+- **`inlines-linux-x86_64`** — the universal package, for **every distribution** (x86-64):
   ```sh
-  tar xzf InLines-linux-x86_64.tar.gz && cd InLines-linux-x86_64 && ./install.sh
+  tar xzf InLines-linux-x86_64.tar.gz && cd InLines-linux-x86_64 && sh install.sh
   ```
-  (`./install.sh --remove` uninstalls; your vaults and settings are kept.)
+  It holds the desktop app and the command-line program `inlines`. Like SeedLock's Linux program,
+  `inlines` is **static** (musl inside): it runs on any x86-64 Linux as it is. The desktop app uses
+  the system's GTK 4 (4.14+) and libadwaita (1.5+); if they are missing, `install.sh` prints the
+  command for your distribution:
+
+  | Distribution | Command |
+  |---|---|
+  | Arch Linux, Manjaro, EndeavourOS | `sudo pacman -S --needed gtk4 libadwaita gnome-keyring` |
+  | Debian 13+, Ubuntu 24.04+ | `sudo apt install libgtk-4-1 libadwaita-1-0 gnome-keyring` |
+  | Fedora 40+ | `sudo dnf install gtk4 libadwaita gnome-keyring` |
+  | openSUSE Tumbleweed | `sudo zypper install libgtk-4-1 libadwaita-1-0 gnome-keyring` |
+
+  `sh install.sh --cli-only` installs only `inlines` (servers, NAS, Alpine); `sh install.sh
+  --remove` uninstalls (your vaults, keys and settings are kept). Every build is installed and run
+  in clean Arch, Debian, Ubuntu, Fedora, openSUSE and Alpine (CLI) systems before it is published.
 
 ## Build and run
 

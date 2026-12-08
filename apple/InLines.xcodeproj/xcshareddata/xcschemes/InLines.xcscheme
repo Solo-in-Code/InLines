@@ -3,14 +3,14 @@
    <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
       <BuildActionEntries>
          <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
-            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "7EBE3690371AAB8F378183C8" BuildableName = "In Lines.app" BlueprintName = "In Lines Free" ReferencedContainer = "container:free.xcodeproj">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "11455D063B47ACC8740AF38C" BuildableName = "InLines.app" BlueprintName = "InLines" ReferencedContainer = "container:InLines.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle = "0" useCustomWorkingDirectory = "NO" ignoresPersistentStateOnLaunch = "NO" debugDocumentVersioning = "YES" debugServiceExtension = "internal" allowLocationSimulation = "YES">
       <BuildableProductRunnable runnableDebuggingMode = "0">
-         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "7EBE3690371AAB8F378183C8" BuildableName = "In Lines.app" BlueprintName = "In Lines Free" ReferencedContainer = "container:free.xcodeproj">
+         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "11455D063B47ACC8740AF38C" BuildableName = "InLines.app" BlueprintName = "InLines" ReferencedContainer = "container:InLines.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>

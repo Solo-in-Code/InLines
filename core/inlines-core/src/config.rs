@@ -35,7 +35,7 @@ pub struct NodeConfig {
 impl Default for NodeConfig {
     fn default() -> Self {
         Self {
-            device_name: "In Lines device".into(),
+            device_name: "InLines device".into(),
             listen_port: DEFAULT_PORT,
             listen: true,
             discovery: true,

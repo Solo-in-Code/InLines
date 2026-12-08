@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! In Lines for Linux — GTK 4 / libadwaita.
+//! InLines for Linux — GTK 4 / libadwaita.
 //!
 //! The Rust core is linked directly (no FFI). Secrets live in the Secret
 //! Service (GNOME Keyring, KWallet) through `oo7`; inside Flatpak, `oo7`
@@ -45,6 +45,11 @@ where
 }
 
 fn main() -> gtk::glib::ExitCode {
+    // Answered before GTK starts, so packaging tests can run the program without a display.
+    if std::env::args().any(|a| a == "--version" || a == "-V") {
+        println!("inlines-gtk {} (core {})", env!("CARGO_PKG_VERSION"), inlines_core::VERSION);
+        return gtk::glib::ExitCode::SUCCESS;
+    }
     tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).init();
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.connect_activate(ui::activate);

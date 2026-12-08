@@ -1,6 +1,6 @@
 [package]
 name = "inlines-cli"
-description = "In Lines: headless daemon and command-line client"
+description = "InLines: headless daemon and command-line client"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

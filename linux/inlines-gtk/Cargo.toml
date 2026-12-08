@@ -1,6 +1,6 @@
 [package]
 name = "inlines-gtk"
-description = "In Lines for Linux (GTK 4 / libadwaita)"
+description = "InLines for Linux (GTK 4 / libadwaita)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

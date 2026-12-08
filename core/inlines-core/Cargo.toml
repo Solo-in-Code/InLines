@@ -1,6 +1,6 @@
 [package]
 name = "inlines-core"
-description = "In Lines: post-quantum, peer-to-peer KeePass (KDBX) file synchronization engine"
+description = "InLines: post-quantum, peer-to-peer KeePass (KDBX) file synchronization engine"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

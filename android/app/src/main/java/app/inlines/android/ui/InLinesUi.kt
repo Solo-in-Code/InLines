@@ -126,7 +126,7 @@ fun InLinesUi(c: NodeController) {
 
     InLinesTheme {
         Scaffold(
-            topBar = { TopAppBar(title = { Text("In Lines · ${tab.label}") }) },
+            topBar = { TopAppBar(title = { Text("InLines · ${tab.label}") }) },
             snackbarHost = { SnackbarHost(snackbar) },
             bottomBar = {
                 NavigationBar {
@@ -138,7 +138,7 @@ fun InLinesUi(c: NodeController) {
         ) { pad ->
             Box(Modifier.padding(pad).fillMaxSize()) {
                 when {
-                    s.startupError != null -> Message("In Lines cannot start", s.startupError!!)
+                    s.startupError != null -> Message("InLines cannot start", s.startupError!!)
                     !s.ready -> Message("Starting…", "")
                     else -> when (tab) {
                         Tab.Vaults -> VaultsScreen(c)
@@ -185,7 +185,7 @@ private fun VaultsScreen(c: NodeController) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Text(
-                "A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “In Lines vaults” in the file picker; changes sync automatically.",
+                "A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; changes sync automatically.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -358,7 +358,7 @@ private fun DevicesScreen(c: NodeController) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button({ scope.launch { invite = c.createInvite() } }) { Icon(Icons.Filled.Add, null); Spacer(Modifier.width(6.dp)); Text("Pair") }
                 Button({
-                    scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false).setPrompt("Scan the In Lines code"))
+                    scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false).setPrompt("Scan the InLines code"))
                 }) { Icon(Icons.Filled.QrCodeScanner, null); Spacer(Modifier.width(6.dp)); Text("Scan") }
                 TextButton({ joinText = "" }) { Text("Paste code") }
             }
@@ -400,7 +400,7 @@ private fun DevicesScreen(c: NodeController) {
                         Image(qrBitmap(uri).asImageBitmap(), "Pairing code", Modifier.size(260.dp).padding(8.dp))
                     }
                     Spacer(Modifier.padding(4.dp))
-                    Text("Scan with In Lines on the other device. Works once, expires in 15 minutes.")
+                    Text("Scan with InLines on the other device. Works once, expires in 15 minutes.")
                     Text("This device: ${s.shortDeviceId}", fontFamily = FontFamily.Monospace)
                 }
             },
@@ -443,7 +443,7 @@ private fun JoinConfirm(c: NodeController, uri: String, done: () -> Unit) {
                         Text("Check that the other device shows the same ID.")
                     }
                 },
-                onFailure = { Text("This is not a valid In Lines invitation.") },
+                onFailure = { Text("This is not a valid InLines invitation.") },
             )
         },
         confirmButton = {
@@ -463,7 +463,7 @@ private fun SecurityScreen(c: NodeController) {
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Text(
-                "In Lines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server.",
+                "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server.",
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

@@ -29,7 +29,7 @@ public sealed class DpapiSecretStore : PlatformSecretStore
         return Path.Combine(_dir, key + ".bin");
     }
 
-    private static byte[] Entropy(string key) => SHA256.HashData(Encoding.UTF8.GetBytes("In Lines secret v1:" + key));
+    private static byte[] Entropy(string key) => SHA256.HashData(Encoding.UTF8.GetBytes("InLines secret v1:" + key));
 
     public byte[]? Get(string key)
     {

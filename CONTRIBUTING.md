@@ -1,13 +1,13 @@
-# Contributing to In Lines
+# Contributing to InLines
 
-Thank you for helping. In Lines handles password databases, so correctness and security come first.
+Thank you for helping. InLines handles password databases, so correctness and security come first.
 
 ## License of contributions
 
 By submitting a contribution (a pull request, a patch, or any other change), you agree that it is
 licensed under the **GNU General Public License, version 3 or (at your option) any later version**,
 **together with the additional permission in [APP_STORE_EXCEPTION.md](APP_STORE_EXCEPTION.md)**, so
-that In Lines can keep being published on app stores. You keep the copyright of what you write.
+that InLines can keep being published on app stores. You keep the copyright of what you write.
 
 Please do not contribute changes to the logo files listed in [Branding/README.md](Branding/README.md)
 unless the project asked for them: the logo is not under the GPL.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// In Lines — app entry point (iOS, iPadOS, macOS).
+// InLines — app entry point (iOS, iPadOS, macOS).
 
 import SwiftUI
 #if os(iOS)
@@ -38,7 +38,7 @@ struct InLinesApp: App {
             case .background:
                 Self.scheduleRefresh()
                 // Finish in-flight transfers, then close all connections.
-                let id = UIApplication.shared.beginBackgroundTask(withName: "In Lines sync")
+                let id = UIApplication.shared.beginBackgroundTask(withName: "InLines sync")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
                     controller.stop()
                     UIApplication.shared.endBackgroundTask(id)
@@ -49,7 +49,7 @@ struct InLinesApp: App {
             #endif
         }
         #if os(macOS)
-        MenuBarExtra("In Lines", systemImage: "lock.rotation") {
+        MenuBarExtra("InLines", systemImage: "lock.rotation") {
             MenuBarView().environmentObject(controller)
         }
         Settings {
@@ -96,7 +96,7 @@ struct MenuBarView: View {
         }
         Divider()
         Button("Sync now") { c.rescan() }
-        Button("Quit In Lines") { NSApplication.shared.terminate(nil) }
+        Button("Quit InLines") { NSApplication.shared.terminate(nil) }
     }
 }
 #endif
