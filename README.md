@@ -52,7 +52,15 @@ for a finding-by-finding mapping, and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.m
 1. **Pair** two devices: one shows a QR code, the other scans it.
 2. **Share a vault**: a folder with your `.kdbx` files. The other device
    accepts and picks where to keep it.
-3. **Use your KeePass app as usual** (KeePassXC, KeePassDX, Keepass2Android,
+3. **Use your KeePass app as usual.** On phones, use the free and open-source
+   KeePass apps from [Solo-in-Code](https://github.com/Solo-in-Code):
+   - **[SaveKey for iPhone](https://github.com/Solo-in-Code/SaveKey-for-Iphone)**:
+     choose *Open from a synced folder* and pick the vault's folder under
+     *On My iPhone › InLines*.
+   - **[SaveKey for Android](https://github.com/Solo-in-Code/SaveKey-for-android)**:
+     open the database from **InLines vaults** in the file picker.
+
+   Any other KeePass app works too (KeePassXC, KeePassDX, Keepass2Android,
    KeePassium, Strongbox…). Saved changes are synchronized to your other
    devices within seconds while they can reach each other.
 4. **If two devices edit the same database at the same time**, both versions
@@ -90,12 +98,13 @@ LICENSE             the GNU GPL v3 text; APP_STORE_EXCEPTION.md adds the app sto
 
 ## Contributing
 
-Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please read
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). The people who
+made InLines are listed in [CONTRIBUTORS.md](CONTRIBUTORS.md). Please read
 [SECURITY.md](SECURITY.md) before reporting anything security-related.
 
 ## License
 
-Copyright © 2026 the InLines contributors.
+Copyright © 2026 the InLines contributors ([CONTRIBUTORS.md](CONTRIBUTORS.md)).
 
 InLines is free software: you can redistribute it and/or modify it under the terms of the GNU
 General Public License as published by the Free Software Foundation, either version 3 of the

@@ -23,6 +23,7 @@ jobs:
   tarball:
     name: Universal package (x86_64)
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,6 +65,7 @@ jobs:
     name: Runs on ${{ matrix.name }}
     needs: tarball
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -82,7 +84,7 @@ jobs:
             mode: full
           - name: Fedora
             image: fedora:latest
-            deps: dnf install -y -q gtk4 libadwaita tar gzip
+            deps: dnf install -y -q --setopt=install_weak_deps=False --disablerepo=fedora-cisco-openh264 gtk4 libadwaita tar gzip
             mode: full
           - name: openSUSE Tumbleweed
             image: opensuse/tumbleweed
@@ -108,6 +110,7 @@ jobs:
   cargo-sources:
     name: Vendor Rust crates for Flatpak
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,6 +135,7 @@ jobs:
     name: Flatpak bundle (x86_64)
     needs: cargo-sources
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
       options: --privileged
