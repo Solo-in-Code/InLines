@@ -1,6 +1,6 @@
 <p align="center"><img src="Branding/inlines-logo.svg" alt="In Lines" width="420"></p>
 
-# In Lines
+# InLines
 
 **Post-quantum, peer-to-peer synchronization for KeePass databases.**
 
