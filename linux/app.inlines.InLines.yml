@@ -1,0 +1,37 @@
+# Flatpak manifest. Build with:
+#   flatpak-builder --user --install build linux/app.inlines.InLines.yml
+# Vendored crates (cargo-sources.json) are generated with
+# flatpak-cargo-generator.py from the workspace Cargo.lock.
+app-id: app.inlines.InLines
+runtime: org.gnome.Platform
+runtime-version: "47"
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: inlines-gtk
+finish-args:
+  - --share=network          # peer-to-peer connections
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Folders are chosen through the file-chooser portal; no broad
+  # filesystem access is requested.
+  # Secrets: oo7 uses the Secret portal inside the sandbox.
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/inlines/cargo
+modules:
+  - name: inlines
+    buildsystem: simple
+    build-commands:
+      - cargo --offline build --release -p inlines-gtk
+      - install -Dm755 target/release/inlines-gtk /app/bin/inlines-gtk
+      - install -Dm644 linux/data/app.inlines.InLines.desktop /app/share/applications/app.inlines.InLines.desktop
+      - install -Dm644 linux/data/app.inlines.InLines.metainfo.xml /app/share/metainfo/app.inlines.InLines.metainfo.xml
+      - install -Dm644 assets/logo/app-icon.svg /app/share/icons/hicolor/scalable/apps/app.inlines.InLines.svg
+    sources:
+      - type: dir
+        path: ..
+      - cargo-sources.json

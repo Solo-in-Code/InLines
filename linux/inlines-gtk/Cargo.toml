@@ -1,0 +1,23 @@
+[package]
+name = "inlines-gtk"
+description = "In Lines for Linux (GTK 4 / libadwaita)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "inlines-gtk"
+path = "src/main.rs"
+
+[dependencies]
+inlines-core.workspace = true
+tokio.workspace = true
+gtk = { package = "gtk4", version = "0.11", features = ["v4_14"] }
+adw = { package = "libadwaita", version = "0.9", features = ["v1_5"] }
+oo7 = { version = "0.7", default-features = false, features = ["tokio", "native_crypto"] }
+qrcode = { version = "0.15", default-features = false }
+async-channel = "2"
+tracing.workspace = true
+tracing-subscriber.workspace = true

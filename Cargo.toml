@@ -4,6 +4,7 @@ members = [
     "core/inlines-core",
     "core/inlines-ffi",
     "core/inlines-cli",
+    "linux/inlines-gtk",
 ]
 
 [workspace.package]
