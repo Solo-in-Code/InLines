@@ -45,7 +45,7 @@
              browse it; other apps get access to single files the user picks. -->
         <provider
             android:name=".VaultDocumentsProvider"
-            android:authorities="app.inlines.android.documents"
+            android:authorities="${applicationId}.documents"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">

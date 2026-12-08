@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds the Windows app (unpackaged). Manual for now (Actions tab › Windows ›
+# Run workflow) until the Windows app is first verified.
+name: Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Rust core and C# bindings
+        shell: pwsh
+        run: windows/build-core.ps1
+      - name: Build (unpackaged)
+        run: dotnet build windows/InLines/InLines.csproj -c Release -p:Platform=x64 -p:InLinesFree=true
