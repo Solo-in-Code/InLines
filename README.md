@@ -1,4 +1,4 @@
-<p align="center"><img src="Branding/inlines-logo.svg" alt="In Lines" width="420"></p>
+<p align="center"><img src="Branding/inlines-banner.svg" alt="InLines" width="480"></p>
 
 # InLines
 
