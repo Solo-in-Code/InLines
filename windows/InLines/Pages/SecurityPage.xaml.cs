@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 using InLines.Core;
 using InLines.Services;
 using Microsoft.UI.Xaml;
@@ -31,6 +32,14 @@ public sealed partial class SecurityPage : Page
         Row("Local state", info.atRest + " (Windows DPAPI)");
         Row("Edition", NodeService.IsFreeBuild ? "Free (unpackaged)" : "Packaged (MSIX)");
         Row("Core version", info.coreVersion);
+        const string repo = "https://github.com/Solo-in-Code/InLines";
+        foreach (var (title, url) in new[] {
+            ("Source code", repo),
+            ("License: GNU GPL v3 or later", repo + "/blob/main/LICENSE"),
+            ("App store permission", repo + "/blob/main/APP_STORE_EXCEPTION.md") })
+        {
+            Root.Children.Add(new HyperlinkButton { Content = title, NavigateUri = new System.Uri(url) });
+        }
 
         if (s.Settings is not NodeSettings st) return;
         Root.Children.Add(Ui.Header("Settings"));

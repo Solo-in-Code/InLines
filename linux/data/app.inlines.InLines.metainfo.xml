@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>app.inlines.InLines</id>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MPL-2.0</project_license>
+  <project_license>GPL-3.0-or-later</project_license>
   <name>In Lines</name>
   <summary>Post-quantum, peer-to-peer sync for KeePass databases</summary>
   <description>
@@ -15,7 +15,7 @@
     </ul>
   </description>
   <launchable type="desktop-id">app.inlines.InLines.desktop</launchable>
-  <url type="homepage">https://github.com/inlines-app/inlines</url>
+  <url type="homepage">https://github.com/Solo-in-Code/InLines</url>
   <content_rating type="oars-1.1"/>
   <releases>
     <release version="0.1.0" date="2026-12-08"/>

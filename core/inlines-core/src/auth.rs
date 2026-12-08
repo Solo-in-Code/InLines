@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Channel-bound, post-quantum device authentication.
 //!
 //! After the TLS handshake (PQ-hybrid key exchange), each side sends a

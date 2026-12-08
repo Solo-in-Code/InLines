@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 package app.inlines.android.ui
 
 import android.graphics.Bitmap
@@ -89,6 +90,13 @@ import com.journeyapps.barcodescanner.ScanOptions
 import kotlinx.coroutines.launch
 
 private val Brand = Color(0xFF0E7C86)
+
+private const val REPO = "https://github.com/Solo-in-Code/InLines"
+private val LINKS = listOf(
+    "Source code" to REPO,
+    "License: GNU GPL v3 or later" to "$REPO/blob/main/LICENSE",
+    "App store permission" to "$REPO/blob/main/APP_STORE_EXCEPTION.md",
+)
 
 @Composable
 fun InLinesTheme(content: @Composable () -> Unit) {
@@ -451,6 +459,7 @@ private fun JoinConfirm(c: NodeController, uri: String, done: () -> Unit) {
 private fun SecurityScreen(c: NodeController) {
     val s by c.state.collectAsStateWithLifecycle()
     val info = remember { securityInfo() }
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Text(
@@ -487,5 +496,13 @@ private fun SecurityScreen(c: NodeController) {
             }
         }
         item { ListItem(headlineContent = { Text("Core version") }, supportingContent = { Text(info.coreVersion) }) }
+        item { HorizontalDivider(); Text("About", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp)) }
+        items(LINKS) { (title, url) ->
+            ListItem(
+                headlineContent = { Text(title) },
+                supportingContent = { Text(url, style = MaterialTheme.typography.bodySmall) },
+                modifier = Modifier.clickable { uriHandler.openUri(url) },
+            )
+        }
     }
 }

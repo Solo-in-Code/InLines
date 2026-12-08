@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Wire protocol: messages exchanged inside the authenticated TLS tunnel.
 //!
 //! Framing is a 4-byte big-endian length followed by a postcard-encoded

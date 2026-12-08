@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! `inlines`: headless In Lines node for servers, NAS boxes and testing.
 //!
 //! ```text

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // In Lines — Bonjour (DNS-SD) presence on the local network.
 //
 // The advertised service name is random and changes on every launch, so it

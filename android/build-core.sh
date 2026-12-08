@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build the Rust core for Android and refresh the Kotlin bindings.
 # Needs: rustup, the Android NDK (ANDROID_NDK_HOME), and cargo-ndk
 #   cargo install cargo-ndk

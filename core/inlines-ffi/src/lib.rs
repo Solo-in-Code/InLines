@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! UniFFI bindings for the In Lines core.
 //!
 //! Generated bindings:

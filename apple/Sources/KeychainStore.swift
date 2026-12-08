@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // In Lines — Keychain-backed secret storage.
 //
 // The core's two secrets (identity seed, storage key) and the security-scoped

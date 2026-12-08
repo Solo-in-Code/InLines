@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build the Rust core for Windows and generate the C# bindings.
 # Requirements: rustup (MSVC toolchain), Visual Studio 2022 Build Tools.
 #   pwsh windows\build-core.ps1            # x64 + ARM64, release

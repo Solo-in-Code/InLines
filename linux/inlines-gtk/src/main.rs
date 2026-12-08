@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! In Lines for Linux — GTK 4 / libadwaita.
 //!
 //! The Rust core is linked directly (no FFI). Secrets live in the Secret

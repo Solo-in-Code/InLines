@@ -30,7 +30,7 @@ modules:
       - install -Dm755 target/release/inlines-gtk /app/bin/inlines-gtk
       - install -Dm644 linux/data/app.inlines.InLines.desktop /app/share/applications/app.inlines.InLines.desktop
       - install -Dm644 linux/data/app.inlines.InLines.metainfo.xml /app/share/metainfo/app.inlines.InLines.metainfo.xml
-      - install -Dm644 assets/logo/app-icon.svg /app/share/icons/hicolor/scalable/apps/app.inlines.InLines.svg
+      - install -Dm644 Branding/inlines-icon.svg /app/share/icons/hicolor/scalable/apps/app.inlines.InLines.svg
     sources:
       - type: dir
         path: ..

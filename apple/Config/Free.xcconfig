@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // free.xcodeproj — build and install directly, without the App Store
 // (Xcode "Run" on your own device, AltStore/SideStore, or a notarized-free
 // local macOS build). Any Apple ID works; with a free Apple ID iOS
