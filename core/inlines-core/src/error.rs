@@ -34,6 +34,9 @@ pub enum Error {
     #[error("not found: {0}")]
     NotFound(String),
 
+    #[error("cannot reach the device: {0}")]
+    Unreachable(String),
+
     #[error("invalid input: {0}")]
     Invalid(String),
 

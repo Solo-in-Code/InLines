@@ -842,6 +842,8 @@ internal open class UniffiVTableCallbackInterfacePlatformSecretStore(
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -892,6 +894,8 @@ internal interface UniffiLib : Library {
     fun uniffi_inlines_ffi_fn_method_inlinesnode_is_running(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     fun uniffi_inlines_ffi_fn_method_inlinesnode_listening_port(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_local_addresses(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1087,6 +1091,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_inlines_ffi_checksum_method_inlinesnode_listening_port(
     ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_local_addresses(
+    ): Short
     fun uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers(
     ): Short
     fun uniffi_inlines_ffi_checksum_method_inlinesnode_remove_device(
@@ -1198,6 +1204,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_listening_port() != 35046.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_local_addresses() != 23606.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers() != 32768.toShort()) {
@@ -1698,6 +1707,11 @@ public interface InLinesNodeInterface {
     
     fun `listeningPort`(): kotlin.UShort?
     
+    /**
+     * Addresses ("ip:port") at which other devices can reach this one.
+     */
+    fun `localAddresses`(): List<kotlin.String>
+    
     fun `pendingOffers`(): List<VaultOffer>
     
     fun `removeDevice`(`deviceId`: kotlin.String)
@@ -1981,6 +1995,21 @@ open class InLinesNode: Disposable, AutoCloseable, InLinesNodeInterface {
     }
     
 
+    
+    /**
+     * Addresses ("ip:port") at which other devices can reach this one.
+     */override fun `localAddresses`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_method_inlinesnode_local_addresses(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
     override fun `pendingOffers`(): List<VaultOffer> {
             return FfiConverterSequenceTypeVaultOffer.lift(
     callWithPointer {
@@ -2256,7 +2285,11 @@ data class Device (
     var `connected`: kotlin.Boolean, 
     var `paused`: kotlin.Boolean, 
     var `addresses`: List<kotlin.String>, 
-    var `currentAddress`: kotlin.String?
+    var `currentAddress`: kotlin.String?, 
+    /**
+     * Why the last connection attempts failed (None while connected).
+     */
+    var `lastError`: kotlin.String?
 ) {
     
     companion object
@@ -2275,6 +2308,7 @@ public object FfiConverterTypeDevice: FfiConverterRustBuffer<Device> {
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -2285,7 +2319,8 @@ public object FfiConverterTypeDevice: FfiConverterRustBuffer<Device> {
             FfiConverterBoolean.allocationSize(value.`connected`) +
             FfiConverterBoolean.allocationSize(value.`paused`) +
             FfiConverterSequenceString.allocationSize(value.`addresses`) +
-            FfiConverterOptionalString.allocationSize(value.`currentAddress`)
+            FfiConverterOptionalString.allocationSize(value.`currentAddress`) +
+            FfiConverterOptionalString.allocationSize(value.`lastError`)
     )
 
     override fun write(value: Device, buf: ByteBuffer) {
@@ -2296,6 +2331,7 @@ public object FfiConverterTypeDevice: FfiConverterRustBuffer<Device> {
             FfiConverterBoolean.write(value.`paused`, buf)
             FfiConverterSequenceString.write(value.`addresses`, buf)
             FfiConverterOptionalString.write(value.`currentAddress`, buf)
+            FfiConverterOptionalString.write(value.`lastError`, buf)
     }
 }
 

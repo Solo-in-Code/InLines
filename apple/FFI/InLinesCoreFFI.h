@@ -372,6 +372,11 @@ int8_t uniffi_inlines_ffi_fn_method_inlinesnode_is_running(void*_Nonnull ptr, Ru
 RustBuffer uniffi_inlines_ffi_fn_method_inlinesnode_listening_port(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_LOCAL_ADDRESSES
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_LOCAL_ADDRESSES
+RustBuffer uniffi_inlines_ffi_fn_method_inlinesnode_local_addresses(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_PENDING_OFFERS
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_PENDING_OFFERS
 RustBuffer uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
@@ -872,6 +877,12 @@ uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_is_running(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_LISTENING_PORT
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_LISTENING_PORT
 uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_listening_port(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_LOCAL_ADDRESSES
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_LOCAL_ADDRESSES
+uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_local_addresses(void
     
 );
 #endif

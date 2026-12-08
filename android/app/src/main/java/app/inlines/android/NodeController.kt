@@ -43,6 +43,7 @@ data class UiState(
     val offers: List<VaultOffer> = emptyList(),
     val settings: NodeSettings? = null,
     val port: UShort? = null,
+    val addresses: List<String> = emptyList(),
     val notice: String? = null,
 )
 
@@ -155,6 +156,7 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
                 offers = n.pendingOffers(),
                 settings = n.settings(),
                 port = n.listeningPort(),
+                addresses = n.localAddresses(),
             )
         }
     }

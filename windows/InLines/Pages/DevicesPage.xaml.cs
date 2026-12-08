@@ -25,6 +25,11 @@ public sealed partial class DevicesPage : Page
         Root.Children.Add(name);
         Root.Children.Add(Ui.Caption("Device ID"));
         Root.Children.Add(new TextBlock { Text = s.DeviceId, FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"), IsTextSelectionEnabled = true, TextWrapping = TextWrapping.Wrap });
+        if (s.Addresses.Count > 0)
+        {
+            Root.Children.Add(Ui.Caption("Reachable at"));
+            Root.Children.Add(new TextBlock { Text = string.Join("\n", s.Addresses), FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas"), IsTextSelectionEnabled = true });
+        }
 
         Root.Children.Add(Ui.Header("Paired devices"));
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -48,6 +53,8 @@ public sealed partial class DevicesPage : Page
             var dot = d.paused ? "⏸" : d.connected ? "🟢" : "🟠";
             text.Children.Add(new TextBlock { Text = $"{dot} {d.name}" });
             text.Children.Add(Ui.Caption($"{d.shortId} · " + (d.paused ? "paused" : d.connected ? $"connected · {d.currentAddress}" : "not connected")));
+            if (!d.connected && !d.paused && d.lastError is string why)
+                text.Children.Add(new TextBlock { Text = why, TextWrapping = TextWrapping.Wrap, Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.OrangeRed) });
             row.Children.Add(text);
             var sw = new ToggleSwitch { IsOn = !d.paused, OnContent = "Sync", OffContent = "Paused" };
             var dev = d;

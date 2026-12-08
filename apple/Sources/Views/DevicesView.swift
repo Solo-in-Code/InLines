@@ -21,6 +21,12 @@ struct DevicesView: View {
                         Text("Device ID").font(.caption).foregroundStyle(.secondary)
                         Text(c.deviceId).font(.caption.monospaced()).textSelection(.enabled)
                     }
+                    if !c.addresses.isEmpty {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Reachable at").font(.caption).foregroundStyle(.secondary)
+                            Text(c.addresses.joined(separator: "\n")).font(.caption.monospaced()).textSelection(.enabled)
+                        }
+                    }
                 }
                 Section {
                     if c.devices.isEmpty {
@@ -73,6 +79,9 @@ struct DeviceRow: View {
                 Text(device.shortId).font(.caption.monospaced()).foregroundStyle(.secondary)
                 Text(device.paused ? "Paused" : (device.connected ? "Connected · \(device.currentAddress ?? "")" : "Not connected"))
                     .font(.caption).foregroundStyle(.secondary)
+                if !device.connected && !device.paused, let why = device.lastError {
+                    Text(why).font(.caption).foregroundStyle(.red)
+                }
             }
         }
     }

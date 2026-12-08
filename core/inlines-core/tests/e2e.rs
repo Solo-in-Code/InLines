@@ -253,3 +253,46 @@ async fn classical_only_tls_client_is_refused() {
     let group = s.get_ref().1.negotiated_key_exchange_group().unwrap().name();
     assert_eq!(group, rustls::NamedGroup::X25519MLKEM768);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn unreachable_device_reports_why() {
+    let a = make("A").await;
+    // A port where nothing listens, and an invitation that has already expired.
+    let closed = {
+        let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        l.local_addr().unwrap().port()
+    };
+    let fake = inlines_core::invite::Invite {
+        device_id: DeviceId([9; 32]),
+        secret: [1; 32],
+        name: "Gone".into(),
+        addresses: vec![format!("127.0.0.1:{closed}")],
+    };
+    a.node.accept_invite(&fake.to_uri()).await.unwrap();
+    wait_for("an error is recorded", || async {
+        a.node.devices().await.iter().any(|d| d.last_error.as_deref().is_some_and(|e| e.contains("refused")))
+    })
+    .await;
+
+    // A device that answers but does not hold the invitation closes the connection.
+    let b = make("B").await;
+    let wrong = inlines_core::invite::Invite {
+        device_id: b.node.device_id(),
+        secret: [2; 32],
+        name: "B".into(),
+        addresses: vec![format!("127.0.0.1:{}", b.port)],
+    };
+    a.node.accept_invite(&wrong.to_uri()).await.unwrap();
+    let bid = b.node.device_id();
+    wait_for("the refusal is explained", || async {
+        a.node.devices().await.iter().any(|d| {
+            d.id == bid && d.last_error.as_deref().is_some_and(|e| e.contains("invitation may have expired"))
+        })
+    })
+    .await;
+
+    // Invitations list this device's addresses.
+    let addrs = a.node.local_addresses().await;
+    assert!(!addrs.is_empty());
+    assert!(addrs.iter().all(|x| !x.starts_with("127.") && !x.starts_with("[fe80")), "{addrs:?}");
+}
