@@ -8,11 +8,12 @@ account. It never sees your master password: it moves your already-encrypted
 databases, and makes sure that nothing but a complete, verified KeePass file
 can ever replace one.
 
-Free and open source under the [Mozilla Public License 2.0](LICENSE).
+Free and open source under the [GNU General Public License v3.0 or later](LICENSE), with an
+[additional permission](APP_STORE_EXCEPTION.md) for app stores; only the In Lines logo is excluded
+(see [License](#license)). No accounts, no servers, no tracking, no ads.
 
-> Logo: the current icon is a placeholder. Put the final logo at
-> `assets/logo/logo.png` (1024×1024) or `logo.svg` and run
-> `scripts/make-icons.sh` to regenerate every platform's icons.
+> Logo: the current icon is a placeholder while the final logo is designed. See
+> [Branding/README.md](Branding/README.md).
 
 ## Platforms
 
@@ -82,10 +83,41 @@ android/            Android app
 linux/              GTK app, desktop entry, Flatpak manifest
 windows/            WinUI 3 app
 docs/               architecture, protocol, threat model, audit response
-assets/logo/        project logo (placeholder until the final logo arrives)
+Branding/           the logo (not under the GPL; placeholder until the final logo arrives)
+LICENSE             the GNU GPL v3 text; APP_STORE_EXCEPTION.md adds the app store permission
 ```
 
 ## Contributing
 
-Issues and pull requests are welcome. Please read [SECURITY.md](SECURITY.md)
-before reporting anything security-related.
+Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please read
+[SECURITY.md](SECURITY.md) before reporting anything security-related.
+
+## License
+
+Copyright © 2026 the In Lines contributors.
+
+In Lines is free software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either version 3 of the
+License, or (at your option) any later version.
+
+In Lines is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details.
+
+You should have received a copy of the GNU General Public License along with In Lines, in the
+[LICENSE](LICENSE) file. If not, see <https://www.gnu.org/licenses/>.
+
+As an additional permission under section 7 of the GNU GPL, In Lines may also be distributed through
+app stores such as Apple's App Store, Google Play and the Microsoft Store, under the conditions in
+[APP_STORE_EXCEPTION.md](APP_STORE_EXCEPTION.md).
+
+The In Lines logo is not covered by the GNU GPL: it is Copyright © 2026 the In Lines project, all
+rights reserved. Builds of your own must use a different name and icon; see
+[Branding/README.md](Branding/README.md).
+
+Source files carry the identifier `SPDX-License-Identifier: GPL-3.0-or-later`; the logo files carry
+`LicenseRef-InLines-Logo` instead (see [REUSE.toml](REUSE.toml)).
+
+Third-party components keep their own licenses, all compatible with the GNU GPL v3: the Rust crates
+(MIT, Apache-2.0, ISC, BSD, MPL-2.0, Unicode-3.0), AWS-LC (Apache-2.0 / ISC), JNA (Apache-2.0),
+ZXing (Apache-2.0) and QRCoder (MIT).

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Main window.
 
 use std::cell::Cell;
@@ -746,6 +747,23 @@ fn security_page(a: &Rc<App>, s: Settings, port: Option<u16>) -> gtk::Widget {
         crypto.add(&adw::ActionRow::builder().title(t).subtitle(v).css_classes(["property"]).build());
     }
     page.add(&crypto);
+
+    let about = adw::PreferencesGroup::builder().title("About").build();
+    const REPO: &str = "https://github.com/Solo-in-Code/InLines";
+    for (title, url) in [
+        ("Source code", REPO.to_string()),
+        ("License: GNU GPL v3 or later", format!("{REPO}/blob/main/LICENSE")),
+        ("App store permission", format!("{REPO}/blob/main/APP_STORE_EXCEPTION.md")),
+    ] {
+        let row = adw::ActionRow::builder().title(title).subtitle(url.as_str()).activatable(true).build();
+        row.add_suffix(&gtk::Image::from_icon_name("adw-external-link-symbolic"));
+        let win = a.window.clone();
+        row.connect_activated(move |_| {
+            gtk::UriLauncher::new(&url).launch(Some(&win), gio::Cancellable::NONE, |_| {});
+        });
+        about.add(&row);
+    }
+    page.add(&about);
 
     let net = adw::PreferencesGroup::builder()
         .title("Network")

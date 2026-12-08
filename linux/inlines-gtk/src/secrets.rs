@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Secret Service storage for the two core secrets.
 
 use inlines_core::{Error, Result, SecretStore};

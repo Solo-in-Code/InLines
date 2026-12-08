@@ -34,7 +34,7 @@
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>In Lines contributors — MPL-2.0</string>
+	<string>© 2026 In Lines contributors — GNU GPL v3 or later</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>In Lines connects directly to your own paired devices on this network to synchronize your KeePass databases.</string>
 	<key>NSBonjourServices</key>

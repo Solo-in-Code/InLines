@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Cryptographic primitives.
 //!
 //! All primitives come from AWS-LC (through `aws-lc-rs`), a single,

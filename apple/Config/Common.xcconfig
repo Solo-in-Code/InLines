@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Shared by free.xcodeproj and InLines.xcodeproj.
 PRODUCT_NAME = In Lines
 INLINES_DISPLAY_NAME = In Lines

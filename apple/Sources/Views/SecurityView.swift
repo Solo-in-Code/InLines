@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 import SwiftUI
 
 struct SecurityView: View {
@@ -41,7 +42,9 @@ struct SecurityView: View {
                 Section("About") {
                     LabeledContent("Core version", value: info.coreVersion)
                     LabeledContent("Edition", value: NodeController.isFreeBuild ? "Free (direct install)" : "App Store")
-                    Link("Source code (MPL-2.0)", destination: URL(string: "https://github.com/inlines-app/inlines")!)
+                    Link("Source code", destination: URL(string: "https://github.com/Solo-in-Code/InLines")!)
+                    Link("License: GNU GPL v3 or later", destination: URL(string: "https://github.com/Solo-in-Code/InLines/blob/main/LICENSE")!)
+                    Link("App store permission", destination: URL(string: "https://github.com/Solo-in-Code/InLines/blob/main/APP_STORE_EXCEPTION.md")!)
                 }
             }
             .formStyle(.grouped)

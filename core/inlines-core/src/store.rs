@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Durable file helpers: atomic writes and encrypted state files.
 
 use std::fs::{self, File, OpenOptions};

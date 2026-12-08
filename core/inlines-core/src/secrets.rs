@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Platform secret storage.
 //!
 //! The core holds exactly two long-term secrets, and it never writes either

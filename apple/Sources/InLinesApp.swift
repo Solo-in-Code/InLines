@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // In Lines — app entry point (iOS, iPadOS, macOS).
 
 import SwiftUI

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Private LAN discovery.
 //!
 //! Classic LAN discovery broadcasts a stable device identifier, which lets

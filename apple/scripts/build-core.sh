@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Build the Rust core as InLinesCoreFFI.xcframework (iOS device, iOS
 # simulator, macOS universal). Run on a Mac with Xcode and rustup:
 #

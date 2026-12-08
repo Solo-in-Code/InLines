@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! The synchronization node: listener, connector, LAN discovery, sessions
 //! and the sync loop, plus the public API used by every platform app.
 

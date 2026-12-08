@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! File-name validation.
 //!
 //! Sushitrain finding F1 ("Zip Slip") came from joining untrusted names to a

@@ -1,0 +1,22 @@
+# Licensing of files that cannot carry a header (https://reuse.software).
+version = 1
+
+[[annotations]]
+path = [
+  "Branding/**",
+  "apple/Sources/Resources/Assets.xcassets/AppIcon.appiconset/*.png",
+  "android/app/src/main/res/mipmap-*/ic_launcher*.png",
+  "android/app/src/main/res/playstore-icon.png",
+  "linux/data/icons/**",
+  "windows/InLines/Assets/*.png",
+  "windows/InLines/Assets/InLines.ico",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 the In Lines project"
+SPDX-License-Identifier = "LicenseRef-InLines-Logo"
+
+[[annotations]]
+path = ["Branding/README.md"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 the In Lines contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"

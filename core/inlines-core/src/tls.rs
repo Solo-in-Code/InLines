@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! TLS 1.3 configuration with a post-quantum hybrid key exchange.
 //!
 //! * Key exchange: **X25519MLKEM768 only** (ML-KEM-768, FIPS 203, combined

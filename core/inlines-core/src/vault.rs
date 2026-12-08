@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Local vault storage: scanning, verified commits, version history and
 //! conflict copies. All functions here are synchronous and are run on a
 //! blocking thread by the engine.

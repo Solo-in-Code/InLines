@@ -11,8 +11,8 @@ members = [
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.85"
-license = "MPL-2.0"
-repository = "https://github.com/inlines-app/inlines"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Solo-in-Code/InLines"
 authors = ["In Lines contributors"]
 
 [workspace.dependencies]

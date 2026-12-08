@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Node configuration. Stored encrypted with the storage key in the app's
 //! private data directory, never in a synchronized folder (observation L9).
 

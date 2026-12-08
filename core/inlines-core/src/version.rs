@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Version vectors and file records.
 
 use std::cmp::Ordering;

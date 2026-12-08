@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Generate apple/free.xcodeproj and apple/InLines.xcodeproj.
 
 Both projects build the same SwiftUI sources (apple/Sources, a folder that

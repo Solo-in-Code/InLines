@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Generate every platform's app icons from the project logo.
-#   Input : assets/logo/logo.png (1024x1024, preferred) or assets/logo/logo.svg,
-#           falling back to the placeholder assets/logo/app-icon.svg
+#   Input : Branding/inlines-logo.png (1024x1024, preferred) or
+#           Branding/inlines-logo.svg, falling back to the placeholder
+#           Branding/inlines-icon.svg
+# The logo is not covered by the GPL: see Branding/README.md.
 #   Needs : ImageMagick 7 (`magick`) or 6 (`convert`)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-SRC=assets/logo/logo.png
-[ -f "$SRC" ] || SRC=assets/logo/logo.svg
-[ -f "$SRC" ] || SRC=assets/logo/app-icon.svg
+SRC=Branding/inlines-logo.png
+[ -f "$SRC" ] || SRC=Branding/inlines-logo.svg
+[ -f "$SRC" ] || SRC=Branding/inlines-icon.svg
 IM=$(command -v magick || command -v convert)
 r() { "$IM" -background none -density 384 "$SRC" -resize "$1x$1" "$2"; }
 

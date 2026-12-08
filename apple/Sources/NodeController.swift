@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // In Lines — bridge between the Rust core and SwiftUI.
 
 import Foundation

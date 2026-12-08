@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! Error type for the whole core. Every failure is reported as a value:
 //! the core never terminates the host application on bad input
 //! (Sushitrain audit, observation L8).
