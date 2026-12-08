@@ -13,3 +13,6 @@ DerivedData/
 /windows/**/obj
 /windows/**/*.user
 /windows/.vs
+/linux/cargo-sources.json
+/.flatpak-builder
+/build

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="799.71" height="318.88" viewBox="0 0 799.71 318.88" role="img" aria-label="In Lines">
-<!-- In Lines logo. Copyright (C) 2026 the In Lines project. All rights reserved. Not covered by the GNU GPL; see Branding/README.md at https://github.com/Solo-in-Code/InLines
+<svg xmlns="http://www.w3.org/2000/svg" width="799.71" height="318.88" viewBox="0 0 799.71 318.88" role="img" aria-label="InLines">
+<!-- InLines logo. Copyright (C) 2026 the In Lines project. All rights reserved. Not covered by the GNU GPL; see Branding/README.md at https://github.com/Solo-in-Code/InLines
      SPDX-License-Identifier: LicenseRef-InLines-Logo -->
-<title>In Lines</title>
+<title>InLines</title>
 <g transform="translate(-22.06 259.44)">
 <path d="M22.06 0V-200H65.62V-38.68H141.83V0ZM505.16 0V-200H641.26V-161.32H548.71V-120.34H628.08V-81.95H548.71V-38.68H641.26V0ZM743.84 3.44Q717.48 3.44 699.14 -5.59Q680.8 -14.61 667.91 -28.94L696.56 -57.88Q716.91 -34.96 746.7 -34.96Q762.75 -34.96 770.49 -41.55Q778.22 -48.14 778.22 -59.03Q778.22 -67.34 773.64 -72.92Q769.05 -78.51 755.01 -80.52L735.24 -83.09Q703.44 -87.11 688.68 -102.29Q673.93 -117.48 673.93 -142.69Q673.93 -156.16 679.08 -167.34Q684.24 -178.51 693.84 -186.53Q703.44 -194.56 717.34 -199Q731.23 -203.44 749 -203.44Q771.63 -203.44 788.83 -196.28Q806.02 -189.11 818.34 -175.36L789.4 -146.13Q782.23 -154.44 772.06 -159.74Q761.89 -165.04 746.42 -165.04Q731.81 -165.04 724.64 -159.89Q717.48 -154.73 717.48 -145.56Q717.48 -135.24 723.07 -130.66Q728.65 -126.07 741.26 -124.07L761.03 -120.92Q791.98 -116.05 806.88 -101.86Q821.78 -87.68 821.78 -61.6Q821.78 -47.28 816.62 -35.24Q811.46 -23.21 801.58 -14.61Q791.69 -6.02 777.08 -1.29Q762.46 3.44 743.84 3.44Z" fill="#fffff0"/>
 <path d="M166.19 0V-34.67H191.98V-165.33H166.19V-200H261.32V-165.33H235.53V-34.67H261.32V0ZM358.74 -94.56 339.54 -134.67H338.68V0H297.71V-200H345.27L400 -105.44L419.2 -65.33H420.06V-200H461.03V0H413.47Z" fill="#f15a30"/>
