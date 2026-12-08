@@ -43,10 +43,6 @@ security-relevant decision.
 | Crypto library | AWS-LC (via `aws-lc-rs` and `rustls`); no home-made primitives |
 | Code | Rust core with `unsafe` forbidden and panics denied by lint |
 
-InLines was designed in response to the weaknesses found in the Sushitrain
-(Synctrain) audit. See [docs/SUSHITRAIN_AUDIT_RESPONSE.md](docs/SUSHITRAIN_AUDIT_RESPONSE.md)
-for a finding-by-finding mapping, and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
-
 ## How it works
 
 1. **Pair** two devices: one shows a QR code, the other scans it.
@@ -66,9 +62,27 @@ for a finding-by-finding mapping, and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.m
 4. **If two devices edit the same database at the same time**, both versions
    are kept; merge them with your KeePass app's *Merge database* command.
 
-Devices must reach each other directly: same network, a VPN (WireGuard,
-Tailscale) or a forwarded port. Always-on sync is easiest with one machine
-running the desktop app or the CLI.
+Devices must reach each other directly: on the same network, through a
+forwarded port, or over a private network (VPN) that links your devices.
+These open-source options can be fully self-hosted:
+
+- **[WireGuard](https://www.wireguard.com)**: the simplest and most widely
+  audited; one VPN between your devices, with a home router or small server
+  as the hub.
+- **[NetBird](https://github.com/netbirdio/netbird)**: a WireGuard mesh with
+  direct peer-to-peer connections and a control plane you host yourself; it
+  can add post-quantum keys with [Rosenpass](https://rosenpass.eu). Apps for
+  Linux, macOS, Windows, Android and iOS.
+- **[Headscale](https://github.com/juanfont/headscale)**: a self-hosted
+  replacement for Tailscale's control server, used with the Tailscale apps
+  (their macOS, iOS and Windows apps are not fully open source).
+- **[Nebula](https://github.com/slackhq/nebula)**: a certificate-based mesh
+  created at Slack; runs on Linux, macOS, Windows, Android and iOS.
+
+InLines' own connection is already end-to-end encrypted, post-quantum and
+mutually authenticated, so the VPN only has to let your devices reach each
+other; it never sees your databases in clear. Always-on sync is easiest with
+one machine running the desktop app or the CLI.
 
 ## Building
 
