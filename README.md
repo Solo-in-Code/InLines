@@ -4,14 +4,14 @@
 
 **Post-quantum, peer-to-peer synchronization for KeePass databases.**
 
-In Lines keeps your `.kdbx` files identical on your phone, tablet, laptop and
+InLines keeps your `.kdbx` files identical on your phone, tablet, laptop and
 desktop, directly between your own devices, without any cloud service or
 account. It never sees your master password: it moves your already-encrypted
 databases, and makes sure that nothing but a complete, verified KeePass file
 can ever replace one.
 
 Free and open source under the [GNU General Public License v3.0 or later](LICENSE), with an
-[additional permission](APP_STORE_EXCEPTION.md) for app stores; only the In Lines logo is excluded
+[additional permission](APP_STORE_EXCEPTION.md) for app stores; only the InLines logo is excluded
 (see [License](#license)). No accounts, no servers, no tracking, no ads.
 
 The logo is not under the GPL: see [Branding/README.md](Branding/README.md).
@@ -22,9 +22,9 @@ The logo is not under the GPL: see [Branding/README.md](Branding/README.md).
 |---|---|---|---|
 | iPhone, iPad, Mac | SwiftUI, one multiplatform target | [`apple/`](apple/README.md) | `free.xcodeproj` (direct install) and `InLines.xcodeproj` (App Store) |
 | Android | Kotlin, Jetpack Compose | [`android/`](android/README.md) | |
-| Linux | GTK 4 + libadwaita (Rust) | [`linux/`](linux/README.md) | Flatpak manifest included |
+| Linux (Arch, Debian, Ubuntu, Fedora, openSUSE…) | GTK 4 + libadwaita (Rust) | [`linux/`](linux/README.md) | Universal package and Flatpak, built on GitHub |
 | Windows | WinUI 3, .NET 8 | [`windows/`](windows/README.md) | MSIX or unpackaged |
-| Servers / NAS | CLI daemon (Rust) | `core/inlines-cli` | |
+| Servers / NAS | CLI daemon (Rust), static Linux binary | `core/inlines-cli` | In the Linux package |
 
 All of them share one Rust core ([`core/`](core/)) that contains every
 security-relevant decision.
@@ -43,7 +43,7 @@ security-relevant decision.
 | Crypto library | AWS-LC (via `aws-lc-rs` and `rustls`); no home-made primitives |
 | Code | Rust core with `unsafe` forbidden and panics denied by lint |
 
-In Lines was designed in response to the weaknesses found in the Sushitrain
+InLines was designed in response to the weaknesses found in the Sushitrain
 (Synctrain) audit. See [docs/SUSHITRAIN_AUDIT_RESPONSE.md](docs/SUSHITRAIN_AUDIT_RESPONSE.md)
 for a finding-by-finding mapping, and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
@@ -95,24 +95,24 @@ Issues and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Pl
 
 ## License
 
-Copyright © 2026 the In Lines contributors.
+Copyright © 2026 the InLines contributors.
 
-In Lines is free software: you can redistribute it and/or modify it under the terms of the GNU
+InLines is free software: you can redistribute it and/or modify it under the terms of the GNU
 General Public License as published by the Free Software Foundation, either version 3 of the
 License, or (at your option) any later version.
 
-In Lines is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+InLines is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
 the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
 Public License for more details.
 
-You should have received a copy of the GNU General Public License along with In Lines, in the
+You should have received a copy of the GNU General Public License along with InLines, in the
 [LICENSE](LICENSE) file. If not, see <https://www.gnu.org/licenses/>.
 
-As an additional permission under section 7 of the GNU GPL, In Lines may also be distributed through
+As an additional permission under section 7 of the GNU GPL, InLines may also be distributed through
 app stores such as Apple's App Store, Google Play and the Microsoft Store, under the conditions in
 [APP_STORE_EXCEPTION.md](APP_STORE_EXCEPTION.md).
 
-The In Lines logo is not covered by the GNU GPL: it is Copyright © 2026 the In Lines project, all
+The InLines logo is not covered by the GNU GPL: it is Copyright © 2026 the InLines project, all
 rights reserved. Builds of your own must use a different name and icon; see
 [Branding/README.md](Branding/README.md).
 

@@ -1,6 +1,6 @@
 [package]
 name = "inlines-ffi"
-description = "In Lines: UniFFI bindings (Swift, Kotlin, C#) for the core"
+description = "InLines: UniFFI bindings (Swift, Kotlin, C#) for the core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -3,7 +3,7 @@
 Every version of the InLines logo and banner, ready to use, as SVG (vector, any size) and PNG.
 All files are drawn by [`Branding/make_logo.py`](../make_logo.py); do not edit them by hand.
 
-> **Rights.** The InLines logo is Copyright © 2026 the In Lines project, all rights reserved, and is
+> **Rights.** The InLines logo is Copyright © 2026 the InLines project, all rights reserved, and is
 > **not** covered by the GNU GPL. You may use these files to refer to InLines (articles, reviews,
 > links, talks) without changing them and without suggesting endorsement. See
 > [Branding/README.md](../README.md) for everything you may and may not do.

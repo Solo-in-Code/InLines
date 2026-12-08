@@ -2,7 +2,7 @@
 //! Private LAN discovery.
 //!
 //! Classic LAN discovery broadcasts a stable device identifier, which lets
-//! anyone on a café or hotel network track a device. In Lines announces
+//! anyone on a café or hotel network track a device. InLines announces
 //! only short tags that only already-paired devices can recognise:
 //!
 //! ```text

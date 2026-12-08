@@ -5,7 +5,7 @@
 // installs must be re-signed every 7 days.
 #include "Common.xcconfig"
 PRODUCT_BUNDLE_IDENTIFIER = app.inlines.free
-INLINES_DISPLAY_NAME = In Lines
+INLINES_DISPLAY_NAME = InLines
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) INLINES_FREE
 CODE_SIGN_STYLE = Automatic
 // Set your own team in Xcode (Signing & Capabilities) for iOS devices.

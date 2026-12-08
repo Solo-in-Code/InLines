@@ -1,4 +1,4 @@
-# In Lines for Android
+# InLines for Android
 
 Native Kotlin + Jetpack Compose app on top of the Rust core (through UniFFI/JNA).
 
@@ -16,10 +16,10 @@ cd android && ./gradlew assembleDebug   # or open the folder in Android Studio
 
 ## How your databases are reached
 
-Vaults live in the app's private storage. In Lines publishes them through a
+Vaults live in the app's private storage. InLines publishes them through a
 **Documents provider**: in KeePassDX, Keepass2Android or any app that uses the
-system file picker, choose **In Lines vaults** and open the `.kdbx` file. The
-KeePass app reads and saves it **in place**, and In Lines notices the change
+system file picker, choose **InLines vaults** and open the `.kdbx` file. The
+KeePass app reads and saves it **in place**, and InLines notices the change
 when the file is closed. Neither app needs any storage permission, and other
 apps can only reach files you explicitly pick.
 

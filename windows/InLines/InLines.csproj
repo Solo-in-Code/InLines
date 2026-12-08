@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    In Lines for Windows (WinUI 3, .NET 8).
+    InLines for Windows (WinUI 3, .NET 8).
     * Default build: MSIX package (Microsoft Store / sideloading).
     * Free, unpackaged build: dotnet build -p:InLinesFree=true
     Run ..\build-core.ps1 first: it builds inlines_ffi.dll and generates

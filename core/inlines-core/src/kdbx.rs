@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! Structural validation of KeePass (KDBX 3.1 / 4.x) files.
 //!
-//! In Lines never needs, sees or stores a database password. It does,
+//! InLines never needs, sees or stores a database password. It does,
 //! however, refuse to accept anything that is not a well-formed KDBX file:
 //!
 //! * the signatures and major version must be those of KDBX 3 or 4;

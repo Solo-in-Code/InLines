@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! UniFFI bindings for the In Lines core.
+//! UniFFI bindings for the InLines core.
 //!
 //! Generated bindings:
 //! * Swift (iOS, macOS)  — `apple/Shared/Generated/`

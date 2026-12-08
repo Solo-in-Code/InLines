@@ -73,7 +73,7 @@ public sealed partial class DevicesPage : Page
         if (uri is null) return;
         var panel = new StackPanel { Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center };
         panel.Children.Add(await Ui.QrImageAsync(uri));
-        panel.Children.Add(new TextBlock { Text = "Scan with In Lines on the other device. Works once, expires in 15 minutes.", TextWrapping = TextWrapping.Wrap, MaxWidth = 320 });
+        panel.Children.Add(new TextBlock { Text = "Scan with InLines on the other device. Works once, expires in 15 minutes.", TextWrapping = TextWrapping.Wrap, MaxWidth = 320 });
         panel.Children.Add(new TextBlock { Text = $"This device: {s.ShortDeviceId}", FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas") });
         var dlg = new ContentDialog { XamlRoot = XamlRoot, Title = "Pair a new device", Content = panel, PrimaryButtonText = "Copy invitation", CloseButtonText = "Done" };
         if (await dlg.ShowAsync() == ContentDialogResult.Primary)

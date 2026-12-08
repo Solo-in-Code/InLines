@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! # In Lines core
+//! # InLines core
 //!
 //! Peer-to-peer synchronization of KeePass (KDBX) databases between your
 //! own devices, with post-quantum protection:

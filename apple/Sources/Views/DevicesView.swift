@@ -104,7 +104,7 @@ struct InviteSheet: View {
                         .frame(maxWidth: 280)
                         .padding()
                         .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
-                    Text("Scan with In Lines on your other device. The code works once and expires in 15 minutes.")
+                    Text("Scan with InLines on your other device. The code works once and expires in 15 minutes.")
                         .multilineTextAlignment(.center).font(.callout)
                     Text("This device: \(c.shortDeviceId)").font(.caption.monospaced()).foregroundStyle(.secondary)
                     ShareLink(item: uri) { Label("Send invitation", systemImage: "square.and.arrow.up") }

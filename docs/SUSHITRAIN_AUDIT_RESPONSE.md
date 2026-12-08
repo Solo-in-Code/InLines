@@ -1,12 +1,12 @@
-# How In Lines addresses the Sushitrain audit findings
+# How InLines addresses the Sushitrain audit findings
 
 The Sushitrain security audit (static review of revision `d5eab5425969`,
 7 December 2026) found one high, two medium and eleven low-severity issues in
-the Sushitrain/Synctrain Syncthing client. In Lines is a new design, not a
+the Sushitrain/Synctrain Syncthing client. InLines is a new design, not a
 fork. Each finding below maps to the control that removes the problem or its
 whole class, with the code that implements it.
 
-| ID | Sushitrain finding | In Lines control | Where |
+| ID | Sushitrain finding | InLines control | Where |
 |---|---|---|---|
 | **F1** (High) | Zip Slip: archive entry names joined to a path without validation, writing outside the download folder | **No archives, no sub-directories.** A vault is a flat folder of `.kdbx` files. Every name from the network or disk passes a strict validator (no separators, no `..`, no leading dot, NFC only, no control/bidi/zero-width characters, no Windows device names, `.kdbx` only) **and** the joined path is re-checked to be a direct child of the vault. The validator runs when a message is decoded, before any logic sees the name. | `core/inlines-core/src/names.rs`, `protocol.rs::validate_message` |
 | **F2** (Medium) | Data fetched on demand is not checked against its hash; short responses crash the app | **There is no unverified path.** Every transfer is hashed while it arrives and checked against the SHA-256 in the index. Offsets, chunk sizes and the total size are bounded. The file is then re-read and checked again (size, SHA-256, KDBX structure) before an atomic rename. A short or oversized response is an error value, never a crash. | `node.rs::fetch`, `vault.rs::commit_incoming`, `kdbx.rs` |
@@ -25,7 +25,7 @@ whole class, with the code that implements it.
 
 ## Beyond the audit
 
-| Topic | Sushitrain | In Lines |
+| Topic | Sushitrain | InLines |
 |---|---|---|
 | Quantum resistance | Classical TLS (Syncthing) | ML-KEM-768 hybrid key exchange only; Ed25519 + ML-DSA-65 identity |
 | Scope | General-purpose folder sync, web pages, archives, photos | Only KeePass databases: a much smaller attack surface |

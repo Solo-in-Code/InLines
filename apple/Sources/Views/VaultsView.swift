@@ -29,7 +29,7 @@ struct VaultsView: View {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
                         #if os(iOS)
-                        Button("New vault in In Lines") { adding = true }
+                        Button("New vault in InLines") { adding = true }
                         #endif
                         Button("Use an existing folder…") { picking = true }
                     } label: { Label("Add", systemImage: "plus") }
@@ -41,7 +41,7 @@ struct VaultsView: View {
                 Button("Create") { c.addVaultInDocuments(label: newLabel) }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Creates a folder in Files › On My iPhone › In Lines. Save or move your .kdbx files there.")
+                Text("Creates a folder in Files › On My iPhone › InLines. Save or move your .kdbx files there.")
             }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
                 if case .success(let url) = result {

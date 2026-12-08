@@ -1,6 +1,6 @@
 # Security policy
 
-In Lines handles password databases, so security reports get priority.
+InLines handles password databases, so security reports get priority.
 
 ## Reporting a vulnerability
 

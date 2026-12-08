@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// In Lines — bridge between the Rust core and SwiftUI.
+// InLines — bridge between the Rust core and SwiftUI.
 
 import Foundation
 import SwiftUI
@@ -199,7 +199,7 @@ final class NodeController: ObservableObject {
         case .conflictCreated(_, let name, let conflictName):
             notice = String(localized: "Conflict on \(name). The other version was saved as “\(conflictName)”. Merge it in your KeePass app.")
         case .error(_, let message):
-            NSLog("In Lines: %@", message)
+            NSLog("InLines: %@", message)
         default:
             break
         }

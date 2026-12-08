@@ -13,7 +13,7 @@ edition = "2021"
 rust-version = "1.85"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/Solo-in-Code/InLines"
-authors = ["In Lines contributors"]
+authors = ["InLines contributors"]
 
 [workspace.dependencies]
 inlines-core = { path = "core/inlines-core" }

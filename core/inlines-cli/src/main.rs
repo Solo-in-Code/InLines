@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! `inlines`: headless In Lines node for servers, NAS boxes and testing.
+//! `inlines`: headless InLines node for servers, NAS boxes and testing.
 //!
 //! ```text
 //! inlines [--data DIR] [--name NAME] id
@@ -70,7 +70,7 @@ fn parse_args() -> Result<Args, String> {
     let host = std::fs::read_to_string("/etc/hostname").map(|s| s.trim().to_string()).unwrap_or_default();
     let mut args = Args {
         data: default_data_dir(),
-        name: if host.is_empty() { "In Lines server".into() } else { host },
+        name: if host.is_empty() { "InLines server".into() } else { host },
         port: None,
         auto_accept: None,
         command: String::new(),
@@ -84,6 +84,7 @@ fn parse_args() -> Result<Args, String> {
             }
             "--auto-accept" => args.auto_accept = Some(a.next().ok_or("--auto-accept needs a value")?.into()),
             "-h" | "--help" => args.command = "help".into(),
+            "-V" | "--version" => args.command = "version".into(),
             c if !c.starts_with('-') && args.command.is_empty() => args.command = c.into(),
             other => return Err(format!("unknown argument {other}")),
         }
@@ -124,6 +125,10 @@ async fn main() {
             std::process::exit(2);
         }
     };
+    if args.command == "version" {
+        println!("inlines {}", inlines_core::VERSION);
+        return;
+    }
     if args.command == "help" {
         println!(
             "usage: inlines [--data DIR] [--name NAME] [--port N] [--auto-accept DIR] (id | run)\n\n{HELP}"
@@ -165,7 +170,7 @@ async fn run(node: Node, args: Args) {
     }
     match node.start().await {
         Ok(port) => println!(
-            "In Lines {} — device {} ({}) listening on {:?}",
+            "InLines {} — device {} ({}) listening on {:?}",
             inlines_core::VERSION,
             node.device_id().short_display(),
             node.device_name().await,

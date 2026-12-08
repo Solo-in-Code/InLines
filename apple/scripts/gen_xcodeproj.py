@@ -65,7 +65,7 @@ def project(name, xcconfig, target_name):
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		{I['app']} /* In Lines.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "In Lines.app"; sourceTree = BUILT_PRODUCTS_DIR; }};
+		{I['app']} /* InLines.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "InLines.app"; sourceTree = BUILT_PRODUCTS_DIR; }};
 		{I['xcfw']} /* InLinesCoreFFI.xcframework */ = {{isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = InLinesCoreFFI.xcframework; sourceTree = "<group>"; }};
 		{I['xcconfig']} /* {xc_name} */ = {{isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = {xc_name}; sourceTree = "<group>"; }};
 		{I['common']} /* Common.xcconfig */ = {{isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Common.xcconfig; sourceTree = "<group>"; }};
@@ -108,7 +108,7 @@ def project(name, xcconfig, target_name):
 		{I['products']} /* Products */ = {{
 			isa = PBXGroup;
 			children = (
-				{I['app']} /* In Lines.app */,
+				{I['app']} /* InLines.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -155,8 +155,8 @@ def project(name, xcconfig, target_name):
 			name = "{target_name}";
 			packageProductDependencies = (
 			);
-			productName = "In Lines";
-			productReference = {I['app']} /* In Lines.app */;
+			productName = "InLines";
+			productReference = {I['app']} /* InLines.app */;
 			productType = "com.apple.product-type.application";
 		}};
 /* End PBXNativeTarget section */
@@ -285,14 +285,14 @@ SCHEME = """<?xml version="1.0" encoding="UTF-8"?>
    <BuildAction parallelizeBuildables = "YES" buildImplicitDependencies = "YES">
       <BuildActionEntries>
          <BuildActionEntry buildForTesting = "YES" buildForRunning = "YES" buildForProfiling = "YES" buildForArchiving = "YES" buildForAnalyzing = "YES">
-            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "{target}" BuildableName = "In Lines.app" BlueprintName = "{target_name}" ReferencedContainer = "container:{proj}">
+            <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "{target}" BuildableName = "InLines.app" BlueprintName = "{target_name}" ReferencedContainer = "container:{proj}">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <LaunchAction buildConfiguration = "Debug" selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB" launchStyle = "0" useCustomWorkingDirectory = "NO" ignoresPersistentStateOnLaunch = "NO" debugDocumentVersioning = "YES" debugServiceExtension = "internal" allowLocationSimulation = "YES">
       <BuildableProductRunnable runnableDebuggingMode = "0">
-         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "{target}" BuildableName = "In Lines.app" BlueprintName = "{target_name}" ReferencedContainer = "container:{proj}">
+         <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "{target}" BuildableName = "InLines.app" BlueprintName = "{target_name}" ReferencedContainer = "container:{proj}">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -330,5 +330,5 @@ def write(proj, xcconfig, target_name):
 
 
 if __name__ == "__main__":
-    write("free.xcodeproj", "Config/Free.xcconfig", "In Lines Free")
-    write("InLines.xcodeproj", "Config/AppStore.xcconfig", "In Lines")
+    write("free.xcodeproj", "Config/Free.xcconfig", "InLines Free")
+    write("InLines.xcodeproj", "Config/AppStore.xcconfig", "InLines")
