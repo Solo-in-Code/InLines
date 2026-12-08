@@ -29,6 +29,7 @@ final class NodeController: ObservableObject {
     @Published var offers: [VaultOffer] = []
     @Published var settings = NodeSettings(listen: true, listenPort: 22100, discovery: true, versionsToKeep: 10, propagateDeletes: true)
     @Published var port: UInt16?
+    @Published var addresses: [String] = []
     @Published var running = false
     @Published var startupError: String?
     @Published var notice: String?
@@ -177,7 +178,9 @@ final class NodeController: ObservableObject {
             let settings = n.settings()
             let id = n.deviceId(), short = n.shortDeviceId(), name = n.deviceName()
             let port = n.listeningPort()
+            let addresses = n.localAddresses()
             Task { @MainActor in
+                self.addresses = addresses
                 self.refreshScheduled = false
                 self.devices = devices
                 self.vaults = vaults

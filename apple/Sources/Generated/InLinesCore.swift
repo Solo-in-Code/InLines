@@ -572,6 +572,11 @@ public protocol InLinesNodeProtocol : AnyObject {
     
     func listeningPort()  -> UInt16?
     
+    /**
+     * Addresses ("ip:port") at which other devices can reach this one.
+     */
+    func localAddresses()  -> [String]
+    
     func pendingOffers()  -> [VaultOffer]
     
     func removeDevice(deviceId: String) throws 
@@ -767,6 +772,16 @@ open func isRunning() -> Bool {
 open func listeningPort() -> UInt16? {
     return try!  FfiConverterOptionUInt16.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_listening_port(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+    /**
+     * Addresses ("ip:port") at which other devices can reach this one.
+     */
+open func localAddresses() -> [String] {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+    uniffi_inlines_ffi_fn_method_inlinesnode_local_addresses(self.uniffiClonePointer(),$0
     )
 })
 }
@@ -975,10 +990,17 @@ public struct Device {
     public var paused: Bool
     public var addresses: [String]
     public var currentAddress: String?
+    /**
+     * Why the last connection attempts failed (None while connected).
+     */
+    public var lastError: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, shortId: String, name: String, connected: Bool, paused: Bool, addresses: [String], currentAddress: String?) {
+    public init(id: String, shortId: String, name: String, connected: Bool, paused: Bool, addresses: [String], currentAddress: String?, 
+        /**
+         * Why the last connection attempts failed (None while connected).
+         */lastError: String?) {
         self.id = id
         self.shortId = shortId
         self.name = name
@@ -986,6 +1008,7 @@ public struct Device {
         self.paused = paused
         self.addresses = addresses
         self.currentAddress = currentAddress
+        self.lastError = lastError
     }
 }
 
@@ -1014,6 +1037,9 @@ extension Device: Equatable, Hashable {
         if lhs.currentAddress != rhs.currentAddress {
             return false
         }
+        if lhs.lastError != rhs.lastError {
+            return false
+        }
         return true
     }
 
@@ -1025,6 +1051,7 @@ extension Device: Equatable, Hashable {
         hasher.combine(paused)
         hasher.combine(addresses)
         hasher.combine(currentAddress)
+        hasher.combine(lastError)
     }
 }
 
@@ -1042,7 +1069,8 @@ public struct FfiConverterTypeDevice: FfiConverterRustBuffer {
                 connected: FfiConverterBool.read(from: &buf), 
                 paused: FfiConverterBool.read(from: &buf), 
                 addresses: FfiConverterSequenceString.read(from: &buf), 
-                currentAddress: FfiConverterOptionString.read(from: &buf)
+                currentAddress: FfiConverterOptionString.read(from: &buf), 
+                lastError: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -1054,6 +1082,7 @@ public struct FfiConverterTypeDevice: FfiConverterRustBuffer {
         FfiConverterBool.write(value.paused, into: &buf)
         FfiConverterSequenceString.write(value.addresses, into: &buf)
         FfiConverterOptionString.write(value.currentAddress, into: &buf)
+        FfiConverterOptionString.write(value.lastError, into: &buf)
     }
 }
 
@@ -2543,6 +2572,9 @@ private var initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_method_inlinesnode_listening_port() != 35046) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_inlines_ffi_checksum_method_inlinesnode_local_addresses() != 23606) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers() != 32768) {

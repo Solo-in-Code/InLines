@@ -33,6 +33,7 @@ zeroize = { version = "1.9", features = ["derive"] }
 unicode-normalization = "0.1.26"
 uniffi = "=0.28.3"
 tempfile = "3"
+if-addrs = "0.16"
 
 [profile.release]
 lto = true

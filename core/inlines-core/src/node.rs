@@ -93,6 +93,8 @@ pub struct DeviceInfo {
     pub paused: bool,
     pub addresses: Vec<String>,
     pub current_address: Option<String>,
+    /// Why the last connection attempts failed (empty while connected).
+    pub last_error: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -193,6 +195,8 @@ struct State {
     discovered: HashMap<DeviceId, SocketAddr>,
     hints: Vec<String>,
     connecting: HashSet<String>,
+    /// Failed connection attempts per device: address -> (time, reason).
+    attempts: HashMap<DeviceId, BTreeMap<String, (i64, String)>>,
     run: Option<RunState>,
 }
 
@@ -348,6 +352,7 @@ impl Node {
                 discovered: HashMap::new(),
                 hints: Vec::new(),
                 connecting: HashSet::new(),
+                attempts: HashMap::new(),
                 run: None,
             }),
             remote: std::sync::Mutex::new(HashMap::new()),
@@ -554,6 +559,17 @@ impl Node {
                     paused: d.paused,
                     addresses: d.addresses.clone(),
                     current_address: s.map(|s| s.addr.to_string()),
+                    last_error: if s.is_some() {
+                        None
+                    } else {
+                        st.attempts.get(&d.id).filter(|m| !m.is_empty()).map(|m| {
+                            m.iter()
+                                .take(3)
+                                .map(|(a, (_, why))| format!("{a}: {why}"))
+                                .collect::<Vec<_>>()
+                                .join("; ")
+                        })
+                    },
                 }
             })
             .collect()
@@ -566,6 +582,7 @@ impl Node {
             v.devices.retain(|d| d != id);
         }
         st.joining.remove(id);
+        st.attempts.remove(id);
         st.offers.retain(|o| o.device != *id);
         if let Some(s) = st.sessions.remove(id) {
             s.close.notify_one();
@@ -602,10 +619,18 @@ impl Node {
         let mut st = self.inner.state.lock().await;
         let d = st.config.device_mut(id).ok_or_else(|| Error::NotFound("device".into()))?;
         d.addresses = addresses.into_iter().take(8).collect();
+        st.attempts.remove(id);
         self.inner.save_config(&st.config)?;
         drop(st);
         self.inner.connect_notify.notify_one();
         Ok(())
+    }
+
+    /// The addresses ("ip:port") this device can be reached at, as put in invitations.
+    pub async fn local_addresses(&self) -> Vec<String> {
+        let st = self.inner.state.lock().await;
+        let port = st.run.as_ref().and_then(|r| r.port).unwrap_or(st.config.listen_port);
+        local_ips().into_iter().map(|ip| SocketAddr::new(ip, port).to_string()).collect()
     }
 
     /// Try an address (from Bonjour/NSD, typed by the user...). Whoever
@@ -861,21 +886,68 @@ impl Node {
 // Networking tasks
 // ---------------------------------------------------------------------------
 
+/// The addresses other devices can try to reach this one: first the address of the default route,
+/// then every other LAN, VPN (WireGuard, Tailscale, NetBird...) and global address. Loopback and
+/// IPv6 link-local addresses (unusable without an interface name) are left out.
 fn local_ips() -> Vec<IpAddr> {
-    let mut out = Vec::new();
+    let mut out: Vec<IpAddr> = Vec::new();
     for (bind, probe) in [("0.0.0.0:0", "192.0.2.1:9"), ("[::]:0", "[2001:db8::1]:9")] {
         if let Ok(s) = std::net::UdpSocket::bind(bind) {
             if s.connect(probe).is_ok() {
                 if let Ok(a) = s.local_addr() {
-                    let ip = a.ip();
-                    if !ip.is_unspecified() && !ip.is_loopback() {
-                        out.push(ip);
-                    }
+                    out.push(a.ip());
                 }
             }
         }
     }
+    let mut others: Vec<IpAddr> =
+        if_addrs::get_if_addrs().map(|v| v.into_iter().map(|i| i.ip()).collect()).unwrap_or_default();
+    // IPv4 before IPv6, private LAN ranges first.
+    others.sort_by_key(|ip| match ip {
+        IpAddr::V4(v4) if v4.is_private() => 0,
+        IpAddr::V4(_) => 1,
+        IpAddr::V6(_) => 2,
+    });
+    out.extend(others);
+    let mut seen = HashSet::new();
+    out.retain(|ip| {
+        let usable = !ip.is_unspecified()
+            && !ip.is_loopback()
+            && !matches!(ip, IpAddr::V6(v6) if (v6.segments()[0] & 0xffc0) == 0xfe80)
+            && !matches!(ip, IpAddr::V4(v4) if v4.is_link_local());
+        usable && seen.insert(*ip)
+    });
+    out.truncate(8);
     out
+}
+
+/// A plain-language reason for a failed TCP connection.
+fn io_reason(e: &std::io::Error) -> String {
+    use std::io::ErrorKind as K;
+    match e.kind() {
+        K::ConnectionRefused => {
+            "refused: InLines is not running there, or a firewall rejects port connections".into()
+        }
+        K::TimedOut => "no answer: another network, or a firewall drops the connection".into(),
+        K::HostUnreachable | K::NetworkUnreachable => "unreachable from this network".into(),
+        K::AddrNotAvailable => "address not usable from this device".into(),
+        _ => e.to_string(),
+    }
+}
+
+/// A plain-language reason for any failed connection attempt.
+fn connect_reason(e: &Error) -> String {
+    match e {
+        Error::Io(io) if io.kind() == std::io::ErrorKind::UnexpectedEof => {
+            "the other device closed the connection: the invitation may have expired (15 minutes) or \
+             been used already, or this device was removed there"
+                .into()
+        }
+        Error::Io(io) => io_reason(io),
+        Error::Timeout => "no answer in time".into(),
+        Error::Unreachable(why) => why.clone(),
+        other => other.to_string(),
+    }
 }
 
 async fn listener_task(inner: Arc<Inner>, listener: TcpListener, mut shutdown: watch::Receiver<bool>) {
@@ -977,13 +1049,19 @@ async fn connect_to(inner: Arc<Inner>, address: String, expected: Option<DeviceI
     let addrs: Vec<SocketAddr> =
         timeout(to, tokio::net::lookup_host(address.as_str())).await??.take(4).collect();
     let mut tcp = None;
+    let mut last = None;
     for sa in addrs {
-        if let Ok(Ok(s)) = timeout(Duration::from_secs(5), TcpStream::connect(sa)).await {
-            tcp = Some((s, sa));
-            break;
+        match timeout(Duration::from_secs(5), TcpStream::connect(sa)).await {
+            Ok(Ok(s)) => {
+                tcp = Some((s, sa));
+                break;
+            }
+            Ok(Err(e)) => last = Some(io_reason(&e)),
+            Err(_) => last = Some("no answer: another network, or a firewall drops the connection".into()),
         }
     }
-    let (tcp, addr) = tcp.ok_or_else(|| Error::NotFound(format!("no route to {address}")))?;
+    let (tcp, addr) =
+        tcp.ok_or_else(|| Error::Unreachable(last.unwrap_or_else(|| "address not found".into())))?;
     tcp.set_nodelay(true)?;
     let tls =
         timeout(to, TlsConnector::from(inner.client_cfg.clone()).connect(tls::server_name(), tcp)).await??;
@@ -1059,10 +1137,20 @@ async fn connector_task(inner: Arc<Inner>, mut shutdown: watch::Receiver<bool>) 
         for (addr, expected) in targets {
             let inner = inner.clone();
             tokio::spawn(async move {
-                if let Err(e) = connect_to(inner.clone(), addr.clone(), expected).await {
+                let result = connect_to(inner.clone(), addr.clone(), expected).await;
+                let mut st = inner.state.lock().await;
+                st.connecting.remove(&addr);
+                if let (Err(e), Some(id)) = (&result, expected) {
                     tracing::debug!("connect {addr}: {e}");
+                    if !st.sessions.contains_key(&id) && st.config.device(&id).is_some() {
+                        st.attempts
+                            .entry(id)
+                            .or_default()
+                            .insert(addr.clone(), (vault::now_ms(), connect_reason(e)));
+                        drop(st);
+                        inner.emit(Event::StateChanged);
+                    }
                 }
-                inner.state.lock().await.connecting.remove(&addr);
             });
         }
         tokio::select! {
@@ -1167,6 +1255,7 @@ async fn run_session(
         }
         st.sessions.insert(pid, handle.clone());
         st.joining.remove(&pid);
+        st.attempts.remove(&pid);
         if let Some(d) = st.config.device_mut(&pid) {
             if d.name != peer.name {
                 d.name = peer.name.clone();

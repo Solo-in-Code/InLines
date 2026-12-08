@@ -156,6 +156,8 @@ pub struct Device {
     pub paused: bool,
     pub addresses: Vec<String>,
     pub current_address: Option<String>,
+    /// Why the last connection attempts failed (None while connected).
+    pub last_error: Option<String>,
 }
 
 #[derive(Debug, Clone, uniffi::Record)]
@@ -373,6 +375,7 @@ impl InLinesNode {
                 paused: d.paused,
                 addresses: d.addresses,
                 current_address: d.current_address,
+                last_error: d.last_error,
             })
             .collect()
     }
@@ -390,6 +393,11 @@ impl InLinesNode {
     pub fn set_device_addresses(&self, device_id: String, addresses: Vec<String>) -> R<()> {
         let d = device(&device_id)?;
         Ok(self.rt.block_on(self.node.set_device_addresses(&d, addresses))?)
+    }
+
+    /// Addresses ("ip:port") at which other devices can reach this one.
+    pub fn local_addresses(&self) -> Vec<String> {
+        self.rt.block_on(self.node.local_addresses())
     }
 
     pub fn hint_address(&self, address: String) -> R<()> {

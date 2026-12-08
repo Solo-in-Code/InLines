@@ -181,7 +181,7 @@ fn fmt_size(b: u64) -> String {
 
 async fn refresh(a: &Rc<App>) {
     let n = a.node.clone();
-    let Some((vaults, devices, offers, settings, name, port)) = bg(async move {
+    let Some((vaults, devices, offers, settings, name, port, addresses)) = bg(async move {
         let vaults = n.vaults().await;
         let mut files = Vec::new();
         for v in &vaults {
@@ -194,6 +194,7 @@ async fn refresh(a: &Rc<App>) {
             n.settings().await,
             n.device_name().await,
             n.listening_port().await,
+            n.local_addresses().await,
         )
     })
     .await
@@ -209,7 +210,7 @@ async fn refresh(a: &Rc<App>) {
     a.banner.set_revealed(!offers.is_empty());
 
     a.vaults_bin.set_child(Some(&vaults_page(a, &vaults, &devices)));
-    a.devices_bin.set_child(Some(&devices_page(a, &devices, &name)));
+    a.devices_bin.set_child(Some(&devices_page(a, &devices, &name, &addresses)));
     a.security_bin.set_child(Some(&security_page(a, settings, port)));
 }
 
@@ -477,7 +478,12 @@ fn show_offers(a: &Rc<App>) {
 // Devices
 // ---------------------------------------------------------------------------
 
-fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -> gtk::Widget {
+fn devices_page(
+    a: &Rc<App>,
+    devices: &[inlines_core::DeviceInfo],
+    name: &str,
+    addresses: &[String],
+) -> gtk::Widget {
     let page = adw::PreferencesPage::new();
 
     let me = adw::PreferencesGroup::builder().title("This device").build();
@@ -517,6 +523,16 @@ fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -
     }
     id_row.add_suffix(&copy);
     me.add(&id_row);
+    if !addresses.is_empty() {
+        me.add(
+            &adw::ActionRow::builder()
+                .title("Reachable at")
+                .subtitle(addresses.join("\n"))
+                .subtitle_selectable(true)
+                .css_classes(["property"])
+                .build(),
+        );
+    }
     page.add(&me);
 
     let group = adw::PreferencesGroup::builder()
@@ -553,9 +569,14 @@ fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -
         } else {
             "not connected".to_string()
         };
+        let mut subtitle = format!("{} · {}", d.id.short_display(), status);
+        if let (false, false, Some(why)) = (d.connected, d.paused, &d.last_error) {
+            subtitle.push_str(&format!("\n{why}"));
+        }
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&d.name))
-            .subtitle(format!("{} · {}", d.id.short_display(), status))
+            .subtitle(glib::markup_escape_text(&subtitle))
+            .subtitle_lines(4)
             .build();
         row.add_prefix(&gtk::Image::from_icon_name(if d.connected {
             "network-transmit-receive-symbolic"

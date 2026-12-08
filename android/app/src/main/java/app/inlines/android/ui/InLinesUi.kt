@@ -353,6 +353,10 @@ private fun DevicesScreen(c: NodeController) {
             )
             Text("Device ID", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 8.dp))
             Text(s.deviceId, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+            if (s.addresses.isNotEmpty()) {
+                Text("Reachable at", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 8.dp))
+                Text(s.addresses.joinToString("\n"), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
+            }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -372,7 +376,16 @@ private fun DevicesScreen(c: NodeController) {
                 },
                 headlineContent = { Text(d.name) },
                 supportingContent = {
-                    Text("${d.shortId} · " + if (d.paused) "paused" else if (d.connected) "connected" else "not connected", fontFamily = FontFamily.Monospace)
+                    Column {
+                        Text("${d.shortId} · " + if (d.paused) "paused" else if (d.connected) "connected" else "not connected", fontFamily = FontFamily.Monospace)
+                        val why = d.lastError
+                        if (!d.connected && !d.paused && why != null) {
+                            Text(why, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (!d.connected && d.addresses.isNotEmpty()) {
+                            Text("Trying: " + d.addresses.joinToString(", "), style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
                 },
                 trailingContent = {
                     Row(verticalAlignment = Alignment.CenterVertically) {

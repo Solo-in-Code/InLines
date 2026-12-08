@@ -31,6 +31,24 @@ Every push builds the app on GitHub (Actions › **Linux**), like the Android ap
   --remove` uninstalls (your vaults, keys and settings are kept). Every build is installed and run
   in clean Arch, Debian, Ubuntu, Fedora, openSUSE and Alpine (CLI) systems before it is published.
 
+## Another device shows "not connected"
+
+Each device in the **Devices** tab now says why the last attempts failed, and **This device ›
+Reachable at** lists the addresses the other device should use.
+
+- **"refused"** or **"no answer"**: usually a firewall. Open InLines' ports (TCP 22100 for
+  connections, UDP 22101 for finding devices on the network):
+  - firewalld (Fedora, EndeavourOS, openSUSE):
+    `sudo firewall-cmd --permanent --add-port=22100/tcp --add-port=22101/udp && sudo firewall-cmd --reload`
+  - ufw (Ubuntu, Manjaro, Arch with ufw): `sudo ufw allow 22100/tcp && sudo ufw allow 22101/udp`
+  - plain nftables/iptables: allow TCP 22100 and UDP 22101 inbound.
+- **"no answer"** can also mean the two devices are on different networks: the phone on mobile
+  data or a guest Wi-Fi, or a router that keeps Wi-Fi devices apart ("AP/client isolation"). Put
+  both on the same network, or link them with a VPN (see the main README).
+- **"the invitation may have expired"**: invitations work once and for 15 minutes, and only while
+  InLines is open on the device that shows the code. Remove the device and pair again.
+- InLines must be **open on the computer** while you pair, and while you want it to sync.
+
 ## Build and run
 
 ```sh

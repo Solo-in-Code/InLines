@@ -69,4 +69,15 @@ if [ "$MODE" != "--cli-only" ]; then
     fi
 fi
 
+# A firewall that blocks InLines' ports is the usual reason other devices cannot connect.
+if command -v firewall-cmd >/dev/null 2>&1 && [ "$(firewall-cmd --state 2>/dev/null)" = running ]; then
+    echo
+    echo "firewalld is running. To let your other devices connect, open InLines' ports:"
+    echo "  sudo firewall-cmd --permanent --add-port=22100/tcp --add-port=22101/udp && sudo firewall-cmd --reload"
+elif command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet ufw 2>/dev/null; then
+    echo
+    echo "ufw is active. To let your other devices connect, open InLines' ports:"
+    echo "  sudo ufw allow 22100/tcp && sudo ufw allow 22101/udp"
+fi
+
 case ":$PATH:" in *":$P/bin:"*) ;; *) echo "Note: $P/bin is not in your PATH; add it to run 'inlines' by name." ;; esac

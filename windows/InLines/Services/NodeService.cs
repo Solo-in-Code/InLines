@@ -31,6 +31,7 @@ public sealed class NodeService : EventListener
     public List<VaultOffer> Offers { get; private set; } = new();
     public NodeSettings? Settings { get; private set; }
     public ushort? Port { get; private set; }
+    public List<string> Addresses { get; private set; } = new();
     public string? StartupError { get; private set; }
 
     public static bool IsFreeBuild =>
@@ -115,8 +116,10 @@ public sealed class NodeService : EventListener
         var shortId = n.ShortDeviceId();
         var name = n.DeviceName();
         var port = n.ListeningPort();
+        var addresses = n.LocalAddresses();
         Post(() =>
         {
+            Addresses = addresses;
             Vaults = vaults; Files = files; Devices = devices; Offers = offers; Settings = settings;
             DeviceId = id; ShortDeviceId = shortId; DeviceName = name; Port = port;
             Changed?.Invoke();
