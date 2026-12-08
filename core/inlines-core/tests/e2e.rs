@@ -168,8 +168,10 @@ async fn pair_share_sync_conflict_delete() {
     assert!(!db.path().join("notes.txt").exists());
     assert!(!db.path().join("fake.kdbx").exists());
     assert!(!db.path().join("sub").exists());
-    assert!(a.events.has(|e| matches!(e, Event::ConflictCreated { .. }))
-        || b.events.has(|e| matches!(e, Event::ConflictCreated { .. })));
+    assert!(
+        a.events.has(|e| matches!(e, Event::ConflictCreated { .. }))
+            || b.events.has(|e| matches!(e, Event::ConflictCreated { .. }))
+    );
 
     // 5. Deletion propagates and the file is kept in the version store.
     let conflict = names.iter().find(|n| n.contains("conflict")).unwrap().clone();
@@ -238,9 +240,7 @@ async fn classical_only_tls_client_is_refused() {
     let pq_cfg = inlines_core::tls::client_config(&cert).unwrap();
     let classical = inlines_core::tls::client_config_with(&cert, provider).unwrap();
     let tcp = tokio::net::TcpStream::connect(("127.0.0.1", a.port)).await.unwrap();
-    let r = tokio_rustls::TlsConnector::from(classical)
-        .connect(inlines_core::tls::server_name(), tcp)
-        .await;
+    let r = tokio_rustls::TlsConnector::from(classical).connect(inlines_core::tls::server_name(), tcp).await;
     assert!(r.is_err(), "handshake without ML-KEM must fail");
 
     // And the PQ client negotiates X25519MLKEM768.

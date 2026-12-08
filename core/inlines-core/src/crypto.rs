@@ -18,8 +18,7 @@ use aws_lc_rs::{
     aead::{self, Aad, LessSafeKey, Nonce, UnboundKey, AES_256_GCM_SIV, NONCE_LEN},
     constant_time, digest, hkdf, hmac, rand as lc_rand,
     signature::{
-        self, Ed25519KeyPair, KeyPair, PqdsaKeyPair, UnparsedPublicKey, ML_DSA_65,
-        ML_DSA_65_SIGNING,
+        self, Ed25519KeyPair, KeyPair, PqdsaKeyPair, UnparsedPublicKey, ML_DSA_65, ML_DSA_65_SIGNING,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -155,17 +154,13 @@ impl DeviceId {
     }
 
     pub fn parse(s: &str) -> Result<Self> {
-        let cleaned: String = s
-            .chars()
-            .filter(|c| !matches!(c, '-' | ' '))
-            .map(|c| c.to_ascii_uppercase())
-            .collect();
+        let cleaned: String =
+            s.chars().filter(|c| !matches!(c, '-' | ' ')).map(|c| c.to_ascii_uppercase()).collect();
         let bytes = B32
             .decode(cleaned.as_bytes())
             .map_err(|_| Error::Invalid("device id is not valid base32".into()))?;
-        let arr: [u8; 32] = bytes
-            .try_into()
-            .map_err(|_| Error::Invalid("device id has the wrong length".into()))?;
+        let arr: [u8; 32] =
+            bytes.try_into().map_err(|_| Error::Invalid("device id has the wrong length".into()))?;
         Ok(DeviceId(arr))
     }
 }
@@ -240,12 +235,7 @@ pub struct HybridSignature {
 }
 
 /// Verify a hybrid signature. Both halves must verify.
-pub fn verify_hybrid(
-    ed25519_pk: &[u8],
-    mldsa_pk: &[u8],
-    msg: &[u8],
-    sig: &HybridSignature,
-) -> Result<()> {
+pub fn verify_hybrid(ed25519_pk: &[u8], mldsa_pk: &[u8], msg: &[u8], sig: &HybridSignature) -> Result<()> {
     if ed25519_pk.len() != ED25519_PK_LEN
         || mldsa_pk.len() != MLDSA65_PK_LEN
         || sig.ed25519.len() != ED25519_SIG_LEN

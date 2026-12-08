@@ -265,9 +265,7 @@ impl VaultFs {
                 Expect::Content(_) => Err(Error::Integrity("local file disappeared")),
             },
             Err(e) => Err(e.into()),
-            Ok(m) if !m.file_type().is_file() => {
-                Err(Error::Integrity("target is not a regular file"))
-            }
+            Ok(m) if !m.file_type().is_file() => Err(Error::Integrity("target is not a regular file")),
             Ok(_) => {
                 let cur = self.hash_file(path)?;
                 match expect {
@@ -313,7 +311,12 @@ impl VaultFs {
 
     /// Delete a local file (moving it to the version store) because a peer
     /// deleted it.
-    pub fn delete_local(&self, index: &mut LocalIndex, tombstone: FileRecord, expect_sha: [u8; 32]) -> Result<()> {
+    pub fn delete_local(
+        &self,
+        index: &mut LocalIndex,
+        tombstone: FileRecord,
+        expect_sha: [u8; 32],
+    ) -> Result<()> {
         let path = names::join(&self.dir, &tombstone.name)?;
         if self.check_expect(&path, Expect::Content(expect_sha))?.is_some() {
             self.save_version(&path, &tombstone.name, &expect_sha)?;
@@ -483,15 +486,28 @@ pub enum Action {
     /// Update the local index only (tombstones, merged version vectors).
     Adopt(FileRecord),
     /// Download `remote`'s content and store it under `store.name`.
-    Fetch { store: FileRecord, expect: Expect },
+    Fetch {
+        store: FileRecord,
+        expect: Expect,
+    },
     /// Delete the local file because the peer deleted it.
-    Delete { tombstone: FileRecord, expect_sha: [u8; 32] },
+    Delete {
+        tombstone: FileRecord,
+        expect_sha: [u8; 32],
+    },
     /// Conflict, remote keeps the name: copy local content to a conflict
     /// name, then fetch remote content into the original name.
-    LocalLoses { conflict: String, local_sha: [u8; 32], store: FileRecord },
+    LocalLoses {
+        conflict: String,
+        local_sha: [u8; 32],
+        store: FileRecord,
+    },
     /// Conflict, local keeps the name: fetch remote content into a conflict
     /// name and merge the version vectors of the original.
-    RemoteLoses { conflict: FileRecord, keep: FileRecord },
+    RemoteLoses {
+        conflict: FileRecord,
+        keep: FileRecord,
+    },
 }
 
 /// Decide what to do with one record from a peer. Pure function.
@@ -632,9 +648,7 @@ mod tests {
         // Expectation mismatch: local file is not what we decided on.
         let (tmp, _) = vf.new_temp().unwrap();
         fs::write(&tmp, &good).unwrap();
-        assert!(vf
-            .commit_incoming(&mut idx, &tmp, rec.clone(), Expect::Content([0; 32]))
-            .is_err());
+        assert!(vf.commit_incoming(&mut idx, &tmp, rec.clone(), Expect::Content([0; 32])).is_err());
 
         // Valid replace keeps the old version.
         let newer = kdbx::synthetic_kdbx4(b"newer");
@@ -676,7 +690,10 @@ mod tests {
         let l = rec("a.kdbx", 1, &[(1, 1)], 1, 10, false);
         // newer remote
         let r = rec("a.kdbx", 2, &[(1, 1), (2, 1)], 2, 20, false);
-        assert!(matches!(decide(Some(&l), &r, true).unwrap(), Action::Fetch { expect: Expect::Content(_), .. }));
+        assert!(matches!(
+            decide(Some(&l), &r, true).unwrap(),
+            Action::Fetch { expect: Expect::Content(_), .. }
+        ));
         // older remote
         assert!(matches!(decide(Some(&r), &l, true).unwrap(), Action::Nothing));
         // remote deletion
@@ -689,7 +706,10 @@ mod tests {
         let on_a = decide(Some(&la), &rb, true).unwrap();
         let on_b = decide(Some(&rb), &la, true).unwrap();
         match (on_a, on_b) {
-            (Action::LocalLoses { conflict: c1, store: s1, .. }, Action::RemoteLoses { conflict: c2, keep: k2 }) => {
+            (
+                Action::LocalLoses { conflict: c1, store: s1, .. },
+                Action::RemoteLoses { conflict: c2, keep: k2 },
+            ) => {
                 assert_eq!(c1, c2.name, "same conflict file name on both devices");
                 assert_eq!(s1.sha256, k2.sha256, "same winner content");
                 assert_eq!(s1.version, k2.version, "same merged version");
@@ -698,7 +718,10 @@ mod tests {
         }
         // conflict: edit beats delete
         let ld = rec("a.kdbx", 3, &[(1, 2)], 1, 99, true);
-        assert!(matches!(decide(Some(&ld), &rb, true).unwrap(), Action::Fetch { expect: Expect::Absent, .. }));
+        assert!(matches!(
+            decide(Some(&ld), &rb, true).unwrap(),
+            Action::Fetch { expect: Expect::Absent, .. }
+        ));
         assert!(matches!(decide(Some(&rb), &ld, true).unwrap(), Action::Adopt(_)));
     }
 }

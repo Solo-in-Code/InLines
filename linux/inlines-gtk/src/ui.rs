@@ -147,7 +147,8 @@ fn open_node(tx: async_channel::Sender<Event>) -> Result<Node, String> {
         format!("{e}\n\nIn Lines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one.")
     })?;
     let name = glib::host_name().to_string();
-    Node::open(data, Arc::new(store), Arc::new(Sink(tx)), &name, NodeOptions::default()).map_err(|e| e.to_string())
+    Node::open(data, Arc::new(store), Arc::new(Sink(tx)), &name, NodeOptions::default())
+        .map_err(|e| e.to_string())
 }
 
 fn toast(a: &App, msg: &str) {
@@ -260,7 +261,12 @@ fn vaults_page(
         let icon = if v.last_error.is_some() { "dialog-warning-symbolic" } else { "emblem-ok-symbolic" };
         exp.add_prefix(&gtk::Image::from_icon_name(icon));
         if let Some(err) = &v.last_error {
-            exp.add_row(&adw::ActionRow::builder().title("Last problem").subtitle(glib::markup_escape_text(err)).build());
+            exp.add_row(
+                &adw::ActionRow::builder()
+                    .title("Last problem")
+                    .subtitle(glib::markup_escape_text(err))
+                    .build(),
+            );
         }
         for f in &live {
             let row = adw::ActionRow::builder()
@@ -277,7 +283,12 @@ fn vaults_page(
             if f.name.contains(" (conflict ") {
                 row.add_prefix(&gtk::Image::from_icon_name("dialog-warning-symbolic"));
             }
-            let hist = gtk::Button::builder().icon_name("document-open-recent-symbolic").tooltip_text("Version history").valign(gtk::Align::Center).css_classes(["flat"]).build();
+            let hist = gtk::Button::builder()
+                .icon_name("document-open-recent-symbolic")
+                .tooltip_text("Version history")
+                .valign(gtk::Align::Center)
+                .css_classes(["flat"])
+                .build();
             {
                 let (a, vid, name) = (a.clone(), v.id, f.name.clone());
                 hist.connect_clicked(move |_| show_versions(&a, vid, name.clone()));
@@ -297,7 +308,11 @@ fn vaults_page(
                 glib::spawn_future_local(async move {
                     let n = a.node.clone();
                     let res = bg(async move {
-                        if on { n.share_vault(&vid, &did).await } else { n.unshare_vault(&vid, &did).await }
+                        if on {
+                            n.share_vault(&vid, &did).await
+                        } else {
+                            n.unshare_vault(&vid, &did).await
+                        }
                     })
                     .await;
                     if let Some(Err(e)) = res {
@@ -307,7 +322,11 @@ fn vaults_page(
             });
             exp.add_row(&row);
         }
-        let remove = adw::ActionRow::builder().title("Stop synchronizing this vault").subtitle("Files on disk are kept").activatable(true).build();
+        let remove = adw::ActionRow::builder()
+            .title("Stop synchronizing this vault")
+            .subtitle("Files on disk are kept")
+            .activatable(true)
+            .build();
         remove.add_css_class("error");
         {
             let (a, vid, label) = (a.clone(), v.id, v.label.clone());
@@ -367,12 +386,19 @@ fn show_versions(a: &Rc<App>, vid: VaultId, name: String) {
     glib::spawn_future_local(async move {
         let n = a.node.clone();
         let nm = name.clone();
-        let versions = bg(async move { n.versions(&vid, &nm).await }).await.and_then(|r| r.ok()).unwrap_or_default();
-        let list = gtk::ListBox::builder().css_classes(["boxed-list"]).selection_mode(gtk::SelectionMode::None).build();
+        let versions =
+            bg(async move { n.versions(&vid, &nm).await }).await.and_then(|r| r.ok()).unwrap_or_default();
+        let list = gtk::ListBox::builder()
+            .css_classes(["boxed-list"])
+            .selection_mode(gtk::SelectionMode::None)
+            .build();
         if versions.is_empty() {
             list.append(&adw::ActionRow::builder().title("No earlier versions yet").build());
         }
-        let d = adw::AlertDialog::new(Some("Version history"), Some(&format!("Earlier versions of {name}, kept when a newer one arrived.")));
+        let d = adw::AlertDialog::new(
+            Some("Version history"),
+            Some(&format!("Earlier versions of {name}, kept when a newer one arrived.")),
+        );
         for v in versions {
             let row = adw::ActionRow::builder()
                 .title(fmt_time(v.saved_ms))
@@ -385,7 +411,9 @@ fn show_versions(a: &Rc<App>, vid: VaultId, name: String) {
                 glib::spawn_future_local(async move {
                     let n = a.node.clone();
                     match bg(async move { n.restore_version(&vid, &file).await }).await {
-                        Some(Ok(())) => toast(&a, "Version restored; it will be synchronized as a new change."),
+                        Some(Ok(())) => {
+                            toast(&a, "Version restored; it will be synchronized as a new change.")
+                        }
                         Some(Err(e)) => toast(&a, &e.to_string()),
                         None => {}
                     }
@@ -426,8 +454,12 @@ fn show_offers(a: &Rc<App>) {
             glib::spawn_future_local(async move {
                 let n = a.node.clone();
                 if r == "accept" {
-                    let Some(path) = pick_folder(&a, &format!("Folder for “{}”", o.label)).await else { return };
-                    if let Some(Err(e)) = bg(async move { n.accept_offer(&o.device, &o.vault, &path).await }).await {
+                    let Some(path) = pick_folder(&a, &format!("Folder for “{}”", o.label)).await else {
+                        return;
+                    };
+                    if let Some(Err(e)) =
+                        bg(async move { n.accept_offer(&o.device, &o.vault, &path).await }).await
+                    {
                         toast(&a, &e.to_string());
                     }
                 } else {
@@ -469,7 +501,12 @@ fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -
         .subtitle_selectable(true)
         .css_classes(["property"])
         .build();
-    let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").valign(gtk::Align::Center).css_classes(["flat"]).tooltip_text("Copy").build();
+    let copy = gtk::Button::builder()
+        .icon_name("edit-copy-symbolic")
+        .valign(gtk::Align::Center)
+        .css_classes(["flat"])
+        .tooltip_text("Copy")
+        .build();
     {
         let a = a.clone();
         copy.connect_clicked(move |_| {
@@ -500,7 +537,12 @@ fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -
     }
     group.set_header_suffix(Some(&buttons));
     if devices.is_empty() {
-        group.add(&adw::ActionRow::builder().title("No paired devices").subtitle("Press “Pair new device” and scan the code with In Lines on your other device.").build());
+        group.add(
+            &adw::ActionRow::builder()
+                .title("No paired devices")
+                .subtitle("Press “Pair new device” and scan the code with In Lines on your other device.")
+                .build(),
+        );
     }
     for d in devices {
         let status = if d.paused {
@@ -514,8 +556,16 @@ fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -
             .title(glib::markup_escape_text(&d.name))
             .subtitle(format!("{} · {}", d.id.short_display(), status))
             .build();
-        row.add_prefix(&gtk::Image::from_icon_name(if d.connected { "network-transmit-receive-symbolic" } else { "network-offline-symbolic" }));
-        let sw = gtk::Switch::builder().active(!d.paused).valign(gtk::Align::Center).tooltip_text("Synchronize with this device").build();
+        row.add_prefix(&gtk::Image::from_icon_name(if d.connected {
+            "network-transmit-receive-symbolic"
+        } else {
+            "network-offline-symbolic"
+        }));
+        let sw = gtk::Switch::builder()
+            .active(!d.paused)
+            .valign(gtk::Align::Center)
+            .tooltip_text("Synchronize with this device")
+            .build();
         let (a2, did) = (a.clone(), d.id);
         sw.connect_active_notify(move |s| {
             let (a, on) = (a2.clone(), s.is_active());
@@ -527,7 +577,12 @@ fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -
             });
         });
         row.add_suffix(&sw);
-        let rm = gtk::Button::builder().icon_name("user-trash-symbolic").valign(gtk::Align::Center).css_classes(["flat"]).tooltip_text("Remove device").build();
+        let rm = gtk::Button::builder()
+            .icon_name("user-trash-symbolic")
+            .valign(gtk::Align::Center)
+            .css_classes(["flat"])
+            .tooltip_text("Remove device")
+            .build();
         {
             let (a, did, name) = (a.clone(), d.id, d.name.clone());
             rm.connect_clicked(move |_| confirm_remove_device(&a, did, &name));
@@ -561,7 +616,13 @@ fn qr_picture(text: &str) -> Option<gtk::Picture> {
             }
         }
     }
-    let tex = gdk::MemoryTexture::new(size as i32, size as i32, gdk::MemoryFormat::R8g8b8a8, &glib::Bytes::from_owned(buf), size * 4);
+    let tex = gdk::MemoryTexture::new(
+        size as i32,
+        size as i32,
+        gdk::MemoryFormat::R8g8b8a8,
+        &glib::Bytes::from_owned(buf),
+        size * 4,
+    );
     let pic = gtk::Picture::for_paintable(&tex);
     pic.set_can_shrink(false);
     Some(pic)
@@ -603,7 +664,10 @@ fn show_invite(a: &Rc<App>) {
 }
 
 fn show_join(a: &Rc<App>) {
-    let d = adw::AlertDialog::new(Some("Join another device"), Some("Paste the invitation shown on the other device."));
+    let d = adw::AlertDialog::new(
+        Some("Join another device"),
+        Some("Paste the invitation shown on the other device."),
+    );
     let entry = gtk::Entry::builder().placeholder_text("inlines://pair?…").activates_default(true).build();
     d.set_extra_child(Some(&entry));
     d.add_response("cancel", "Cancel");
@@ -621,7 +685,14 @@ fn show_join(a: &Rc<App>) {
             };
             let n = a.node.clone();
             match bg(async move { n.accept_invite(&uri).await }).await {
-                Some(Ok(id)) => toast(&a, &format!("Joining {} ({}) — confirm the same ID is shown there.", inv.name, id.short_display())),
+                Some(Ok(id)) => toast(
+                    &a,
+                    &format!(
+                        "Joining {} ({}) — confirm the same ID is shown there.",
+                        inv.name,
+                        id.short_display()
+                    ),
+                ),
                 Some(Err(e)) => toast(&a, &e.to_string()),
                 None => {}
             }
@@ -632,7 +703,10 @@ fn show_join(a: &Rc<App>) {
 }
 
 fn confirm_remove_device(a: &Rc<App>, did: DeviceId, name: &str) {
-    let d = adw::AlertDialog::new(Some("Remove device?"), Some(&format!("{name} will no longer be able to connect. You can pair it again later.")));
+    let d = adw::AlertDialog::new(
+        Some("Remove device?"),
+        Some(&format!("{name} will no longer be able to connect. You can pair it again later.")),
+    );
     d.add_response("cancel", "Cancel");
     d.add_response("remove", "Remove");
     d.set_response_appearance("remove", adw::ResponseAppearance::Destructive);

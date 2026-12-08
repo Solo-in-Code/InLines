@@ -120,11 +120,9 @@ impl EventSink for EventAdapter {
             Event::FileDeleted { vault, name } => {
                 NodeEvent::FileDeleted { vault_id: vault.to_display(), name }
             }
-            Event::ConflictCreated { vault, name, conflict_name } => NodeEvent::ConflictCreated {
-                vault_id: vault.to_display(),
-                name,
-                conflict_name,
-            },
+            Event::ConflictCreated { vault, name, conflict_name } => {
+                NodeEvent::ConflictCreated { vault_id: vault.to_display(), name, conflict_name }
+            }
             Event::Error { context, message } => NodeEvent::Error { context, message },
         };
         self.0.on_event(ev);

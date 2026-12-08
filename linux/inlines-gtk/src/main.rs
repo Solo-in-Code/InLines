@@ -44,9 +44,7 @@ where
 }
 
 fn main() -> gtk::glib::ExitCode {
-    tracing_subscriber::fmt()
-        .with_env_filter(tracing_subscriber::EnvFilter::from_default_env())
-        .init();
+    tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).init();
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.connect_activate(ui::activate);
     app.run()

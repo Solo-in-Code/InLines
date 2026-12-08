@@ -22,8 +22,8 @@ use crate::discovery;
 use crate::error::{Error, Result};
 use crate::invite::{self, Invite};
 use crate::protocol::{
-    read_message, sanitize_label, write_message, Message, TransferError, VaultAnnounce, VaultId,
-    CHUNK_SIZE, MAX_FILES_PER_VAULT, MAX_RECORDS_PER_MESSAGE,
+    read_message, sanitize_label, write_message, Message, TransferError, VaultAnnounce, VaultId, CHUNK_SIZE,
+    MAX_FILES_PER_VAULT, MAX_RECORDS_PER_MESSAGE,
 };
 use crate::secrets::{SecretStore, KEY_IDENTITY, KEY_STORAGE};
 use crate::store;
@@ -258,11 +258,12 @@ impl Inner {
 
     fn load_runtime(&self, v: &VaultId) -> Arc<Mutex<VaultRuntime>> {
         let path = self.vault_dir(v).join("index.bin");
-        let (index, last_error) = match store::read_sealed::<LocalIndex>(&self.storage_key, &Self::index_ctx(v), &path) {
-            Ok(Some(i)) => (i, None),
-            Ok(None) => (LocalIndex::default(), None),
-            Err(e) => (LocalIndex::default(), Some(format!("index could not be read, rebuilt: {e}"))),
-        };
+        let (index, last_error) =
+            match store::read_sealed::<LocalIndex>(&self.storage_key, &Self::index_ctx(v), &path) {
+                Ok(Some(i)) => (i, None),
+                Ok(None) => (LocalIndex::default(), None),
+                Err(e) => (LocalIndex::default(), Some(format!("index could not be read, rebuilt: {e}"))),
+            };
         Arc::new(Mutex::new(VaultRuntime { index, last_error, last_sync_ms: 0 }))
     }
 }
@@ -314,7 +315,11 @@ impl Node {
             }
         };
         let storage_key = StorageKey::from_raw(&raw_key)?;
-        let config = match store::read_sealed::<NodeConfig>(&storage_key, "inlines-config-v1", &data_dir.join("config.bin"))? {
+        let config = match store::read_sealed::<NodeConfig>(
+            &storage_key,
+            "inlines-config-v1",
+            &data_dir.join("config.bin"),
+        )? {
             Some(c) => c,
             None => NodeConfig { device_name: sanitize_label(default_name), ..NodeConfig::default() },
         };
@@ -485,22 +490,16 @@ impl Node {
         }
         st.invites.push(PendingInvite { secret, expires: now + INVITE_TTL });
         let port = st.run.as_ref().and_then(|r| r.port).unwrap_or(st.config.listen_port);
-        let mut addresses: Vec<String> = extra_addresses
-            .into_iter()
-            .filter(|a| invite::validate_address(a).is_ok())
-            .collect();
+        let mut addresses: Vec<String> =
+            extra_addresses.into_iter().filter(|a| invite::validate_address(a).is_ok()).collect();
         for ip in local_ips() {
             let a = SocketAddr::new(ip, port).to_string();
             if !addresses.contains(&a) {
                 addresses.push(a);
             }
         }
-        let inv = Invite {
-            device_id: self.inner.me(),
-            secret,
-            name: st.config.device_name.clone(),
-            addresses,
-        };
+        let inv =
+            Invite { device_id: self.inner.me(), secret, name: st.config.device_name.clone(), addresses };
         Ok(inv.to_uri())
     }
 
@@ -621,8 +620,8 @@ impl Node {
     // -- vaults --------------------------------------------------------------
 
     fn check_vault_path(&self, st: &State, path: &Path) -> Result<PathBuf> {
-        let canon = std::fs::canonicalize(path)
-            .map_err(|_| Error::NotFound(format!("folder {}", path.display())))?;
+        let canon =
+            std::fs::canonicalize(path).map_err(|_| Error::NotFound(format!("folder {}", path.display())))?;
         if !canon.is_dir() {
             return Err(Error::Invalid("not a folder".into()));
         }
@@ -786,12 +785,8 @@ impl Node {
             if st.config.vault(v).is_none() {
                 return Err(Error::NotFound("vault".into()));
             }
-            let peers: Vec<DeviceId> = st
-                .sessions
-                .iter()
-                .filter(|(_, s)| s.is_mutual(v))
-                .map(|(d, _)| *d)
-                .collect();
+            let peers: Vec<DeviceId> =
+                st.sessions.iter().filter(|(_, s)| s.is_mutual(v)).map(|(d, _)| *d).collect();
             (runtime_of(&self.inner, &mut st, v), peers)
         };
         let records = rt.lock().await.index.all();
@@ -899,7 +894,10 @@ async fn listener_task(inner: Arc<Inner>, listener: TcpListener, mut shutdown: w
     }
 }
 
-fn exporter_of(conn: &rustls::CommonState, export: impl FnOnce() -> std::result::Result<[u8; 64], rustls::Error>) -> Result<([u8; 64], [u8; 32])> {
+fn exporter_of(
+    conn: &rustls::CommonState,
+    export: impl FnOnce() -> std::result::Result<[u8; 64], rustls::Error>,
+) -> Result<([u8; 64], [u8; 32])> {
     let certs = conn.peer_certificates().ok_or(Error::Auth("no peer certificate"))?;
     let [cert] = certs else { return Err(Error::Auth("expected exactly one certificate")) };
     let exporter = export()?;
@@ -959,7 +957,8 @@ async fn handle_incoming(
         (paired, st.config.device_name.clone())
     };
 
-    let hello = auth::build_hello(&inner.identity, &name, inner.tls.fingerprint(), &exporter, Role::Responder, None)?;
+    let hello =
+        auth::build_hello(&inner.identity, &name, inner.tls.fingerprint(), &exporter, Role::Responder, None)?;
     timeout(to, write_message(&mut stream, &Message::Hello(Box::new(hello)))).await??;
     drop(permit);
     if paired {
@@ -971,7 +970,8 @@ async fn handle_incoming(
 
 async fn connect_to(inner: Arc<Inner>, address: String, expected: Option<DeviceId>) -> Result<()> {
     let to = inner.opts.io_timeout;
-    let addrs: Vec<SocketAddr> = timeout(to, tokio::net::lookup_host(address.as_str())).await??.take(4).collect();
+    let addrs: Vec<SocketAddr> =
+        timeout(to, tokio::net::lookup_host(address.as_str())).await??.take(4).collect();
     let mut tcp = None;
     for sa in addrs {
         if let Ok(Ok(s)) = timeout(Duration::from_secs(5), TcpStream::connect(sa)).await {
@@ -981,7 +981,8 @@ async fn connect_to(inner: Arc<Inner>, address: String, expected: Option<DeviceI
     }
     let (tcp, addr) = tcp.ok_or_else(|| Error::NotFound(format!("no route to {address}")))?;
     tcp.set_nodelay(true)?;
-    let tls = timeout(to, TlsConnector::from(inner.client_cfg.clone()).connect(tls::server_name(), tcp)).await??;
+    let tls =
+        timeout(to, TlsConnector::from(inner.client_cfg.clone()).connect(tls::server_name(), tcp)).await??;
     let (exporter, peer_fp) = {
         let (_, conn) = tls.get_ref();
         exporter_of(conn, || conn.export_keying_material([0u8; 64], tls::EXPORTER_LABEL, None))?
@@ -990,12 +991,17 @@ async fn connect_to(inner: Arc<Inner>, address: String, expected: Option<DeviceI
     let me = inner.me();
     let (proof, name) = {
         let st = inner.state.lock().await;
-        let proof = expected
-            .and_then(|e| st.joining.get(&e))
-            .map(|s| auth::pairing_proof(s, &exporter, &me));
+        let proof = expected.and_then(|e| st.joining.get(&e)).map(|s| auth::pairing_proof(s, &exporter, &me));
         (proof, st.config.device_name.clone())
     };
-    let hello = auth::build_hello(&inner.identity, &name, inner.tls.fingerprint(), &exporter, Role::Initiator, proof)?;
+    let hello = auth::build_hello(
+        &inner.identity,
+        &name,
+        inner.tls.fingerprint(),
+        &exporter,
+        Role::Initiator,
+        proof,
+    )?;
     timeout(to, write_message(&mut stream, &Message::Hello(Box::new(hello)))).await??;
     let Message::Hello(h) = timeout(to, read_message(&mut stream)).await?? else {
         return Err(Error::Protocol("expected hello"));
@@ -1063,7 +1069,12 @@ async fn connector_task(inner: Arc<Inner>, mut shutdown: watch::Receiver<bool>) 
     }
 }
 
-async fn discovery_task(inner: Arc<Inner>, disc_port: u16, tcp_port: Option<u16>, mut shutdown: watch::Receiver<bool>) {
+async fn discovery_task(
+    inner: Arc<Inner>,
+    disc_port: u16,
+    tcp_port: Option<u16>,
+    mut shutdown: watch::Receiver<bool>,
+) {
     let sock = match UdpSocket::bind(("0.0.0.0", disc_port)).await {
         Ok(s) => s,
         Err(e) => {
@@ -1303,7 +1314,12 @@ async fn broadcast(inner: &Arc<Inner>, v: VaultId, records: &[FileRecord]) {
     }
 }
 
-async fn handle_message(inner: &Arc<Inner>, peer: &DeviceId, handle: &SessionHandle, msg: Message) -> Result<()> {
+async fn handle_message(
+    inner: &Arc<Inner>,
+    peer: &DeviceId,
+    handle: &SessionHandle,
+    msg: Message,
+) -> Result<()> {
     match msg {
         Message::Hello(_) => return Err(Error::Protocol("unexpected hello")),
         Message::Ping => {
@@ -1371,7 +1387,9 @@ async fn handle_message(inner: &Arc<Inner>, peer: &DeviceId, handle: &SessionHan
         }
         m @ (Message::ResponseStart { .. } | Message::ResponseError { .. } | Message::Chunk { .. }) => {
             let id = match &m {
-                Message::ResponseStart { id, .. } | Message::ResponseError { id, .. } | Message::Chunk { id, .. } => *id,
+                Message::ResponseStart { id, .. }
+                | Message::ResponseError { id, .. }
+                | Message::Chunk { id, .. } => *id,
                 _ => return Ok(()),
             };
             let tx = handle.transfers.lock().ok().and_then(|t| t.get(&id).cloned());
@@ -1383,7 +1401,14 @@ async fn handle_message(inner: &Arc<Inner>, peer: &DeviceId, handle: &SessionHan
     Ok(())
 }
 
-async fn serve(inner: Arc<Inner>, handle: SessionHandle, vault: VaultId, id: u32, name: String, sha: [u8; 32]) {
+async fn serve(
+    inner: Arc<Inner>,
+    handle: SessionHandle,
+    vault: VaultId,
+    id: u32,
+    name: String,
+    sha: [u8; 32],
+) {
     let Ok(_slot) = handle.serve_slots.clone().acquire_owned().await else { return };
     let fs = {
         let st = inner.state.lock().await;
@@ -1435,7 +1460,13 @@ impl Drop for TransferGuard {
 /// Download one file version from a peer into a temp file in the vault.
 /// The content is hashed while it arrives and rejected unless it matches
 /// the SHA-256 in the index (Sushitrain finding F2).
-async fn fetch(inner: &Arc<Inner>, sess: &SessionHandle, vault: VaultId, r: &FileRecord, fs: &VaultFs) -> Result<PathBuf> {
+async fn fetch(
+    inner: &Arc<Inner>,
+    sess: &SessionHandle,
+    vault: VaultId,
+    r: &FileRecord,
+    fs: &VaultFs,
+) -> Result<PathBuf> {
     if r.size > fs.max_file_size {
         return Err(Error::Limit("remote file larger than the configured maximum"));
     }
@@ -1661,13 +1692,18 @@ async fn execute(
             let f3 = fs.clone();
             let s2 = store.clone();
             on_index(index, move |idx| f3.commit_incoming(idx, &tmp, s2, Expect::Content(local_sha))).await?;
-            inner.emit(Event::ConflictCreated { vault: v, name: store.name.clone(), conflict_name: conflict });
+            inner.emit(Event::ConflictCreated {
+                vault: v,
+                name: store.name.clone(),
+                conflict_name: conflict,
+            });
             Ok(vec![crec, store])
         }
         Action::RemoteLoses { conflict, keep } => {
             let mut out = Vec::new();
             let existing = index.get(&conflict.name).cloned();
-            let present = existing.as_ref().map(|e| !e.deleted && e.sha256 == conflict.sha256).unwrap_or(false);
+            let present =
+                existing.as_ref().map(|e| !e.deleted && e.sha256 == conflict.sha256).unwrap_or(false);
             if !present {
                 let mut c = conflict.clone();
                 c.version = existing.map(|e| e.version).unwrap_or_default();
@@ -1679,7 +1715,11 @@ async fn execute(
                 out.push(c);
             }
             index.set_record(keep.clone());
-            inner.emit(Event::ConflictCreated { vault: v, name: keep.name.clone(), conflict_name: conflict.name });
+            inner.emit(Event::ConflictCreated {
+                vault: v,
+                name: keep.name.clone(),
+                conflict_name: conflict.name,
+            });
             out.push(keep);
             Ok(out)
         }

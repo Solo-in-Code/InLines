@@ -20,15 +20,12 @@ const SIG1: u32 = 0x9AA2_D903;
 const SIG2_KDBX: u32 = 0xB54B_FB67;
 const MAX_HEADER: usize = 1 << 20;
 
-const CIPHER_AES256: [u8; 16] = [
-    0x31, 0xC1, 0xF2, 0xE6, 0xBF, 0x71, 0x43, 0x50, 0xBE, 0x58, 0x05, 0x21, 0x6A, 0xFC, 0x5A, 0xFF,
-];
-const CIPHER_TWOFISH: [u8; 16] = [
-    0xAD, 0x68, 0xF2, 0x9F, 0x57, 0x6F, 0x4B, 0xB9, 0xA3, 0x6A, 0xD4, 0x7A, 0xF9, 0x65, 0x34, 0x6C,
-];
-const CIPHER_CHACHA20: [u8; 16] = [
-    0xD6, 0x03, 0x8A, 0x2B, 0x8B, 0x6F, 0x4C, 0xB5, 0xA5, 0x24, 0x33, 0x9A, 0x31, 0xDB, 0xB5, 0x9A,
-];
+const CIPHER_AES256: [u8; 16] =
+    [0x31, 0xC1, 0xF2, 0xE6, 0xBF, 0x71, 0x43, 0x50, 0xBE, 0x58, 0x05, 0x21, 0x6A, 0xFC, 0x5A, 0xFF];
+const CIPHER_TWOFISH: [u8; 16] =
+    [0xAD, 0x68, 0xF2, 0x9F, 0x57, 0x6F, 0x4B, 0xB9, 0xA3, 0x6A, 0xD4, 0x7A, 0xF9, 0x65, 0x34, 0x6C];
+const CIPHER_CHACHA20: [u8; 16] =
+    [0xD6, 0x03, 0x8A, 0x2B, 0x8B, 0x6F, 0x4C, 0xB5, 0xA5, 0x24, 0x33, 0x9A, 0x31, 0xDB, 0xB5, 0x9A];
 
 /// Minimal facts about a validated database (no secrets).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,8 +103,7 @@ pub fn validate(data: &[u8]) -> Result<KdbxInfo> {
         match id {
             0 => break,
             2 => {
-                let v: [u8; 16] =
-                    value.try_into().map_err(|_| Error::NotKdbx("bad cipher id length"))?;
+                let v: [u8; 16] = value.try_into().map_err(|_| Error::NotKdbx("bad cipher id length"))?;
                 cipher = Some(match v {
                     CIPHER_AES256 => Cipher::Aes256,
                     CIPHER_TWOFISH => Cipher::Twofish,
@@ -137,7 +133,7 @@ pub fn validate(data: &[u8]) -> Result<KdbxInfo> {
             return Err(Error::NotKdbx("header hash mismatch (corrupted header)"));
         }
         let _header_hmac = r.take(32)?; // needs the key; checked by the KeePass app
-        // HMAC block stream: [32-byte HMAC][u32 length][data] ... ends with length 0.
+                                        // HMAC block stream: [32-byte HMAC][u32 length][data] ... ends with length 0.
         let mut blocks = 0u32;
         loop {
             let _hmac = r.take(32)?;

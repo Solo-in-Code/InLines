@@ -41,9 +41,7 @@ impl VaultId {
         let b = data_encoding::BASE32_NOPAD
             .decode(s.trim().to_ascii_uppercase().as_bytes())
             .map_err(|_| Error::Invalid("vault id is not valid base32".into()))?;
-        Ok(VaultId(
-            b.try_into().map_err(|_| Error::Invalid("vault id has the wrong length".into()))?,
-        ))
+        Ok(VaultId(b.try_into().map_err(|_| Error::Invalid("vault id has the wrong length".into()))?))
     }
 }
 
@@ -98,14 +96,35 @@ pub enum Message {
     /// The vaults the sender shares with the receiver.
     Vaults(Vec<VaultAnnounce>),
     /// Index records. `full` marks the first message of a complete index.
-    Index { vault: VaultId, full: bool, records: Vec<FileRecord> },
-    Request { id: u32, vault: VaultId, name: String, sha256: [u8; 32] },
-    ResponseStart { id: u32, size: u64 },
-    ResponseError { id: u32, error: TransferError },
-    Chunk { id: u32, offset: u64, data: Vec<u8> },
+    Index {
+        vault: VaultId,
+        full: bool,
+        records: Vec<FileRecord>,
+    },
+    Request {
+        id: u32,
+        vault: VaultId,
+        name: String,
+        sha256: [u8; 32],
+    },
+    ResponseStart {
+        id: u32,
+        size: u64,
+    },
+    ResponseError {
+        id: u32,
+        error: TransferError,
+    },
+    Chunk {
+        id: u32,
+        offset: u64,
+        data: Vec<u8>,
+    },
     Ping,
     Pong,
-    Close { reason: String },
+    Close {
+        reason: String,
+    },
 }
 
 pub async fn write_message<W: AsyncWrite + Unpin>(w: &mut W, msg: &Message) -> Result<()> {
