@@ -1,0 +1,27 @@
+// Shared by free.xcodeproj and InLines.xcodeproj.
+PRODUCT_NAME = In Lines
+INLINES_DISPLAY_NAME = In Lines
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+SWIFT_VERSION = 5.0
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+MACOSX_DEPLOYMENT_TARGET = 14.0
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator macosx
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+TARGETED_DEVICE_FAMILY = 1,2
+SDKROOT = auto
+INFOPLIST_FILE = Config/Info.plist
+GENERATE_INFOPLIST_FILE = NO
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor
+ENABLE_PREVIEWS = YES
+LD_RUNPATH_SEARCH_PATHS[sdk=iphone*] = $(inherited) @executable_path/Frameworks
+LD_RUNPATH_SEARCH_PATHS[sdk=macosx*] = $(inherited) @executable_path/../Frameworks
+// Rust static library from the XCFramework.
+OTHER_LDFLAGS = $(inherited) -framework Security -framework SystemConfiguration
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+DEAD_CODE_STRIPPING = YES
+ENABLE_HARDENED_RUNTIME[sdk=macosx*] = YES
+CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = Config/macOS.entitlements
+SWIFT_EMIT_LOC_STRINGS = YES
