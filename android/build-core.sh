@@ -8,6 +8,8 @@ cd "$(dirname "$0")/.."
 PROFILE=${PROFILE:-release}
 FLAG=$([ "$PROFILE" = release ] && echo --release || echo)
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android >/dev/null
+# 16 KB page alignment, required by Android 15+ devices and Google Play.
+export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-Wl,-z,max-page-size=16384"
 cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 26 \
   -o android/app/src/main/jniLibs build -p inlines-ffi --lib $FLAG
 cargo build -p inlines-ffi --features bindgen --bin uniffi-bindgen $FLAG
