@@ -60,7 +60,7 @@ for a finding-by-finding mapping, and [docs/THREAT_MODEL.md](docs/THREAT_MODEL.m
    - **[SaveKey for Android](https://github.com/Solo-in-Code/SaveKey-for-android)**:
      open the database from **InLines vaults** in the file picker.
 
-   Any other KeePass app works too (KeePassXC, KeePassDX, Keepass2Android,
+   Or any other KeePass app, (KeePassXC, KeePassDX, Keepass2Android,
    KeePassium, Strongbox…). Saved changes are synchronized to your other
    devices within seconds while they can reach each other.
 4. **If two devices edit the same database at the same time**, both versions
