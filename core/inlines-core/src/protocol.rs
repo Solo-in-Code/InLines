@@ -191,12 +191,15 @@ fn validate_message(m: &Message) -> Result<()> {
     Ok(())
 }
 
-/// Remove control characters and clamp a human-readable label.
+/// Remove control and bidi characters, replace path separators and clamp a
+/// human-readable label. Labels come from other devices: they are display
+/// text only and never contain a path separator.
 pub fn sanitize_label(s: &str) -> String {
     let cleaned: String = s
         .chars()
         .filter(|c| !c.is_control() && !('\u{202A}'..='\u{202E}').contains(c))
         .filter(|c| !('\u{2066}'..='\u{2069}').contains(c))
+        .map(|c| if matches!(c, '/' | '\\') { '-' } else { c })
         .take(MAX_LABEL)
         .collect();
     let t = cleaned.trim();
@@ -204,6 +207,28 @@ pub fn sanitize_label(s: &str) -> String {
         "Unnamed".to_string()
     } else {
         t.to_string()
+    }
+}
+
+/// A safe single folder name derived from a label (for apps that create a
+/// folder per vault). Never contains separators, never starts with a dot,
+/// never a Windows device name, never empty.
+pub fn safe_folder_name(label: &str) -> String {
+    let mapped: String = label
+        .chars()
+        .map(|c| if c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '(' | ')') { c } else { '_' })
+        .take(MAX_LABEL)
+        .collect();
+    let t = mapped.trim_matches(|c: char| c == ' ' || c == '_' || c == '.').to_string();
+    let lower = t.to_lowercase();
+    let reserved = ["con", "prn", "aux", "nul"].contains(&lower.as_str())
+        || ((lower.starts_with("com") || lower.starts_with("lpt"))
+            && lower.len() == 4
+            && lower.chars().last().is_some_and(|c| c.is_ascii_digit()));
+    if t.is_empty() || reserved {
+        "Vault".to_string()
+    } else {
+        t
     }
 }
 
@@ -237,6 +262,25 @@ mod tests {
         a.write_all(&(bytes.len() as u32).to_be_bytes()).await.unwrap();
         a.write_all(&bytes).await.unwrap();
         assert!(read_message(&mut b).await.is_err());
+    }
+
+    #[test]
+    fn folder_names_are_safe() {
+        for (input, out) in [
+            ("Family", "Family"),
+            ("..", "Vault"),
+            (".", "Vault"),
+            ("../../Library", "Library"),
+            ("a/b\\c", "a_b_c"),
+            ("  .hidden", "hidden"),
+            ("CON", "Vault"),
+            ("com1", "Vault"),
+            ("Contraseñas 2026", "Contraseñas 2026"),
+            ("", "Vault"),
+        ] {
+            assert_eq!(safe_folder_name(input), out, "{input:?}");
+        }
+        assert!(!sanitize_label("../../etc").contains('/'));
     }
 
     #[test]

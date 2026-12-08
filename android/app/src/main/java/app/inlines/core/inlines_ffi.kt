@@ -840,6 +840,8 @@ internal open class UniffiVTableCallbackInterfacePlatformSecretStore(
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -936,6 +938,8 @@ internal interface UniffiLib : Library {
     fun uniffi_inlines_ffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_inlines_ffi_fn_func_preview_invite(`uri`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_func_safe_folder_name(`label`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun uniffi_inlines_ffi_fn_func_security_info(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1055,6 +1059,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_inlines_ffi_checksum_func_preview_invite(
     ): Short
+    fun uniffi_inlines_ffi_checksum_func_safe_folder_name(
+    ): Short
     fun uniffi_inlines_ffi_checksum_func_security_info(
     ): Short
     fun uniffi_inlines_ffi_checksum_method_inlinesnode_accept_invite(
@@ -1150,6 +1156,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_func_preview_invite() != 17149.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_inlines_ffi_checksum_func_safe_folder_name() != 20151.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_func_security_info() != 11980.toShort()) {
@@ -3429,6 +3438,18 @@ public object FfiConverterSequenceTypeVaultOffer: FfiConverterRustBuffer<List<Va
     uniffiRustCallWithError(InLinesException) { _status ->
     UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_func_preview_invite(
         FfiConverterString.lower(`uri`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A safe folder name for a vault label (labels may come from other devices).
+         */ fun `safeFolderName`(`label`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_func_safe_folder_name(
+        FfiConverterString.lower(`label`),_status)
 }
     )
     }

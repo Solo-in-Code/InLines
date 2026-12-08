@@ -246,6 +246,12 @@ pub fn preview_invite(uri: String) -> R<InvitePreview> {
     })
 }
 
+/// A safe folder name for a vault label (labels may come from other devices).
+#[uniffi::export]
+pub fn safe_folder_name(label: String) -> String {
+    inlines_core::protocol::safe_folder_name(&label)
+}
+
 #[uniffi::export]
 pub fn security_info() -> SecurityInfo {
     SecurityInfo {

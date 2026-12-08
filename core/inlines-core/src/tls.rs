@@ -200,6 +200,8 @@ pub fn client_config_with(cert: &TlsCert, provider: CryptoProvider) -> Result<Ar
     cfg.alpn_protocols = vec![ALPN.to_vec()];
     cfg.resumption = rustls::client::Resumption::disabled();
     cfg.enable_early_data = false;
+    // No SNI: the name carries no meaning and would only fingerprint the app.
+    cfg.enable_sni = false;
     Ok(Arc::new(cfg))
 }
 
