@@ -1,8 +1,8 @@
-# The In Lines logo
+# The InLines logo
 
-The In Lines logo and the "In Lines" lettering are **not open source**. They are Copyright © 2026
-the In Lines project, all rights reserved, and they are **not covered by the GNU GPL** that applies
-to the rest of In Lines, nor by the [app store permission](../APP_STORE_EXCEPTION.md). Below, "the
+The InLines logo and the "InLines" lettering are **not open source**. They are Copyright © 2026
+the InLines project, all rights reserved, and they are **not covered by the GNU GPL** that applies
+to the rest of InLines, nor by the [app store permission](../APP_STORE_EXCEPTION.md). Below, "the
 logo" means both.
 
 The logo is the word **LINES** in IBM Plex Sans Bold: L, E and S in ivory, I and N in orange, with
@@ -28,22 +28,22 @@ source code and is under the GNU GPL; the images it writes are covered by this p
 
 ## What you may do
 
-- **Build In Lines for yourself** with the logo, changed or unchanged, as long as the build is for
+- **Build InLines for yourself** with the logo, changed or unchanged, as long as the build is for
   your own personal use.
-- **Pass on official In Lines releases** exactly as they are.
-- **Show the logo to refer to In Lines**, for example in an article, a review or a link to the
-  project, without changing it and without suggesting that the In Lines project endorses you.
+- **Pass on official InLines releases** exactly as they are.
+- **Show the logo to refer to InLines**, for example in an article, a review or a link to the
+  project, without changing it and without suggesting that the InLines project endorses you.
 
 ## What you may not do
 
-- **Distribute your own builds of In Lines, or of a version based on it, with the logo**, in an app
-  store or anywhere else, unless you do it on behalf of the In Lines project. Replace the icon files
+- **Distribute your own builds of InLines, or of a version based on it, with the logo**, in an app
+  store or anywhere else, unless you do it on behalf of the InLines project. Replace the icon files
   listed above with your own (put your master in `Branding/` and run `scripts/make-icons.sh`), and
-  use a logo that can't be confused with In Lines'.
+  use a logo that can't be confused with InLines'.
 - **Use the logo, or something that looks like it, for another app, product or service.**
 
 The source code stays free under the GNU GPL: replacing these image files is all a version of your
-own needs. For any other use of the logo, ask the In Lines project by opening an issue at
+own needs. For any other use of the logo, ask the InLines project by opening an issue at
 <https://github.com/Solo-in-Code/InLines/issues>.
 
 ## Colours and font

@@ -15,7 +15,7 @@ import java.io.FileNotFoundException
 
 /**
  * Makes vault folders available to KeePass apps through the system file
- * picker, so a database can be opened and saved **in place** while In Lines
+ * picker, so a database can be opened and saved **in place** while InLines
  * keeps it synchronized. No storage permission is needed by either app.
  *
  * Document IDs are paths relative to the vaults root; every ID is resolved
@@ -61,7 +61,7 @@ class VaultDocumentsProvider : DocumentsProvider() {
         if (!isDir) flags = flags or Document.FLAG_SUPPORTS_WRITE or Document.FLAG_SUPPORTS_DELETE
         c.newRow().apply {
             add(Document.COLUMN_DOCUMENT_ID, idOf(f))
-            add(Document.COLUMN_DISPLAY_NAME, if (f == root) "In Lines" else f.name)
+            add(Document.COLUMN_DISPLAY_NAME, if (f == root) "InLines" else f.name)
             add(Document.COLUMN_MIME_TYPE, if (isDir) Document.MIME_TYPE_DIR else KDBX_MIME)
             add(Document.COLUMN_SIZE, if (isDir) null else f.length())
             add(Document.COLUMN_LAST_MODIFIED, f.lastModified())
@@ -91,7 +91,7 @@ class VaultDocumentsProvider : DocumentsProvider() {
         val m = ParcelFileDescriptor.parseMode(mode)
         val writing = mode.contains('w')
         return if (writing) {
-            // In Lines notices the change when the KeePass app closes the file.
+            // InLines notices the change when the KeePass app closes the file.
             ParcelFileDescriptor.open(f, m, handler) { InLinesApplication.controller?.rescan() }
         } else {
             ParcelFileDescriptor.open(f, m)

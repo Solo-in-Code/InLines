@@ -76,7 +76,7 @@ public sealed partial class MainWindow : Window
     {
         InvitePreview p;
         try { p = InLinesCoreMethods.PreviewInvite(uri); }
-        catch (Exception) { ShowNotice("That is not a valid In Lines invitation."); return; }
+        catch (Exception) { ShowNotice("That is not a valid InLines invitation."); return; }
         // Wait until the window has a XamlRoot.
         while (Content.XamlRoot is null) await System.Threading.Tasks.Task.Delay(50);
         var dlg = new ContentDialog

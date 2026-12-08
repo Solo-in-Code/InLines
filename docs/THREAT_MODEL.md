@@ -1,9 +1,9 @@
 # Threat model
 
-## What In Lines protects
+## What InLines protects
 
 KeePass databases are already encrypted with the user's master password
-(AES-256 or ChaCha20, Argon2/AES-KDF). In Lines adds:
+(AES-256 or ChaCha20, Argon2/AES-KDF). InLines adds:
 
 1. **Confidentiality in transit**, including against future quantum computers
    ("harvest now, decrypt later").
@@ -13,7 +13,7 @@ KeePass databases are already encrypted with the user's master password
    hash matches what the peer announced, and no version is ever lost.
 4. **Privacy**: no servers, no telemetry, no trackable broadcasts.
 
-In Lines never sees, stores or needs the master password.
+InLines never sees, stores or needs the master password.
 
 ## Adversaries and controls
 
@@ -25,7 +25,7 @@ In Lines never sees, stores or needs the master password.
 | Stranger who connects to the listening port | Arbitrary TCP/TLS | Without a trusted identity or valid invitation, the connection is dropped before the device reveals anything about itself. Handshakes are limited in number and time. |
 | A paired device that is compromised or buggy | Sends any index or data | It can only touch shared vaults, only with `.kdbx` names that pass validation, only with data that matches its own announced hash and parses as KDBX. Everything it replaces stays in the version store, and concurrent edits become conflict copies. A paired device can still push a validly-formed but malicious database, as any sync tool would allow. Remove or pause the device. |
 | Other apps on the same device | Read app files | Secrets live only in the OS secure store (Keychain, Keystore, Secret Service, DPAPI); state files are encrypted with AES-256-GCM-SIV; Android uses no-backup storage and `FLAG_SECURE`. |
-| Device thief | Has the device | Out of scope for In Lines: rely on device encryption and the KeePass master password. Keys are device-bound (`ThisDeviceOnly`, Keystore, DPAPI). |
+| Device thief | Has the device | Out of scope for InLines: rely on device encryption and the KeePass master password. Keys are device-bound (`ThisDeviceOnly`, Keystore, DPAPI). |
 | Supply-chain attacker | Compromises a dependency or CI | Small dependency set, crypto from AWS-LC, `Cargo.lock` committed, CI with read-only permissions and actions pinned by SHA, reproducible-build goal. |
 
 ## Cryptographic inventory
@@ -40,7 +40,7 @@ In Lines never sees, stores or needs the master password.
 | Local state | AES-256-GCM-SIV | Yes |
 | Pairing proof, discovery tags | HMAC-SHA-256, HKDF-SHA-256 | Yes |
 
-All primitives come from **AWS-LC** via `aws-lc-rs`/`rustls`. In Lines
+All primitives come from **AWS-LC** via `aws-lc-rs`/`rustls`. InLines
 implements no cryptographic primitive itself.
 
 ## Known limitations
@@ -52,7 +52,7 @@ implements no cryptographic primitive itself.
   WireGuard/Tailscale, or a forwarded port). A relay would add a server to
   trust; if one is added later it will only ever see ciphertext.
 * **Conflicts are not merged automatically.** Merging needs the master
-  password, which In Lines deliberately never has.
+  password, which InLines deliberately never has.
 * **A paired, compromised device** can replace a database with another
   well-formed one. The version history lets you roll back.
 * The ML-DSA implementation and the hybrid TLS group are recent standards;

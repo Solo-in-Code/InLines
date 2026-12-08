@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (C) 2026 the In Lines project. All rights reserved.
+# Copyright (C) 2026 the InLines project. All rights reserved.
 # SPDX-License-Identifier: LicenseRef-InLines-Logo
 # The InLines logo, its lettering and this script that draws them are NOT covered by the GNU GPL.
 # See Branding/README.md for what you may do with them.
@@ -76,7 +76,7 @@ COLOURWAYS = {
     "-white": (WHITE, WHITE, WHITE),     # print, reversed out of a dark colour
 }
 
-RIGHTS = ("InLines logo. Copyright (C) 2026 the In Lines project. All rights reserved. Not covered by "
+RIGHTS = ("InLines logo. Copyright (C) 2026 the InLines project. All rights reserved. Not covered by "
           "the GNU GPL; see Branding/README.md at https://github.com/Solo-in-Code/InLines")
 NOTICE = f"<!-- {RIGHTS}\n     SPDX-License-Identifier: LicenseRef-InLines-Logo -->"
 

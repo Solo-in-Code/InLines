@@ -20,7 +20,7 @@ jobs:
         run: apple/scripts/build-core.sh
       - name: Free edition (macOS + iOS simulator)
         run: |
-          xcodebuild -project apple/free.xcodeproj -scheme "In Lines Free" -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
-          xcodebuild -project apple/free.xcodeproj -scheme "In Lines Free" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project apple/free.xcodeproj -scheme "InLines Free" -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project apple/free.xcodeproj -scheme "InLines Free" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
       - name: App Store edition (iOS)
-        run: xcodebuild -project apple/InLines.xcodeproj -scheme "In Lines" -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project apple/InLines.xcodeproj -scheme "InLines" -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build

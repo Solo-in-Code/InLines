@@ -103,7 +103,7 @@ impl Invite {
             return Err(Error::Invalid("invitation too long".into()));
         }
         let q =
-            uri.strip_prefix(SCHEME).ok_or_else(|| Error::Invalid("not an In Lines invitation".into()))?;
+            uri.strip_prefix(SCHEME).ok_or_else(|| Error::Invalid("not an InLines invitation".into()))?;
         let (mut v, mut id, mut secret, mut name, mut addrs) = (None, None, None, None, Vec::new());
         for pair in q.split('&') {
             let (k, val) = pair.split_once('=').unwrap_or((pair, ""));

@@ -16,7 +16,7 @@ struct SecurityView: View {
                 } header: {
                     Text("Protection")
                 } footer: {
-                    Text("In Lines never sees your KeePass master password. It moves your encrypted .kdbx files directly between your own devices, without any server, and verifies every file before accepting it.")
+                    Text("InLines never sees your KeePass master password. It moves your encrypted .kdbx files directly between your own devices, without any server, and verifies every file before accepting it.")
                 }
 
                 Section("Network") {

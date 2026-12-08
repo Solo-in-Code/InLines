@@ -37,7 +37,7 @@ pub fn activate(app: &adw::Application) {
     }
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title("In Lines")
+        .title("InLines")
         .default_width(920)
         .default_height(680)
         .build();
@@ -48,7 +48,7 @@ pub fn activate(app: &adw::Application) {
         Err(msg) => {
             let status = adw::StatusPage::builder()
                 .icon_name("dialog-error-symbolic")
-                .title("In Lines cannot start")
+                .title("InLines cannot start")
                 .description(msg)
                 .build();
             let tv = adw::ToolbarView::new();
@@ -145,7 +145,7 @@ pub fn activate(app: &adw::Application) {
 fn open_node(tx: async_channel::Sender<Event>) -> Result<Node, String> {
     let data = glib::user_data_dir().join("inlines");
     let store = crate::secrets::KeyringStore::open().map_err(|e| {
-        format!("{e}\n\nIn Lines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one.")
+        format!("{e}\n\nInLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one.")
     })?;
     let name = glib::host_name().to_string();
     Node::open(data, Arc::new(store), Arc::new(Sink(tx)), &name, NodeOptions::default())
@@ -541,7 +541,7 @@ fn devices_page(a: &Rc<App>, devices: &[inlines_core::DeviceInfo], name: &str) -
         group.add(
             &adw::ActionRow::builder()
                 .title("No paired devices")
-                .subtitle("Press “Pair new device” and scan the code with In Lines on your other device.")
+                .subtitle("Press “Pair new device” and scan the code with InLines on your other device.")
                 .build(),
         );
     }
@@ -640,7 +640,7 @@ fn show_invite(a: &Rc<App>) {
         };
         let d = adw::AlertDialog::new(
             Some("Pair a new device"),
-            Some("Scan this code with In Lines on the other device, or copy the invitation. It works once and expires in 15 minutes. Afterwards, check that both devices show the same device IDs."),
+            Some("Scan this code with InLines on the other device, or copy the invitation. It works once and expires in 15 minutes. Afterwards, check that both devices show the same device IDs."),
         );
         let bx = gtk::Box::new(gtk::Orientation::Vertical, 12);
         if let Some(p) = qr_picture(&uri) {
@@ -682,7 +682,7 @@ fn show_join(a: &Rc<App>) {
         glib::spawn_future_local(async move {
             let preview = inlines_core::invite::Invite::parse(&uri);
             let Ok(inv) = preview else {
-                return toast(&a, "That is not a valid In Lines invitation.");
+                return toast(&a, "That is not a valid InLines invitation.");
             };
             let n = a.node.clone();
             match bg(async move { n.accept_invite(&uri).await }).await {
@@ -734,7 +734,7 @@ fn security_page(a: &Rc<App>, s: Settings, port: Option<u16>) -> gtk::Widget {
     let page = adw::PreferencesPage::new();
     let crypto = adw::PreferencesGroup::builder()
         .title("Protection")
-        .description("In Lines never sees your database passwords. It moves encrypted .kdbx files between your own devices, directly, without any server.")
+        .description("InLines never sees your database passwords. It moves encrypted .kdbx files between your own devices, directly, without any server.")
         .build();
     for (t, v) in [
         ("Key exchange", "TLS 1.3 with X25519MLKEM768 only — post-quantum ML-KEM-768 (FIPS 203)"),
@@ -767,7 +767,7 @@ fn security_page(a: &Rc<App>, s: Settings, port: Option<u16>) -> gtk::Widget {
 
     let net = adw::PreferencesGroup::builder()
         .title("Network")
-        .description("Changes apply after restarting In Lines.")
+        .description("Changes apply after restarting InLines.")
         .build();
     let listen = adw::SwitchRow::builder()
         .title("Accept incoming connections")
