@@ -14,7 +14,8 @@ cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 26 \
   -o android/app/src/main/jniLibs build -p inlines-ffi --lib $FLAG
 cargo build -p inlines-ffi --features bindgen --bin uniffi-bindgen $FLAG
 cargo build -p inlines-ffi --lib $FLAG
-LIB=$(ls target/$PROFILE/libinlines_ffi.{so,dylib} 2>/dev/null | head -1)
+LIB=target/$PROFILE/libinlines_ffi.so
+[ -f "$LIB" ] || LIB=target/$PROFILE/libinlines_ffi.dylib
 ./target/$PROFILE/uniffi-bindgen generate --library "$LIB" --language kotlin \
   --out-dir android/app/src/main/java --config core/inlines-ffi/uniffi.toml --no-format
 echo "Android core built into android/app/src/main/jniLibs"
