@@ -931,6 +931,10 @@ fn io_reason(e: &std::io::Error) -> String {
         K::TimedOut => "no answer: another network, or a firewall drops the connection".into(),
         K::HostUnreachable | K::NetworkUnreachable => "unreachable from this network".into(),
         K::AddrNotAvailable => "address not usable from this device".into(),
+        K::PermissionDenied => "blocked on this device: a VPN that blocks the local network (for example \
+                                Mullvad with Local network sharing off, or Android's Block connections \
+                                without VPN), or network access is turned off for InLines"
+            .into(),
         _ => e.to_string(),
     }
 }

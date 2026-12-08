@@ -45,6 +45,10 @@ Reachable at** lists the addresses the other device should use.
 - **"no answer"** can also mean the two devices are on different networks: the phone on mobile
   data or a guest Wi-Fi, or a router that keeps Wi-Fi devices apart ("AP/client isolation"). Put
   both on the same network, or link them with a VPN (see the main README).
+- **"blocked on this device"** (Android "Permission denied", os error 13): a VPN on that device
+  stops local-network traffic. With Mullvad, turn on **Settings › VPN settings › Local network
+  sharing** on both devices; on Android, also try turning off **Block connections without VPN**
+  for the VPN in Android's settings. Other VPNs have a similar "allow LAN" option.
 - **"the invitation may have expired"**: invitations work once and for 15 minutes, and only while
   InLines is open on the device that shows the code. Remove the device and pair again.
 - InLines must be **open on the computer** while you pair, and while you want it to sync.
