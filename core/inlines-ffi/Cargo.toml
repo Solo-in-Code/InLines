@@ -1,0 +1,31 @@
+[package]
+name = "inlines-ffi"
+description = "In Lines: UniFFI bindings (Swift, Kotlin, C#) for the core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "inlines_ffi"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+inlines-core.workspace = true
+uniffi.workspace = true
+tokio.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+data-encoding.workspace = true
+
+[lints.rust]
+unsafe_code = "deny"
