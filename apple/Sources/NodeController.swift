@@ -224,8 +224,7 @@ final class NodeController: ObservableObject {
 
     /// iOS: create a vault folder inside the app's Documents directory.
     func addVaultInDocuments(label: String) {
-        let safe = label.replacingOccurrences(of: "/", with: "-").trimmingCharacters(in: .whitespaces)
-        let url = Self.documentsDirectory.appendingPathComponent(safe.isEmpty ? "Vault" : safe, isDirectory: true)
+        let url = Self.documentsDirectory.appendingPathComponent(safeFolderName(label: label), isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         addVault(label: label, folder: url, remember: false)
     }
@@ -247,7 +246,8 @@ final class NodeController: ObservableObject {
             _ = FolderAccess.remember(folder)
             url = folder
         } else {
-            url = Self.documentsDirectory.appendingPathComponent(o.label, isDirectory: true)
+            // The label comes from the other device: never use it as a path.
+            url = Self.documentsDirectory.appendingPathComponent(safeFolderName(label: o.label), isDirectory: true)
             try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         }
         let path = url.path

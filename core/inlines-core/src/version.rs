@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// Maximum number of devices tracked in one version vector.
-pub const MAX_VECTOR_ENTRIES: usize = 256;
+pub const MAX_VECTOR_ENTRIES: usize = 64;
 
 /// How two versions relate.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

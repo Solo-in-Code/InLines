@@ -179,10 +179,12 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
     fun join(uri: String) = perform { it.acceptInvite(uri) }
 
     private fun folderFor(label: String): File {
-        val safe = label.replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").trim().ifEmpty { "Vault" }
+        // Labels can come from other devices: derive a safe single folder name.
+        val safe = app.inlines.core.safeFolderName(label)
         var f = File(vaultsRoot, safe)
         var i = 2
         while (f.exists() && (f.listFiles()?.isNotEmpty() == true)) f = File(vaultsRoot, "$safe $i").also { i++ }
+        check(f.canonicalPath.startsWith(vaultsRoot.canonicalPath + File.separator)) { "unsafe vault folder" }
         f.mkdirs()
         return f
     }

@@ -571,6 +571,9 @@ impl Node {
         }
         self.inner.save_config(&st.config)?;
         drop(st);
+        if let Ok(mut r) = self.inner.remote.lock() {
+            r.retain(|(_, d), _| d != id);
+        }
         self.inner.emit(Event::StateChanged);
         Ok(())
     }

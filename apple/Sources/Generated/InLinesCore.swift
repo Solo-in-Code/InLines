@@ -2465,6 +2465,16 @@ public func previewInvite(uri: String)throws  -> InvitePreview {
     )
 })
 }
+/**
+ * A safe folder name for a vault label (labels may come from other devices).
+ */
+public func safeFolderName(label: String) -> String {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_inlines_ffi_fn_func_safe_folder_name(
+        FfiConverterString.lower(label),$0
+    )
+})
+}
 public func securityInfo() -> SecurityInfo {
     return try!  FfiConverterTypeSecurityInfo.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_func_security_info($0
@@ -2491,6 +2501,9 @@ private var initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_func_preview_invite() != 17149) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_inlines_ffi_checksum_func_safe_folder_name() != 20151) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_func_security_info() != 11980) {

@@ -488,6 +488,11 @@ RustBuffer uniffi_inlines_ffi_fn_func_core_version(RustCallStatus *_Nonnull out_
 RustBuffer uniffi_inlines_ffi_fn_func_preview_invite(RustBuffer uri, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FUNC_SAFE_FOLDER_NAME
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FUNC_SAFE_FOLDER_NAME
+RustBuffer uniffi_inlines_ffi_fn_func_safe_folder_name(RustBuffer label, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FUNC_SECURITY_INFO
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_FUNC_SECURITY_INFO
 RustBuffer uniffi_inlines_ffi_fn_func_security_info(RustCallStatus *_Nonnull out_status
@@ -783,6 +788,12 @@ uint16_t uniffi_inlines_ffi_checksum_func_core_version(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_FUNC_PREVIEW_INVITE
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_FUNC_PREVIEW_INVITE
 uint16_t uniffi_inlines_ffi_checksum_func_preview_invite(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_FUNC_SAFE_FOLDER_NAME
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_FUNC_SAFE_FOLDER_NAME
+uint16_t uniffi_inlines_ffi_checksum_func_safe_folder_name(void
     
 );
 #endif
