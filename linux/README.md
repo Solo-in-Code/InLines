@@ -40,15 +40,22 @@ Reachable at** lists the addresses the other device should use.
   connections, UDP 22101 for finding devices on the network):
   - firewalld (Fedora, EndeavourOS, openSUSE):
     `sudo firewall-cmd --permanent --add-port=22100/tcp --add-port=22101/udp && sudo firewall-cmd --reload`
-  - ufw (Ubuntu, Manjaro, Arch with ufw): `sudo ufw allow 22100/tcp && sudo ufw allow 22101/udp`
+  - ufw / **Gufw** (Ubuntu, Manjaro, Arch with ufw), only for your home network (replace
+    `192.168.1.0/24` with yours):
+    ```sh
+    sudo ufw allow from 192.168.1.0/24 to any port 22100 proto tcp comment 'InLines'
+    sudo ufw allow from 192.168.1.0/24 to any port 22101 proto udp comment 'InLines discovery'
+    ```
+    In Gufw: **Rules › + › Advanced**, Policy *Allow*, Direction *In*, Protocol *TCP*, From
+    `192.168.1.0/24`, To port `22100`; then the same with Protocol *UDP* and port `22101`.
   - plain nftables/iptables: allow TCP 22100 and UDP 22101 inbound.
 - **"no answer"** can also mean the two devices are on different networks: the phone on mobile
   data or a guest Wi-Fi, or a router that keeps Wi-Fi devices apart ("AP/client isolation"). Put
   both on the same network, or link them with a VPN (see the main README).
-- **"blocked on this device"** (Android "Permission denied", os error 13): a VPN on that device
-  stops local-network traffic. With Mullvad, turn on **Settings › VPN settings › Local network
-  sharing** on both devices; on Android, also try turning off **Block connections without VPN**
-  for the VPN in Android's settings. Other VPNs have a similar "allow LAN" option.
+- **"blocked on this device"** (Android "Permission denied", os error 13): Android or a VPN stops
+  local-network traffic. On Android, **Block connections without VPN** (Settings › Network › VPN ›
+  your VPN) blocks it even when the VPN allows the local network: turn it off. In the VPN app, turn
+  on its local-network option (Mullvad: **Settings › VPN settings › Local network sharing**).
 - **"the invitation may have expired"**: invitations work once and for 15 minutes, and only while
   InLines is open on the device that shows the code. Remove the device and pair again.
 - InLines must be **open on the computer** while you pair, and while you want it to sync.
