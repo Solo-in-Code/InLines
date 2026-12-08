@@ -1,3 +1,5 @@
+<p align="center"><img src="Branding/inlines-logo.svg" alt="In Lines" width="420"></p>
+
 # In Lines
 
 **Post-quantum, peer-to-peer synchronization for KeePass databases.**
@@ -12,8 +14,7 @@ Free and open source under the [GNU General Public License v3.0 or later](LICENS
 [additional permission](APP_STORE_EXCEPTION.md) for app stores; only the In Lines logo is excluded
 (see [License](#license)). No accounts, no servers, no tracking, no ads.
 
-> Logo: the current icon is a placeholder while the final logo is designed. See
-> [Branding/README.md](Branding/README.md).
+The logo is not under the GPL: see [Branding/README.md](Branding/README.md).
 
 ## Platforms
 
@@ -83,7 +84,7 @@ android/            Android app
 linux/              GTK app, desktop entry, Flatpak manifest
 windows/            WinUI 3 app
 docs/               architecture, protocol, threat model, audit response
-Branding/           the logo (not under the GPL; placeholder until the final logo arrives)
+Branding/           the logo (not under the GPL) and the script that draws it
 LICENSE             the GNU GPL v3 text; APP_STORE_EXCEPTION.md adds the app store permission
 ```
 

@@ -1,6 +1,7 @@
-# CI with least privilege: read-only token, actions pinned to commit SHAs,
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Core CI with least privilege: read-only token, actions pinned to commit SHAs,
 # toolchain pinned in rust-toolchain.toml, no secrets.
-name: ci
+name: Core and Linux
 on:
   push:
     branches: [main]
@@ -30,48 +31,3 @@ jobs:
         run: cargo test --workspace --locked
       - name: Build Linux app and CLI (release)
         run: cargo build --release --locked -p inlines-gtk -p inlines-cli
-
-  apple:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Build Rust core XCFramework
-        run: apple/scripts/build-core.sh
-      - name: Free edition (macOS + iOS simulator)
-        run: |
-          xcodebuild -project apple/free.xcodeproj -scheme "In Lines Free" -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
-          xcodebuild -project apple/free.xcodeproj -scheme "In Lines Free" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
-      - name: App Store edition (iOS)
-        run: xcodebuild -project apple/InLines.xcodeproj -scheme "In Lines" -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
-
-  android:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "17"
-      - name: Build Rust core for Android
-        run: |
-          cargo install cargo-ndk --version 3.5.4 --locked
-          android/build-core.sh
-      - name: Assemble
-        working-directory: android
-        run: gradle assembleDebug
-
-  windows:
-    runs-on: windows-2025
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Build Rust core and C# bindings
-        shell: pwsh
-        run: windows/build-core.ps1
-      - name: Build (unpackaged)
-        run: dotnet build windows/InLines/InLines.csproj -c Release -p:Platform=x64 -p:InLinesFree=true
