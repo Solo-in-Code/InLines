@@ -5,22 +5,24 @@ the In Lines project, all rights reserved, and they are **not covered by the GNU
 to the rest of In Lines, nor by the [app store permission](../APP_STORE_EXCEPTION.md). Below, "the
 logo" means both.
 
-> **Status:** the final logo is being designed. Until it replaces them, the files below hold a
-> temporary placeholder icon, under the same terms.
+The logo is the word **LINES** in IBM Plex Sans Bold: L, E and S in ivory, I and N in orange, with
+an orange line above and below "IN", so that it reads "IN LINES".
 
 The logo is in these files:
 
-- `Branding/inlines-icon.svg` (the placeholder master; the final masters will be
-  `Branding/inlines-logo.svg` and `Branding/inlines-logo.png`)
+- `Branding/inlines-wordmark.svg`, `Branding/inlines-logo.svg`, `Branding/inlines-icon.svg`,
+  `Branding/inlines-icon.png`, `Branding/inlines-icon-foreground.svg`,
+  `Branding/inlines-social-preview.svg` and `.png` (the masters)
+- `Branding/make_logo.py` (the script that draws them)
 - `apple/Sources/Resources/Assets.xcassets/AppIcon.appiconset/*.png` (iPhone, iPad and Mac app icon)
 - `android/app/src/main/res/mipmap-*/ic_launcher*.png` and
   `android/app/src/main/res/playstore-icon.png` (Android app icon)
-- `linux/data/icons/hicolor/*/apps/app.inlines.InLines.png` (Linux app icon)
+- `linux/data/icons/hicolor/*/apps/app.inlines.InLines.*` (Linux app icon)
 - `windows/InLines/Assets/*.png` and `windows/InLines/Assets/InLines.ico` (Windows app icon and
   tiles)
 
-`scripts/make-icons.sh`, the script that draws the platform icons from the master, is part of the
-source code and is under the GNU GPL; the images it produces are covered by this page.
+`scripts/make-icons.sh`, which writes the platform icon files from the masters, is part of the
+source code and is under the GNU GPL; the images it writes are covered by this page.
 
 ## What you may do
 
@@ -42,12 +44,25 @@ The source code stays free under the GNU GPL: replacing these image files is all
 own needs. For any other use of the logo, ask the In Lines project by opening an issue at
 <https://github.com/Solo-in-Code/InLines/issues>.
 
-## Drawing the icons again
+## Colours and font
 
-Put the master in `Branding/` (`inlines-logo.png` at 1024×1024, or `inlines-logo.svg`) and run:
+| Colour | Where |
+|---|---|
+| Slate `#283438` | the background |
+| Ivory `#fffff0` | L, E, S |
+| Orange `#f15a30` | I, N and the two lines |
+
+The lettering is IBM Plex Sans Bold, used under the SIL Open Font License 1.1 (that license covers
+the font, not the logo). The files contain the letters as outlines, so no font is needed to show
+them. The SVG files carry the rights notice as a comment.
+
+## Drawing the files again
 
 ```sh
-scripts/make-icons.sh     # needs ImageMagick
+python3 Branding/make_logo.py   # the masters (needs fonttools, uharfbuzz, IBM Plex Sans, rsvg-convert)
+scripts/make-icons.sh           # every platform's icon files (needs rsvg-convert, ImageMagick)
 ```
 
-It writes every platform's icon files listed above.
+GitHub shows the social preview when someone shares a link to the repository, once
+`inlines-social-preview.png` is uploaded in the repository's **Settings › General › Social
+preview**.

@@ -23,7 +23,23 @@ android {
         }
     }
 
+    signingConfigs {
+        // A fixed key for test builds, so a new test APK installs as an update of the last one.
+        // It is public on purpose and only for debug builds; releases will use a private key.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

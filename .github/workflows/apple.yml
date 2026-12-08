@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds both Xcode projects without signing. Manual for now (Actions tab ›
+# Apple › Run workflow) until the Apple app is first verified.
+name: Apple
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build Rust core XCFramework
+        run: apple/scripts/build-core.sh
+      - name: Free edition (macOS + iOS simulator)
+        run: |
+          xcodebuild -project apple/free.xcodeproj -scheme "In Lines Free" -destination 'generic/platform=macOS' CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project apple/free.xcodeproj -scheme "In Lines Free" -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+      - name: App Store edition (iOS)
+        run: xcodebuild -project apple/InLines.xcodeproj -scheme "In Lines" -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
