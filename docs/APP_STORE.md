@@ -2,7 +2,7 @@
 
 ## License
 
-In Lines is GPL-3.0-or-later. Store distribution relies on the section 7 permission in
+InLines is GPL-3.0-or-later. Store distribution relies on the section 7 permission in
 [`APP_STORE_EXCEPTION.md`](../APP_STORE_EXCEPTION.md): every store listing must link to the source
 code (<https://github.com/Solo-in-Code/InLines>), and every app shows links to the source, the
 license and that permission (Security/About screen). Builds published by anyone other than the In

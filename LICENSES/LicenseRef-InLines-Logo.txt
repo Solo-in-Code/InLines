@@ -1,6 +1,6 @@
-Copyright (c) 2026 the In Lines project. All rights reserved.
+Copyright (c) 2026 the InLines project. All rights reserved.
 
-The In Lines logo and lettering are not open source and are not covered by
-the GNU General Public License or by the In Lines app store permission.
-The permitted uses are described in Branding/README.md of the In Lines
+The InLines logo and lettering are not open source and are not covered by
+the GNU General Public License or by the InLines app store permission.
+The permitted uses are described in Branding/README.md of the InLines
 source repository: https://github.com/Solo-in-Code/InLines

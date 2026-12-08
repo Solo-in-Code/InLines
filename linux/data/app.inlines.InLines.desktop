@@ -1,5 +1,5 @@
 [Desktop Entry]
-Name=In Lines
+Name=InLines
 GenericName=KeePass Sync
 Comment=Securely synchronize KeePass databases between your devices
 Exec=inlines-gtk

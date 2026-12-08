@@ -11,7 +11,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		D82BE26AC1451838BE8E57A1 /* In Lines.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "In Lines.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		D82BE26AC1451838BE8E57A1 /* InLines.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "InLines.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		91D750FEF144102DA038F634 /* InLinesCoreFFI.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = InLinesCoreFFI.xcframework; sourceTree = "<group>"; };
 		321EBB7AD17B36DD54DE18A1 /* Free.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Free.xcconfig; sourceTree = "<group>"; };
 		51581ED7FDB719CA12E210E4 /* Common.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Common.xcconfig; sourceTree = "<group>"; };
@@ -54,7 +54,7 @@
 		D8A1367C078B23E8DFA17FD7 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				D82BE26AC1451838BE8E57A1 /* In Lines.app */,
+				D82BE26AC1451838BE8E57A1 /* InLines.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -83,9 +83,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		7EBE3690371AAB8F378183C8 /* In Lines Free */ = {
+		7EBE3690371AAB8F378183C8 /* InLines Free */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = D46A151EFE870A484B08BC6C /* Build configuration list for PBXNativeTarget "In Lines Free" */;
+			buildConfigurationList = D46A151EFE870A484B08BC6C /* Build configuration list for PBXNativeTarget "InLines Free" */;
 			buildPhases = (
 				25CCA06882482F4E04C41466 /* Sources */,
 				C57DE596FD8BE6942AF794D9 /* Frameworks */,
@@ -98,11 +98,11 @@
 			fileSystemSynchronizedGroups = (
 				2F9DC6ACDCCCF859928A9D82 /* Sources */,
 			);
-			name = "In Lines Free";
+			name = "InLines Free";
 			packageProductDependencies = (
 			);
-			productName = "In Lines";
-			productReference = D82BE26AC1451838BE8E57A1 /* In Lines.app */;
+			productName = "InLines";
+			productReference = D82BE26AC1451838BE8E57A1 /* InLines.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -134,7 +134,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				7EBE3690371AAB8F378183C8 /* In Lines Free */,
+				7EBE3690371AAB8F378183C8 /* InLines Free */,
 			);
 		};
 /* End PBXProject section */
@@ -242,7 +242,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		D46A151EFE870A484B08BC6C /* Build configuration list for PBXNativeTarget "In Lines Free" */ = {
+		D46A151EFE870A484B08BC6C /* Build configuration list for PBXNativeTarget "InLines Free" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				0F314B6A45BE1E872B1751F9 /* Debug */,

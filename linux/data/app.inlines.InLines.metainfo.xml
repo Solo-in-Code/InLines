@@ -3,10 +3,10 @@
   <id>app.inlines.InLines</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
-  <name>In Lines</name>
+  <name>InLines</name>
   <summary>Post-quantum, peer-to-peer sync for KeePass databases</summary>
   <description>
-    <p>In Lines keeps your KeePass (.kdbx) databases in sync between your own devices — phone, laptop, desktop — directly, without any cloud server.</p>
+    <p>InLines keeps your KeePass (.kdbx) databases in sync between your own devices — phone, laptop, desktop — directly, without any cloud server.</p>
     <ul>
       <li>Connections use TLS 1.3 with the post-quantum ML-KEM-768 hybrid key exchange only.</li>
       <li>Devices prove their identity with Ed25519 and ML-DSA-65 signatures.</li>

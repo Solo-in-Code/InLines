@@ -9,7 +9,7 @@ struct RootView: View {
         Group {
             if let err = c.startupError {
                 ContentUnavailableView {
-                    Label("In Lines cannot start", systemImage: "exclamationmark.triangle")
+                    Label("InLines cannot start", systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(err)
                 }
@@ -33,7 +33,7 @@ struct RootView: View {
             OfferSheet(offer: o).environmentObject(c)
         }
         .alert(item: Binding(get: { c.notice.map(Notice.init) }, set: { _ in c.notice = nil })) { n in
-            Alert(title: Text("In Lines"), message: Text(n.text))
+            Alert(title: Text("InLines"), message: Text(n.text))
         }
         #if os(macOS)
         .frame(minWidth: 720, minHeight: 520)
@@ -80,11 +80,11 @@ struct OfferSheet: View {
                     LabeledContent("Vault", value: offer.label)
                     LabeledContent("From", value: offer.deviceName)
                 } footer: {
-                    Text("Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; In Lines never sees it.")
+                    Text("Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it.")
                 }
                 Section {
                     #if os(iOS)
-                    Button("Keep in In Lines (visible in the Files app)") {
+                    Button("Keep in InLines (visible in the Files app)") {
                         c.accept(offer, folder: nil); dismiss()
                     }
                     #endif

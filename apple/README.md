@@ -1,4 +1,4 @@
-# In Lines for iPhone, iPad and Mac
+# InLines for iPhone, iPad and Mac
 
 One native SwiftUI app for iOS, iPadOS and macOS, built on the Rust core
 (`core/`) through a static XCFramework.
@@ -52,7 +52,7 @@ generated Swift bindings in `apple/Sources/Generated/`.
 ## Where your databases live
 
 * **iPhone/iPad:** by default each vault is a folder in *Files › On My
-  iPhone › In Lines*. KeePassium, Strongbox and other KeePass apps can open
+  iPhone › InLines*. KeePassium, Strongbox and other KeePass apps can open
   the `.kdbx` there **in place**, so edits sync back. You can also pick any
   other folder; access is kept with a security-scoped bookmark stored in the
   Keychain.
@@ -61,7 +61,7 @@ generated Swift bindings in `apple/Sources/Generated/`.
 
 ## Background sync on iOS
 
-iOS suspends apps in the background. In Lines finishes in-flight transfers,
+iOS suspends apps in the background. InLines finishes in-flight transfers,
 closes its connections, and asks iOS for periodic background refreshes
 (`BGAppRefreshTask`). Open the app to sync immediately. The Mac app keeps
 running from the menu bar.

@@ -22,7 +22,7 @@ public sealed partial class VaultsPage : Page
         Root.Children.Clear();
         if (s.StartupError is not null)
         {
-            Root.Children.Add(new InfoBar { IsOpen = true, Severity = InfoBarSeverity.Error, Title = "In Lines cannot start", Message = s.StartupError, IsClosable = false });
+            Root.Children.Add(new InfoBar { IsOpen = true, Severity = InfoBarSeverity.Error, Title = "InLines cannot start", Message = s.StartupError, IsClosable = false });
             return;
         }
         var head = new Grid();

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nothing is backed up or transferred: keys are device-bound and the
-     databases are synchronized by In Lines itself. -->
+     databases are synchronized by InLines itself. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

@@ -9,7 +9,7 @@ using Microsoft.UI.Dispatching;
 namespace InLines.Services;
 
 /// <summary>
-/// Owns the In Lines node. Core calls may block briefly, so they run on the
+/// Owns the InLines node. Core calls may block briefly, so they run on the
 /// thread pool; results and events are delivered on the UI thread.
 /// </summary>
 public sealed class NodeService : EventListener

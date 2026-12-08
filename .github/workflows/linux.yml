@@ -2,8 +2,9 @@
 # Builds the Linux test app, like the Android workflow, as two artifacts:
 #   inlines-linux-flatpak  InLines.flatpak, for any distribution:
 #                          flatpak install --user InLines.flatpak
-#   inlines-linux-x86_64   a tarball with the app and the CLI for Ubuntu 24.04+,
-#                          Debian 13+, Fedora 40+: tar xf …; ./install.sh
+#   inlines-linux-x86_64   the universal package: the desktop app and the static
+#                          command-line program, with install.sh; tested on Arch,
+#                          Debian, Ubuntu, Fedora, openSUSE (and Alpine, CLI only)
 name: Linux
 
 on:
@@ -20,26 +21,35 @@ concurrency:
 
 jobs:
   tarball:
-    name: App + CLI tarball (x86_64)
+    name: Universal package (x86_64)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: System packages
-        run: sudo apt-get update -q && sudo apt-get install -y -q libgtk-4-dev libadwaita-1-dev
-      - name: Build (release)
-        run: cargo build --release --locked -p inlines-gtk -p inlines-cli
+        run: sudo apt-get update -q && sudo apt-get install -y -q libgtk-4-dev libadwaita-1-dev musl-tools
+      - name: Desktop app (glibc 2.39+, GTK 4.14+, libadwaita 1.5+)
+        run: cargo build --release --locked -p inlines-gtk
+      - name: Command-line program (static, musl)
+        run: |
+          rustup target add x86_64-unknown-linux-musl
+          cargo build --release --locked -p inlines-cli --target x86_64-unknown-linux-musl
+          b=target/x86_64-unknown-linux-musl/release/inlines
+          file $b
+          if ldd $b 2>/dev/null | grep -q "=>"; then echo "::error::not static"; exit 1; fi
       - name: Package
         run: |
           d=InLines-linux-x86_64
           mkdir -p $d/bin $d/share/applications $d/share/metainfo
-          cp target/release/inlines-gtk target/release/inlines $d/bin/
+          cp target/release/inlines-gtk target/x86_64-unknown-linux-musl/release/inlines $d/bin/
           cp linux/data/app.inlines.InLines.desktop $d/share/applications/
           cp linux/data/app.inlines.InLines.metainfo.xml $d/share/metainfo/
           cp -r linux/data/icons $d/share/
           cp linux/install.sh LICENSE APP_STORE_EXCEPTION.md $d/
           cp linux/README.md $d/README.md
+          echo "Newest glibc symbol needed by the desktop app:"
+          objdump -T $d/bin/inlines-gtk | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
           tar czf $d.tar.gz $d
           sha256sum $d.tar.gz | tee $d.tar.gz.sha256
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -49,6 +59,51 @@ jobs:
             InLines-linux-x86_64.tar.gz
             InLines-linux-x86_64.tar.gz.sha256
           if-no-files-found: error
+
+  distros:
+    name: Runs on ${{ matrix.name }}
+    needs: tarball
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Arch Linux
+            image: archlinux:latest
+            deps: pacman -Syu --noconfirm --needed gtk4 libadwaita
+            mode: full
+          - name: Debian 13
+            image: debian:trixie
+            deps: apt-get update -q && apt-get install -y -q libgtk-4-1 libadwaita-1-0
+            mode: full
+          - name: Ubuntu 24.04
+            image: ubuntu:24.04
+            deps: apt-get update -q && apt-get install -y -q libgtk-4-1 libadwaita-1-0
+            mode: full
+          - name: Fedora
+            image: fedora:latest
+            deps: dnf install -y -q gtk4 libadwaita tar gzip
+            mode: full
+          - name: openSUSE Tumbleweed
+            image: opensuse/tumbleweed
+            deps: zypper -n -q install libgtk-4-1 libadwaita-1-0 tar gzip
+            mode: full
+          - name: Alpine (command line only)
+            image: alpine:latest
+            deps: "true"
+            mode: cli
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: inlines-linux-x86_64
+      - name: Install and run in a clean ${{ matrix.name }}
+        run: |
+          cp linux/test-package.sh .
+          docker run --rm -v "$PWD:/work" "${{ matrix.image }}" \
+            sh -c '${{ matrix.deps }} >/dev/null && sh /work/test-package.sh ${{ matrix.mode }}'
 
   cargo-sources:
     name: Vendor Rust crates for Flatpak

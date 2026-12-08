@@ -1,4 +1,4 @@
-# In Lines for Windows
+# InLines for Windows
 
 Native WinUI 3 app (.NET 8, Windows App SDK) on top of the Rust core.
 
@@ -25,7 +25,7 @@ dotnet publish windows\InLines\InLines.csproj -c Release -p:Platform=x64 -p:InLi
 
 * The identity seed and storage key are protected with DPAPI (current user)
   plus per-key entropy, in the app's local (non-roaming) data folder.
-* Windows Firewall asks once whether In Lines may accept connections on
+* Windows Firewall asks once whether InLines may accept connections on
   private networks. Allow *private* networks only.
 * Pick any folder for a vault; KeePassXC/KeePass open the `.kdbx` there
   directly.

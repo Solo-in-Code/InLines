@@ -45,7 +45,7 @@ impl SecretStore for KeyringStore {
     fn set(&self, key: &str, value: &[u8]) -> Result<()> {
         crate::runtime().block_on(async {
             self.keyring
-                .create_item(&format!("In Lines {key}"), &Self::attrs(key), value.to_vec(), true)
+                .create_item(&format!("InLines {key}"), &Self::attrs(key), value.to_vec(), true)
                 .await
                 .map_err(|e| Error::SecretStore(e.to_string()))
         })

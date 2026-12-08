@@ -85,6 +85,6 @@ security-relevant logic lives once, in Rust, and is tested once.
 |---|---|---|---|
 | iOS | App Documents (Files app), or any picked folder | Files app, in place | `BGAppRefreshTask`; full sync when open |
 | macOS | Any picked folder (sandbox bookmark) | The file itself | Menu-bar app, always on |
-| Android | App-private folders | In Lines' Documents provider (system picker) | WorkManager every 15 min; full sync when open |
+| Android | App-private folders | InLines' Documents provider (system picker) | WorkManager every 15 min; full sync when open |
 | Linux | Any folder | The file itself | Runs while open; CLI for always-on |
 | Windows | Any folder | The file itself | Runs while open |

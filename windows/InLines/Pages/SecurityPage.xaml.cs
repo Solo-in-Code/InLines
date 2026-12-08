@@ -20,7 +20,7 @@ public sealed partial class SecurityPage : Page
         var info = InLinesCoreMethods.SecurityInfo();
         Root.Children.Clear();
         Root.Children.Add(Ui.Header("Protection"));
-        Root.Children.Add(Ui.Caption("In Lines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server, and verifies every file before accepting it."));
+        Root.Children.Add(Ui.Caption("InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server, and verifies every file before accepting it."));
         void Row(string k, string v)
         {
             Root.Children.Add(new TextBlock { Text = k, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 0) });
@@ -43,7 +43,7 @@ public sealed partial class SecurityPage : Page
 
         if (s.Settings is not NodeSettings st) return;
         Root.Children.Add(Ui.Header("Settings"));
-        Root.Children.Add(Ui.Caption("Network changes apply after restarting In Lines."));
+        Root.Children.Add(Ui.Caption("Network changes apply after restarting InLines."));
         ToggleSwitch Toggle(string header, bool value, System.Action<bool> set)
         {
             var t = new ToggleSwitch { Header = header, IsOn = value };

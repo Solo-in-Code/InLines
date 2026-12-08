@@ -2,7 +2,7 @@
 //! File-name validation.
 //!
 //! Sushitrain finding F1 ("Zip Slip") came from joining untrusted names to a
-//! destination path without checking them. In Lines removes the whole class:
+//! destination path without checking them. InLines removes the whole class:
 //!
 //! * a vault is a **flat** directory: names never contain a separator, so
 //!   there are no sub-directories and no `..` segments to resolve;
