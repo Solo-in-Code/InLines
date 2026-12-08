@@ -26,7 +26,10 @@ and, in Branding/Kit/, the brand kit: every logo variant and banner as SVG and P
 Needs: pip install fonttools uharfbuzz; the fonts IBM Plex Sans and IBM Plex Mono (SIL Open Font
 License, https://github.com/IBM/plex; Debian/Ubuntu: sudo apt install fonts-ibm-plex; macOS: Font
 Book); rsvg-convert for the PNG files (sudo apt install librsvg2-bin, or brew install librsvg).
-Run:   python3 Branding/make_logo.py [--fonts FOLDER]
+Run:   python3 Branding/make_logo.py [--fonts FOLDER] [--brand FOLDER]
+With --brand FOLDER it also writes the brand package (the "InLines Brand" zip, laid out like
+SaveKey's): FOLDER/Logo, FOLDER/Banners, README.md and inlines.css. Add the IBM Plex Sans and IBM
+Plex Mono font families, with their LICENSE.txt, as FOLDER/Fonts/IBM Plex Sans and IBM Plex Mono.
 """
 import argparse
 import os
@@ -284,9 +287,119 @@ def write_kit(out, sans, mono):
         out.png(path, os.path.join(banner_dir, f"inlines-{name}.png"))
 
 
+BRAND_README = """# InLines brand files
+
+The InLines logo and banners, ready to use. Each one comes as an SVG file (vector: sharp at any size, for printing
+and design apps) and as PNG pictures.
+
+## The logo
+
+The word LINES: L, E and S in ivory, I and N in orange, with an orange line above and one below "IN", so that the
+logo reads "IN LINES".
+
+## Colours
+
+- Ivory   #FFFFF0  (RGB 255, 255, 240): the letters L, E and S, and text on slate
+- Orange  #F15A30  (RGB 241, 90, 48): the letters I and N, and the two lines
+- Slate   #283438  (RGB 40, 52, 56): the background
+
+## Fonts
+
+- IBM Plex Sans (--font-sans): the word LINES is IBM Plex Sans Bold.
+- IBM Plex Mono (--font-mono): the line under the logo on the banners is IBM Plex Mono Regular.
+
+Both families are in the Fonts folder: double-click a font file to install it (Font Book on a Mac). They are free
+fonts, under the SIL Open Font License (LICENSE.txt in each font folder). inlines.css has the colours and the fonts
+as CSS variables, for a website.
+
+## Logo
+
+- Logo/inlines-icon: the square icon on slate (PNG 1024, 512 and 256 px). Use it as a profile picture (GitHub,
+  social media): the word stays inside the circle those pictures are cropped to.
+- Logo/inlines-icon-rounded: the icon with rounded corners, like the app icon (PNG 1024 and 512 px).
+- Logo/inlines-logo: the word LINES alone, on a transparent background, for dark backgrounds ({logo}).
+- Logo/inlines-logo-light: the same for white and other light backgrounds: L, E and S in slate ({logo}).
+- Logo/inlines-logo-ivory, inlines-logo-slate: the logo in one colour, for dark or light backgrounds.
+- Logo/inlines-logo-black, inlines-logo-white: one colour, for printing.
+
+The transparent files without "-light" are for dark backgrounds: their ivory parts would disappear on white. On a
+light background, use inlines-logo-light, the icon, or Banners/inlines-banner, which bring their own colours.
+
+## Banners
+
+- Banners/inlines-banner (PNG 2310 x 816 px): the banner at the top of the GitHub README. It also works as the
+  logo on any background, light or dark.
+- Banners/inlines-social-preview (1280 x 640 px): the picture shown when someone shares a link to the repository.
+  Upload the PNG in the repository's Settings > General > Social preview. It also suits a website's link preview.
+- Banners/inlines-header-1500x500: a profile header for X, Bluesky or Mastodon. The bottom left stays empty for
+  the profile picture.
+- Banners/inlines-linkedin-1584x396: a LinkedIn background picture.
+
+## Rights
+
+The InLines logo and lettering, and every file in the Logo and Banners folders, are Copyright (C) 2026 the InLines
+project, all rights reserved. They are not covered by the GNU GPL that applies to InLines' source code; see
+Branding/README.md in the repository (https://github.com/Solo-in-Code/InLines). The IBM Plex fonts are (C) IBM
+Corp., free under the SIL Open Font License 1.1.
+
+The Logo and Banners files are drawn by Branding/make_logo.py in the repository:
+`python3 Branding/make_logo.py --brand FOLDER` makes this set again.
+"""
+
+BRAND_CSS = """/* InLines' colours and fonts, as CSS variables.
+   IBM Plex Sans and IBM Plex Mono are free fonts (SIL Open Font License). On a website, load them with
+   @font-face from the files in the Fonts folder, or from Google Fonts. */
+:root {
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --color-ivory: #fffff0;  /* L, E, S; text on slate */
+  --color-orange: #f15a30; /* I, N, the two lines; accents */
+  --color-slate: #283438;  /* backgrounds */
+}
+"""
+
+
+def write_brand(out, sans, mono, folder):
+    """The brand package, laid out like SaveKey's brand zip."""
+    logo_dir, banner_dir = os.path.join(folder, "Logo"), os.path.join(folder, "Banners")
+
+    def put(directory, name, svg, pngs):
+        path = out.svg(os.path.join(directory, name + ".svg"), svg)
+        for suffix, w, h in pngs:
+            out.png(path, os.path.join(directory, name + suffix + ".png"), w, h)
+        return path
+
+    put(logo_dir, "inlines-icon", square(sans, 1024, ICON_WORD_WIDTH, SLATE),
+        [(f"-{s}", s, s) for s in (1024, 512, 256)])
+    put(logo_dir, "inlines-icon-rounded", square(sans, 1024, ICON_WORD_WIDTH, SLATE, radius=1024 * 0.225),
+        [(f"-{s}", s, s) for s in (1024, 512)])
+    cap = 300 / (1 + 2 * (BAR_GAP + BAR_THICKNESS))  # the logo 300 px tall, like SaveKey's
+    sizes = None
+    for suffix in COLOURWAYS:
+        art, w, h = wordmark(sans, cap, suffix)
+        name = "inlines-logo" + suffix
+        put(logo_dir, name, document(w, h, art), [("", round(w * 2), round(h * 2))])
+        sizes = sizes or f"PNG {round(w * 2)} x {round(h * 2)} px"
+
+    bw, bh, bcap, radius = README_BANNER
+    put(banner_dir, "inlines-banner", banner(sans, mono, bw, bh, bcap, radius=radius), [("", 2310, 816)])
+    for name, file in (("social-preview-1280x640", "inlines-social-preview"),
+                       ("header-1500x500", "inlines-header-1500x500"),
+                       ("linkedin-1584x396", "inlines-linkedin-1584x396")):
+        w, h, c = BANNERS[name]
+        put(banner_dir, file, banner(sans, mono, w, h, c), [("", w, h)])
+
+    with open(os.path.join(folder, "README.md"), "w") as f:
+        f.write(BRAND_README.replace("{logo}", sizes))
+    with open(os.path.join(folder, "inlines.css"), "w") as f:
+        f.write(BRAND_CSS)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Draws the InLines logo, banners and brand kit.")
     ap.add_argument("--fonts", help=f"a folder that holds {SANS} and {MONO} (.ttf or .otf)")
+    ap.add_argument("--brand", metavar="FOLDER", help="also write the brand package into FOLDER")
     a = ap.parse_args()
     folders = ([a.fonts] if a.fonts else []) + FONT_FOLDERS
     found = {name: find_font(name, folders) for name in (SANS, MONO)}
@@ -300,6 +413,9 @@ def main():
     out = Writer(rsvg)
     write_masters(out, sans, mono)
     write_kit(out, sans, mono)
+    if a.brand:
+        write_brand(out, sans, mono, a.brand)
+        print("brand package written to", a.brand)
     print("logo, banners and brand kit written to", BRANDING)
 
 
