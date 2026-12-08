@@ -840,149 +840,19 @@ internal open class UniffiVTableCallbackInterfacePlatformSecretStore(
 
 
 
-
-
-
-
-
-
-
-
-// For large crates we prevent `MethodTooLargeException` (see #2340)
-// N.B. the name of the extension is very misleading, since it is 
-// rather `InterfaceTooLargeException`, caused by too many methods 
-// in the interface for large crates.
-//
-// By splitting the otherwise huge interface into two parts
-// * UniffiLib 
-// * IntegrityCheckingUniffiLib (this)
-// we allow for ~2x as many methods in the UniffiLib interface.
-// 
-// The `ffi_uniffi_contract_version` method and all checksum methods are put 
-// into `IntegrityCheckingUniffiLib` and these methods are called only once,
-// when the library is loaded.
-internal interface IntegrityCheckingUniffiLib : Library {
-    // Integrity check functions only
-    fun uniffi_inlines_ffi_checksum_func_core_version(
-): Short
-fun uniffi_inlines_ffi_checksum_func_preview_invite(
-): Short
-fun uniffi_inlines_ffi_checksum_func_security_info(
-): Short
-fun uniffi_inlines_ffi_checksum_method_eventlistener_on_event(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_accept_invite(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_accept_offer(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_add_vault(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_create_invite(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_device_id(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_device_name(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_devices(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_dismiss_offer(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_files(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_hint_address(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_is_running(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_listening_port(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_remove_device(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_remove_vault(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_rescan(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_restore_version(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_device_addresses(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_device_name(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_device_paused(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_settings(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_vault_paused(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_settings(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_share_vault(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_short_device_id(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_start(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_stop(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_sync_now(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_unshare_vault(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_vaults(
-): Short
-fun uniffi_inlines_ffi_checksum_method_inlinesnode_versions(
-): Short
-fun uniffi_inlines_ffi_checksum_method_platformsecretstore_get(
-): Short
-fun uniffi_inlines_ffi_checksum_method_platformsecretstore_set(
-): Short
-fun uniffi_inlines_ffi_checksum_method_platformsecretstore_delete(
-): Short
-fun uniffi_inlines_ffi_checksum_constructor_inlinesnode_new(
-): Short
-fun ffi_inlines_ffi_uniffi_contract_version(
-): Int
-
-}
-
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
+
 internal interface UniffiLib : Library {
     companion object {
         internal val INSTANCE: UniffiLib by lazy {
-            val componentName = "inlines_ffi"
-            // For large crates we prevent `MethodTooLargeException` (see #2340)
-            // N.B. the name of the extension is very misleading, since it is 
-            // rather `InterfaceTooLargeException`, caused by too many methods 
-            // in the interface for large crates.
-            //
-            // By splitting the otherwise huge interface into two parts
-            // * UniffiLib (this)
-            // * IntegrityCheckingUniffiLib
-            // And all checksum methods are put into `IntegrityCheckingUniffiLib`
-            // we allow for ~2x as many methods in the UniffiLib interface.
-            // 
-            // Thus we first load the library with `loadIndirect` as `IntegrityCheckingUniffiLib`
-            // so that we can (optionally!) call `uniffiCheckApiChecksums`...
-            loadIndirect<IntegrityCheckingUniffiLib>(componentName)
-                .also { lib: IntegrityCheckingUniffiLib ->
-                    uniffiCheckContractApiVersion(lib)
-                    uniffiCheckApiChecksums(lib)
+            loadIndirect<UniffiLib>(componentName = "inlines_ffi")
+            .also { lib: UniffiLib ->
+                uniffiCheckContractApiVersion(lib)
+                uniffiCheckApiChecksums(lib)
+                uniffiCallbackInterfaceEventListener.register(lib)
+                uniffiCallbackInterfacePlatformSecretStore.register(lib)
                 }
-            // ... and then we load the library as `UniffiLib`
-            // N.B. we cannot use `loadIndirect` once and then try to cast it to `UniffiLib`
-            // => results in `java.lang.ClassCastException: com.sun.proxy.$Proxy cannot be cast to ...`
-            // error. So we must call `loadIndirect` twice. For crates large enough
-            // to trigger this issue, the performance impact is negligible, running on
-            // a macOS M1 machine the `loadIndirect` call takes ~50ms.
-            val lib = loadIndirect<UniffiLib>(componentName)
-            // No need to check the contract version and checksums, since 
-            // we already did that with `IntegrityCheckingUniffiLib` above.
-            uniffiCallbackInterfaceEventListener.register(lib)
-            uniffiCallbackInterfacePlatformSecretStore.register(lib)
-            // Loading of library with integrity check done.
-            lib
         }
         
         // The Cleaner for the whole library
@@ -991,227 +861,291 @@ internal interface UniffiLib : Library {
         }
     }
 
-    // FFI functions
-    fun uniffi_inlines_ffi_fn_clone_eventlistener(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Pointer
-fun uniffi_inlines_ffi_fn_free_eventlistener(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(`vtable`: UniffiVTableCallbackInterfaceEventListener,
-): Unit
-fun uniffi_inlines_ffi_fn_method_eventlistener_on_event(`ptr`: Pointer,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_clone_inlinesnode(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Pointer
-fun uniffi_inlines_ffi_fn_free_inlinesnode(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_constructor_inlinesnode_new(`dataDir`: RustBuffer.ByValue,`deviceName`: RustBuffer.ByValue,`secrets`: Pointer,`listener`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Pointer
-fun uniffi_inlines_ffi_fn_method_inlinesnode_accept_invite(`ptr`: Pointer,`uri`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_accept_offer(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`vaultId`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_add_vault(`ptr`: Pointer,`label`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_create_invite(`ptr`: Pointer,`extraAddresses`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_device_id(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_device_name(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_devices(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_dismiss_offer(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`vaultId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_files(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_hint_address(`ptr`: Pointer,`address`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_is_running(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-fun uniffi_inlines_ffi_fn_method_inlinesnode_listening_port(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_remove_device(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_remove_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_rescan(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_restore_version(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`versionFile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_set_device_addresses(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`addresses`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_set_device_name(`ptr`: Pointer,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_set_device_paused(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_set_settings(`ptr`: Pointer,`s`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_set_vault_paused(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_settings(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_share_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_short_device_id(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_start(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_stop(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_sync_now(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_unshare_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_method_inlinesnode_vaults(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_inlinesnode_versions(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_clone_platformsecretstore(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Pointer
-fun uniffi_inlines_ffi_fn_free_platformsecretstore(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(`vtable`: UniffiVTableCallbackInterfacePlatformSecretStore,
-): Unit
-fun uniffi_inlines_ffi_fn_method_platformsecretstore_get(`ptr`: Pointer,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_method_platformsecretstore_set(`ptr`: Pointer,`key`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-fun uniffi_inlines_ffi_fn_method_platformsecretstore_delete(`ptr`: Pointer,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-fun uniffi_inlines_ffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_func_preview_invite(`uri`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun uniffi_inlines_ffi_fn_func_security_info(uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun ffi_inlines_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun ffi_inlines_ffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun ffi_inlines_ffi_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-fun ffi_inlines_ffi_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun ffi_inlines_ffi_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_u8(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_u8(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-fun ffi_inlines_ffi_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_i8(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_i8(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Byte
-fun ffi_inlines_ffi_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_u16(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_u16(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Short
-fun ffi_inlines_ffi_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_i16(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_i16(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Short
-fun ffi_inlines_ffi_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_u32(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_u32(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-fun ffi_inlines_ffi_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_i32(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_i32(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Int
-fun ffi_inlines_ffi_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_u64(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_u64(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-fun ffi_inlines_ffi_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_i64(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_i64(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Long
-fun ffi_inlines_ffi_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_f32(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_f32(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Float
-fun ffi_inlines_ffi_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_f64(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_f64(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Double
-fun ffi_inlines_ffi_rust_future_poll_pointer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_pointer(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_pointer(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_pointer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Pointer
-fun ffi_inlines_ffi_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_rust_buffer(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_rust_buffer(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): RustBuffer.ByValue
-fun ffi_inlines_ffi_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_cancel_void(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_free_void(`handle`: Long,
-): Unit
-fun ffi_inlines_ffi_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
-): Unit
-
+    fun uniffi_inlines_ffi_fn_clone_inlinesnode(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Pointer
+    fun uniffi_inlines_ffi_fn_free_inlinesnode(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_constructor_inlinesnode_new(`dataDir`: RustBuffer.ByValue,`deviceName`: RustBuffer.ByValue,`secrets`: Long,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Pointer
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_accept_invite(`ptr`: Pointer,`uri`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_accept_offer(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`vaultId`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_add_vault(`ptr`: Pointer,`label`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_create_invite(`ptr`: Pointer,`extraAddresses`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_device_id(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_device_name(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_devices(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_dismiss_offer(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`vaultId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_files(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_hint_address(`ptr`: Pointer,`address`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_is_running(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_listening_port(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_remove_device(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_remove_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_rescan(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_restore_version(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`versionFile`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_set_device_addresses(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`addresses`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_set_device_name(`ptr`: Pointer,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_set_device_paused(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_set_settings(`ptr`: Pointer,`s`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_set_vault_paused(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`paused`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_settings(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_share_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_short_device_id(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_start(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_stop(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_sync_now(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_unshare_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_vaults(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_versions(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(`vtable`: UniffiVTableCallbackInterfaceEventListener,
+    ): Unit
+    fun uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(`vtable`: UniffiVTableCallbackInterfacePlatformSecretStore,
+    ): Unit
+    fun uniffi_inlines_ffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_func_preview_invite(`uri`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_func_security_info(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun ffi_inlines_ffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun ffi_inlines_ffi_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun ffi_inlines_ffi_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun ffi_inlines_ffi_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun ffi_inlines_ffi_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_u8(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_u8(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    fun ffi_inlines_ffi_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_i8(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_i8(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    fun ffi_inlines_ffi_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_u16(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_u16(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Short
+    fun ffi_inlines_ffi_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_i16(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_i16(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Short
+    fun ffi_inlines_ffi_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_u32(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_u32(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    fun ffi_inlines_ffi_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_i32(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_i32(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
+    fun ffi_inlines_ffi_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_u64(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_u64(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    fun ffi_inlines_ffi_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_i64(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_i64(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    fun ffi_inlines_ffi_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_f32(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_f32(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Float
+    fun ffi_inlines_ffi_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_f64(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_f64(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Double
+    fun ffi_inlines_ffi_rust_future_poll_pointer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_pointer(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_pointer(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_pointer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Pointer
+    fun ffi_inlines_ffi_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_rust_buffer(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_rust_buffer(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun ffi_inlines_ffi_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_cancel_void(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_free_void(`handle`: Long,
+    ): Unit
+    fun ffi_inlines_ffi_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_inlines_ffi_checksum_func_core_version(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_func_preview_invite(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_func_security_info(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_accept_invite(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_accept_offer(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_add_vault(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_create_invite(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_device_id(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_device_name(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_devices(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_dismiss_offer(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_files(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_hint_address(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_is_running(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_listening_port(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_remove_device(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_remove_vault(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_rescan(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_restore_version(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_device_addresses(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_device_name(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_device_paused(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_settings(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_set_vault_paused(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_settings(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_share_vault(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_short_device_id(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_start(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_stop(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_sync_now(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_unshare_vault(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_vaults(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_versions(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_constructor_inlinesnode_new(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_eventlistener_on_event(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_platformsecretstore_get(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_platformsecretstore_set(
+    ): Short
+    fun uniffi_inlines_ffi_checksum_method_platformsecretstore_delete(
+    ): Short
+    fun ffi_inlines_ffi_uniffi_contract_version(
+    ): Int
+    
 }
 
-private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
+private fun uniffiCheckContractApiVersion(lib: UniffiLib) {
     // Get the bindings contract version from our ComponentInterface
-    val bindings_contract_version = 29
+    val bindings_contract_version = 26
     // Get the scaffolding contract version by calling the into the dylib
     val scaffolding_contract_version = lib.ffi_inlines_ffi_uniffi_contract_version()
     if (bindings_contract_version != scaffolding_contract_version) {
         throw RuntimeException("UniFFI contract version mismatch: try cleaning and rebuilding your project")
     }
 }
+
 @Suppress("UNUSED_PARAMETER")
-private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+private fun uniffiCheckApiChecksums(lib: UniffiLib) {
     if (lib.uniffi_inlines_ffi_checksum_func_core_version() != 6158.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1219,9 +1153,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_func_security_info() != 11980.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_inlines_ffi_checksum_method_eventlistener_on_event() != 1644.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_accept_invite() != 52904.toShort()) {
@@ -1317,6 +1248,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_versions() != 10207.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if (lib.uniffi_inlines_ffi_checksum_constructor_inlinesnode_new() != 40139.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_inlines_ffi_checksum_method_eventlistener_on_event() != 1644.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if (lib.uniffi_inlines_ffi_checksum_method_platformsecretstore_get() != 7246.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1326,16 +1263,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if (lib.uniffi_inlines_ffi_checksum_method_platformsecretstore_delete() != 65497.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_inlines_ffi_checksum_constructor_inlinesnode_new() != 3047.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-}
-
-/**
- * @suppress
- */
-public fun uniffiEnsureInitialized() {
-    UniffiLib.INSTANCE
 }
 
 // Async support
@@ -1355,33 +1282,8 @@ interface Disposable {
     fun destroy()
     companion object {
         fun destroy(vararg args: Any?) {
-            for (arg in args) {
-                when (arg) {
-                    is Disposable -> arg.destroy()
-                    is ArrayList<*> -> {
-                        for (idx in arg.indices) {
-                            val element = arg[idx]
-                            if (element is Disposable) {
-                                element.destroy()
-                            }
-                        }
-                    }
-                    is Map<*, *> -> {
-                        for (element in arg.values) {
-                            if (element is Disposable) {
-                                element.destroy()
-                            }
-                        }
-                    }
-                    is Iterable<*> -> {
-                        for (element in arg) {
-                            if (element is Disposable) {
-                                element.destroy()
-                            }
-                        }
-                    }
-                }
-            }
+            args.filterIsInstance<Disposable>()
+                .forEach(Disposable::destroy)
         }
     }
 }
@@ -1406,102 +1308,7 @@ inline fun <T : Disposable?, R> T.use(block: (T) -> R) =
  *
  * @suppress
  * */
-object NoPointer// Magic number for the Rust proxy to call using the same mechanism as every other method,
-// to free the callback once it's dropped by Rust.
-internal const val IDX_CALLBACK_FREE = 0
-// Callback return codes
-internal const val UNIFFI_CALLBACK_SUCCESS = 0
-internal const val UNIFFI_CALLBACK_ERROR = 1
-internal const val UNIFFI_CALLBACK_UNEXPECTED_ERROR = 2
-
-/**
- * @suppress
- */
-public abstract class FfiConverterCallbackInterface<CallbackInterface: Any>: FfiConverter<CallbackInterface, Long> {
-    internal val handleMap = UniffiHandleMap<CallbackInterface>()
-
-    internal fun drop(handle: Long) {
-        handleMap.remove(handle)
-    }
-
-    override fun lift(value: Long): CallbackInterface {
-        return handleMap.get(value)
-    }
-
-    override fun read(buf: ByteBuffer) = lift(buf.getLong())
-
-    override fun lower(value: CallbackInterface) = handleMap.insert(value)
-
-    override fun allocationSize(value: CallbackInterface) = 8UL
-
-    override fun write(value: CallbackInterface, buf: ByteBuffer) {
-        buf.putLong(lower(value))
-    }
-}
-/**
- * The cleaner interface for Object finalization code to run.
- * This is the entry point to any implementation that we're using.
- *
- * The cleaner registers objects and returns cleanables, so now we are
- * defining a `UniffiCleaner` with a `UniffiClenaer.Cleanable` to abstract the
- * different implmentations available at compile time.
- *
- * @suppress
- */
-interface UniffiCleaner {
-    interface Cleanable {
-        fun clean()
-    }
-
-    fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable
-
-    companion object
-}
-
-// The fallback Jna cleaner, which is available for both Android, and the JVM.
-private class UniffiJnaCleaner : UniffiCleaner {
-    private val cleaner = com.sun.jna.internal.Cleaner.getCleaner()
-
-    override fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable =
-        UniffiJnaCleanable(cleaner.register(value, cleanUpTask))
-}
-
-private class UniffiJnaCleanable(
-    private val cleanable: com.sun.jna.internal.Cleaner.Cleanable,
-) : UniffiCleaner.Cleanable {
-    override fun clean() = cleanable.clean()
-}
-
-
-// We decide at uniffi binding generation time whether we were
-// using Android or not.
-// There are further runtime checks to chose the correct implementation
-// of the cleaner.
-private fun UniffiCleaner.Companion.create(): UniffiCleaner =
-    try {
-        // For safety's sake: if the library hasn't been run in android_cleaner = true
-        // mode, but is being run on Android, then we still need to think about
-        // Android API versions.
-        // So we check if java.lang.ref.Cleaner is there, and use that…
-        java.lang.Class.forName("java.lang.ref.Cleaner")
-        JavaLangRefCleaner()
-    } catch (e: ClassNotFoundException) {
-        // … otherwise, fallback to the JNA cleaner.
-        UniffiJnaCleaner()
-    }
-
-private class JavaLangRefCleaner : UniffiCleaner {
-    val cleaner = java.lang.ref.Cleaner.create()
-
-    override fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable =
-        JavaLangRefCleanable(cleaner.register(value, cleanUpTask))
-}
-
-private class JavaLangRefCleanable(
-    val cleanable: java.lang.ref.Cleaner.Cleanable
-) : UniffiCleaner.Cleanable {
-    override fun clean() = cleanable.clean()
-}
+object NoPointer
 
 /**
  * @suppress
@@ -1793,276 +1600,69 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 //
 
 
-public interface EventListener {
-    
-    fun `onEvent`(`event`: NodeEvent)
-    
-    companion object
-}
-
-open class EventListenerImpl: Disposable, AutoCloseable, EventListener
-{
-
-    constructor(pointer: Pointer) {
-        this.pointer = pointer
-        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
-    }
-
-    /**
-     * This constructor can be used to instantiate a fake object. Only used for tests. Any
-     * attempt to actually use an object constructed this way will fail as there is no
-     * connected Rust object.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    constructor(noPointer: NoPointer) {
-        this.pointer = null
-        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
-    }
-
-    protected val pointer: Pointer?
-    protected val cleanable: UniffiCleaner.Cleanable
-
-    private val wasDestroyed = AtomicBoolean(false)
-    private val callCounter = AtomicLong(1)
-
-    override fun destroy() {
-        // Only allow a single call to this method.
-        // TODO: maybe we should log a warning if called more than once?
-        if (this.wasDestroyed.compareAndSet(false, true)) {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable.clean()
-            }
-        }
-    }
-
-    @Synchronized
-    override fun close() {
-        this.destroy()
-    }
-
-    internal inline fun <R> callWithPointer(block: (ptr: Pointer) -> R): R {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        do {
-            val c = this.callCounter.get()
-            if (c == 0L) {
-                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
-            }
-            if (c == Long.MAX_VALUE) {
-                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
-            }
-        } while (! this.callCounter.compareAndSet(c, c + 1L))
-        // Now we can safely do the method call without the pointer being freed concurrently.
-        try {
-            return block(this.uniffiClonePointer())
-        } finally {
-            // This decrement always matches the increment we performed above.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable.clean()
-            }
-        }
-    }
-
-    // Use a static inner class instead of a closure so as not to accidentally
-    // capture `this` as part of the cleanable's action.
-    private class UniffiCleanAction(private val pointer: Pointer?) : Runnable {
-        override fun run() {
-            pointer?.let { ptr ->
-                uniffiRustCall { status ->
-                    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_free_eventlistener(ptr, status)
-                }
-            }
-        }
-    }
-
-    fun uniffiClonePointer(): Pointer {
-        return uniffiRustCall() { status ->
-            UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_clone_eventlistener(pointer!!, status)
-        }
-    }
-
-    override fun `onEvent`(`event`: NodeEvent)
-        = 
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_method_eventlistener_on_event(
-        it, FfiConverterTypeNodeEvent.lower(`event`),_status)
-}
-    }
-    
-    
-
-    
-
-    
-    
-    companion object
-    
-}
-
-
-// Put the implementation in an object so we don't pollute the top-level namespace
-internal object uniffiCallbackInterfaceEventListener {
-    internal object `onEvent`: UniffiCallbackInterfaceEventListenerMethod0 {
-        override fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeEventListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onEvent`(
-                    FfiConverterTypeNodeEvent.lift(`event`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-
-    internal object uniffiFree: UniffiCallbackInterfaceFree {
-        override fun callback(handle: Long) {
-            FfiConverterTypeEventListener.handleMap.remove(handle)
-        }
-    }
-
-    internal var vtable = UniffiVTableCallbackInterfaceEventListener.UniffiByValue(
-        `onEvent`,
-        uniffiFree,
-    )
-
-    // Registers the foreign callback with the Rust side.
-    // This method is generated for each callback interface.
-    internal fun register(lib: UniffiLib) {
-        lib.uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(vtable)
-    }
-}
-
 /**
+ * The cleaner interface for Object finalization code to run.
+ * This is the entry point to any implementation that we're using.
+ *
+ * The cleaner registers objects and returns cleanables, so now we are
+ * defining a `UniffiCleaner` with a `UniffiClenaer.Cleanable` to abstract the
+ * different implmentations available at compile time.
+ *
  * @suppress
  */
-public object FfiConverterTypeEventListener: FfiConverter<EventListener, Pointer> {
-    internal val handleMap = UniffiHandleMap<EventListener>()
-
-    override fun lower(value: EventListener): Pointer {
-        return Pointer(handleMap.insert(value))
+interface UniffiCleaner {
+    interface Cleanable {
+        fun clean()
     }
 
-    override fun lift(value: Pointer): EventListener {
-        return EventListenerImpl(value)
-    }
+    fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable
 
-    override fun read(buf: ByteBuffer): EventListener {
-        // The Rust code always writes pointers as 8 bytes, and will
-        // fail to compile if they don't fit.
-        return lift(Pointer(buf.getLong()))
-    }
-
-    override fun allocationSize(value: EventListener) = 8UL
-
-    override fun write(value: EventListener, buf: ByteBuffer) {
-        // The Rust code always expects pointers written as 8 bytes,
-        // and will fail to compile if they don't fit.
-        buf.putLong(Pointer.nativeValue(lower(value)))
-    }
+    companion object
 }
 
+// The fallback Jna cleaner, which is available for both Android, and the JVM.
+private class UniffiJnaCleaner : UniffiCleaner {
+    private val cleaner = com.sun.jna.internal.Cleaner.getCleaner()
 
-// This template implements a class for working with a Rust struct via a Pointer/Arc<T>
-// to the live Rust struct on the other side of the FFI.
-//
-// Each instance implements core operations for working with the Rust `Arc<T>` and the
-// Kotlin Pointer to work with the live Rust struct on the other side of the FFI.
-//
-// There's some subtlety here, because we have to be careful not to operate on a Rust
-// struct after it has been dropped, and because we must expose a public API for freeing
-// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
-//
-//   * Each instance holds an opaque pointer to the underlying Rust struct.
-//     Method calls need to read this pointer from the object's state and pass it in to
-//     the Rust FFI.
-//
-//   * When an instance is no longer needed, its pointer should be passed to a
-//     special destructor function provided by the Rust FFI, which will drop the
-//     underlying Rust struct.
-//
-//   * Given an instance, calling code is expected to call the special
-//     `destroy` method in order to free it after use, either by calling it explicitly
-//     or by using a higher-level helper like the `use` method. Failing to do so risks
-//     leaking the underlying Rust struct.
-//
-//   * We can't assume that calling code will do the right thing, and must be prepared
-//     to handle Kotlin method calls executing concurrently with or even after a call to
-//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
-//
-//   * We must never allow Rust code to operate on the underlying Rust struct after
-//     the destructor has been called, and must never call the destructor more than once.
-//     Doing so may trigger memory unsafety.
-//
-//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
-//     is implemented to call the destructor when the Kotlin object becomes unreachable.
-//     This is done in a background thread. This is not a panacea, and client code should be aware that
-//      1. the thread may starve if some there are objects that have poorly performing
-//     `drop` methods or do significant work in their `drop` methods.
-//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
-//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
-//
-// If we try to implement this with mutual exclusion on access to the pointer, there is the
-// possibility of a race between a method call and a concurrent call to `destroy`:
-//
-//    * Thread A starts a method call, reads the value of the pointer, but is interrupted
-//      before it can pass the pointer over the FFI to Rust.
-//    * Thread B calls `destroy` and frees the underlying Rust struct.
-//    * Thread A resumes, passing the already-read pointer value to Rust and triggering
-//      a use-after-free.
-//
-// One possible solution would be to use a `ReadWriteLock`, with each method call taking
-// a read lock (and thus allowed to run concurrently) and the special `destroy` method
-// taking a write lock (and thus blocking on live method calls). However, we aim not to
-// generate methods with any hidden blocking semantics, and a `destroy` method that might
-// block if called incorrectly seems to meet that bar.
-//
-// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
-// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
-// has been called. These are updated according to the following rules:
-//
-//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
-//      The initial value for the flag is false.
-//
-//    * At the start of each method call, we atomically check the counter.
-//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
-//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
-//
-//    * At the end of each method call, we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-//    * When `destroy` is called, we atomically flip the flag from false to true.
-//      If the flag was already true we silently fail.
-//      Otherwise we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
-// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
-//
-// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
-// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
-// of the underlying Rust code.
-//
-// This makes a cleaner a better alternative to _not_ calling `destroy()` as
-// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
-// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
-// thread may be starved, and the app will leak memory.
-//
-// In this case, `destroy`ing manually may be a better solution.
-//
-// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
-// with Rust peers are reclaimed:
-//
-// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
-// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
-// 3. The memory is reclaimed when the process terminates.
-//
-// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
-//
+    override fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable =
+        UniffiJnaCleanable(cleaner.register(value, cleanUpTask))
+}
 
+private class UniffiJnaCleanable(
+    private val cleanable: com.sun.jna.internal.Cleaner.Cleanable,
+) : UniffiCleaner.Cleanable {
+    override fun clean() = cleanable.clean()
+}
 
+// We decide at uniffi binding generation time whether we were
+// using Android or not.
+// There are further runtime checks to chose the correct implementation
+// of the cleaner.
+private fun UniffiCleaner.Companion.create(): UniffiCleaner =
+    try {
+        // For safety's sake: if the library hasn't been run in android_cleaner = true
+        // mode, but is being run on Android, then we still need to think about
+        // Android API versions.
+        // So we check if java.lang.ref.Cleaner is there, and use that…
+        java.lang.Class.forName("java.lang.ref.Cleaner")
+        JavaLangRefCleaner()
+    } catch (e: ClassNotFoundException) {
+        // … otherwise, fallback to the JNA cleaner.
+        UniffiJnaCleaner()
+    }
+
+private class JavaLangRefCleaner : UniffiCleaner {
+    val cleaner = java.lang.ref.Cleaner.create()
+
+    override fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable =
+        JavaLangRefCleanable(cleaner.register(value, cleanUpTask))
+}
+
+private class JavaLangRefCleanable(
+    val cleanable: java.lang.ref.Cleaner.Cleanable
+) : UniffiCleaner.Cleanable {
+    override fun clean() = cleanable.clean()
+}
 public interface InLinesNodeInterface {
     
     fun `acceptInvite`(`uri`: kotlin.String): kotlin.String
@@ -2133,8 +1733,7 @@ public interface InLinesNodeInterface {
     companion object
 }
 
-open class InLinesNode: Disposable, AutoCloseable, InLinesNodeInterface
-{
+open class InLinesNode: Disposable, AutoCloseable, InLinesNodeInterface {
 
     constructor(pointer: Pointer) {
         this.pointer = pointer
@@ -2633,340 +2232,6 @@ public object FfiConverterTypeInLinesNode: FfiConverter<InLinesNode, Pointer> {
     override fun allocationSize(value: InLinesNode) = 8UL
 
     override fun write(value: InLinesNode, buf: ByteBuffer) {
-        // The Rust code always expects pointers written as 8 bytes,
-        // and will fail to compile if they don't fit.
-        buf.putLong(Pointer.nativeValue(lower(value)))
-    }
-}
-
-
-// This template implements a class for working with a Rust struct via a Pointer/Arc<T>
-// to the live Rust struct on the other side of the FFI.
-//
-// Each instance implements core operations for working with the Rust `Arc<T>` and the
-// Kotlin Pointer to work with the live Rust struct on the other side of the FFI.
-//
-// There's some subtlety here, because we have to be careful not to operate on a Rust
-// struct after it has been dropped, and because we must expose a public API for freeing
-// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
-//
-//   * Each instance holds an opaque pointer to the underlying Rust struct.
-//     Method calls need to read this pointer from the object's state and pass it in to
-//     the Rust FFI.
-//
-//   * When an instance is no longer needed, its pointer should be passed to a
-//     special destructor function provided by the Rust FFI, which will drop the
-//     underlying Rust struct.
-//
-//   * Given an instance, calling code is expected to call the special
-//     `destroy` method in order to free it after use, either by calling it explicitly
-//     or by using a higher-level helper like the `use` method. Failing to do so risks
-//     leaking the underlying Rust struct.
-//
-//   * We can't assume that calling code will do the right thing, and must be prepared
-//     to handle Kotlin method calls executing concurrently with or even after a call to
-//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
-//
-//   * We must never allow Rust code to operate on the underlying Rust struct after
-//     the destructor has been called, and must never call the destructor more than once.
-//     Doing so may trigger memory unsafety.
-//
-//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
-//     is implemented to call the destructor when the Kotlin object becomes unreachable.
-//     This is done in a background thread. This is not a panacea, and client code should be aware that
-//      1. the thread may starve if some there are objects that have poorly performing
-//     `drop` methods or do significant work in their `drop` methods.
-//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
-//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
-//
-// If we try to implement this with mutual exclusion on access to the pointer, there is the
-// possibility of a race between a method call and a concurrent call to `destroy`:
-//
-//    * Thread A starts a method call, reads the value of the pointer, but is interrupted
-//      before it can pass the pointer over the FFI to Rust.
-//    * Thread B calls `destroy` and frees the underlying Rust struct.
-//    * Thread A resumes, passing the already-read pointer value to Rust and triggering
-//      a use-after-free.
-//
-// One possible solution would be to use a `ReadWriteLock`, with each method call taking
-// a read lock (and thus allowed to run concurrently) and the special `destroy` method
-// taking a write lock (and thus blocking on live method calls). However, we aim not to
-// generate methods with any hidden blocking semantics, and a `destroy` method that might
-// block if called incorrectly seems to meet that bar.
-//
-// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
-// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
-// has been called. These are updated according to the following rules:
-//
-//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
-//      The initial value for the flag is false.
-//
-//    * At the start of each method call, we atomically check the counter.
-//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
-//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
-//
-//    * At the end of each method call, we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-//    * When `destroy` is called, we atomically flip the flag from false to true.
-//      If the flag was already true we silently fail.
-//      Otherwise we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
-// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
-//
-// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
-// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
-// of the underlying Rust code.
-//
-// This makes a cleaner a better alternative to _not_ calling `destroy()` as
-// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
-// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
-// thread may be starved, and the app will leak memory.
-//
-// In this case, `destroy`ing manually may be a better solution.
-//
-// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
-// with Rust peers are reclaimed:
-//
-// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
-// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
-// 3. The memory is reclaimed when the process terminates.
-//
-// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
-//
-
-
-/**
- * Secure storage provided by the platform (Keychain, Android Keystore,
- * libsecret, Windows Credential Manager/DPAPI).
- */
-public interface PlatformSecretStore {
-    
-    fun `get`(`key`: kotlin.String): kotlin.ByteArray?
-    
-    fun `set`(`key`: kotlin.String, `value`: kotlin.ByteArray): kotlin.Boolean
-    
-    fun `delete`(`key`: kotlin.String): kotlin.Boolean
-    
-    companion object
-}
-
-/**
- * Secure storage provided by the platform (Keychain, Android Keystore,
- * libsecret, Windows Credential Manager/DPAPI).
- */
-open class PlatformSecretStoreImpl: Disposable, AutoCloseable, PlatformSecretStore
-{
-
-    constructor(pointer: Pointer) {
-        this.pointer = pointer
-        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
-    }
-
-    /**
-     * This constructor can be used to instantiate a fake object. Only used for tests. Any
-     * attempt to actually use an object constructed this way will fail as there is no
-     * connected Rust object.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    constructor(noPointer: NoPointer) {
-        this.pointer = null
-        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
-    }
-
-    protected val pointer: Pointer?
-    protected val cleanable: UniffiCleaner.Cleanable
-
-    private val wasDestroyed = AtomicBoolean(false)
-    private val callCounter = AtomicLong(1)
-
-    override fun destroy() {
-        // Only allow a single call to this method.
-        // TODO: maybe we should log a warning if called more than once?
-        if (this.wasDestroyed.compareAndSet(false, true)) {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable.clean()
-            }
-        }
-    }
-
-    @Synchronized
-    override fun close() {
-        this.destroy()
-    }
-
-    internal inline fun <R> callWithPointer(block: (ptr: Pointer) -> R): R {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        do {
-            val c = this.callCounter.get()
-            if (c == 0L) {
-                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
-            }
-            if (c == Long.MAX_VALUE) {
-                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
-            }
-        } while (! this.callCounter.compareAndSet(c, c + 1L))
-        // Now we can safely do the method call without the pointer being freed concurrently.
-        try {
-            return block(this.uniffiClonePointer())
-        } finally {
-            // This decrement always matches the increment we performed above.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable.clean()
-            }
-        }
-    }
-
-    // Use a static inner class instead of a closure so as not to accidentally
-    // capture `this` as part of the cleanable's action.
-    private class UniffiCleanAction(private val pointer: Pointer?) : Runnable {
-        override fun run() {
-            pointer?.let { ptr ->
-                uniffiRustCall { status ->
-                    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_free_platformsecretstore(ptr, status)
-                }
-            }
-        }
-    }
-
-    fun uniffiClonePointer(): Pointer {
-        return uniffiRustCall() { status ->
-            UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_clone_platformsecretstore(pointer!!, status)
-        }
-    }
-
-    override fun `get`(`key`: kotlin.String): kotlin.ByteArray? {
-            return FfiConverterOptionalByteArray.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_method_platformsecretstore_get(
-        it, FfiConverterString.lower(`key`),_status)
-}
-    }
-    )
-    }
-    
-
-    override fun `set`(`key`: kotlin.String, `value`: kotlin.ByteArray): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_method_platformsecretstore_set(
-        it, FfiConverterString.lower(`key`),FfiConverterByteArray.lower(`value`),_status)
-}
-    }
-    )
-    }
-    
-
-    override fun `delete`(`key`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_method_platformsecretstore_delete(
-        it, FfiConverterString.lower(`key`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-
-    
-    
-    companion object
-    
-}
-
-
-// Put the implementation in an object so we don't pollute the top-level namespace
-internal object uniffiCallbackInterfacePlatformSecretStore {
-    internal object `get`: UniffiCallbackInterfacePlatformSecretStoreMethod0 {
-        override fun callback(`uniffiHandle`: Long,`key`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypePlatformSecretStore.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`get`(
-                    FfiConverterString.lift(`key`),
-                )
-            }
-            val writeReturn = { value: kotlin.ByteArray? -> uniffiOutReturn.setValue(FfiConverterOptionalByteArray.lower(value)) }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `set`: UniffiCallbackInterfacePlatformSecretStoreMethod1 {
-        override fun callback(`uniffiHandle`: Long,`key`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypePlatformSecretStore.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`set`(
-                    FfiConverterString.lift(`key`),
-                    FfiConverterByteArray.lift(`value`),
-                )
-            }
-            val writeReturn = { value: kotlin.Boolean -> uniffiOutReturn.setValue(FfiConverterBoolean.lower(value)) }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `delete`: UniffiCallbackInterfacePlatformSecretStoreMethod2 {
-        override fun callback(`uniffiHandle`: Long,`key`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypePlatformSecretStore.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`delete`(
-                    FfiConverterString.lift(`key`),
-                )
-            }
-            val writeReturn = { value: kotlin.Boolean -> uniffiOutReturn.setValue(FfiConverterBoolean.lower(value)) }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-
-    internal object uniffiFree: UniffiCallbackInterfaceFree {
-        override fun callback(handle: Long) {
-            FfiConverterTypePlatformSecretStore.handleMap.remove(handle)
-        }
-    }
-
-    internal var vtable = UniffiVTableCallbackInterfacePlatformSecretStore.UniffiByValue(
-        `get`,
-        `set`,
-        `delete`,
-        uniffiFree,
-    )
-
-    // Registers the foreign callback with the Rust side.
-    // This method is generated for each callback interface.
-    internal fun register(lib: UniffiLib) {
-        lib.uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(vtable)
-    }
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypePlatformSecretStore: FfiConverter<PlatformSecretStore, Pointer> {
-    internal val handleMap = UniffiHandleMap<PlatformSecretStore>()
-
-    override fun lower(value: PlatformSecretStore): Pointer {
-        return Pointer(handleMap.insert(value))
-    }
-
-    override fun lift(value: Pointer): PlatformSecretStore {
-        return PlatformSecretStoreImpl(value)
-    }
-
-    override fun read(buf: ByteBuffer): PlatformSecretStore {
-        // The Rust code always writes pointers as 8 bytes, and will
-        // fail to compile if they don't fit.
-        return lift(Pointer(buf.getLong()))
-    }
-
-    override fun allocationSize(value: PlatformSecretStore) = 8UL
-
-    override fun write(value: PlatformSecretStore, buf: ByteBuffer) {
         // The Rust code always expects pointers written as 8 bytes,
         // and will fail to compile if they don't fit.
         buf.putLong(Pointer.nativeValue(lower(value)))
@@ -3710,6 +2975,178 @@ public object FfiConverterTypeNodeEvent : FfiConverterRustBuffer<NodeEvent>{
 }
 
 
+
+
+
+
+
+public interface EventListener {
+    
+    fun `onEvent`(`event`: NodeEvent)
+    
+    companion object
+}
+
+// Magic number for the Rust proxy to call using the same mechanism as every other method,
+// to free the callback once it's dropped by Rust.
+internal const val IDX_CALLBACK_FREE = 0
+// Callback return codes
+internal const val UNIFFI_CALLBACK_SUCCESS = 0
+internal const val UNIFFI_CALLBACK_ERROR = 1
+internal const val UNIFFI_CALLBACK_UNEXPECTED_ERROR = 2
+
+/**
+ * @suppress
+ */
+public abstract class FfiConverterCallbackInterface<CallbackInterface: Any>: FfiConverter<CallbackInterface, Long> {
+    internal val handleMap = UniffiHandleMap<CallbackInterface>()
+
+    internal fun drop(handle: Long) {
+        handleMap.remove(handle)
+    }
+
+    override fun lift(value: Long): CallbackInterface {
+        return handleMap.get(value)
+    }
+
+    override fun read(buf: ByteBuffer) = lift(buf.getLong())
+
+    override fun lower(value: CallbackInterface) = handleMap.insert(value)
+
+    override fun allocationSize(value: CallbackInterface) = 8UL
+
+    override fun write(value: CallbackInterface, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceEventListener {
+    internal object `onEvent`: UniffiCallbackInterfaceEventListenerMethod0 {
+        override fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeEventListener.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onEvent`(
+                    FfiConverterTypeNodeEvent.lift(`event`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeEventListener.handleMap.remove(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceEventListener.UniffiByValue(
+        `onEvent`,
+        uniffiFree,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(vtable)
+    }
+}
+
+/**
+ * The ffiConverter which transforms the Callbacks in to handles to pass to Rust.
+ *
+ * @suppress
+ */
+public object FfiConverterTypeEventListener: FfiConverterCallbackInterface<EventListener>()
+
+
+
+
+
+/**
+ * Secure storage provided by the platform (Keychain, Android Keystore,
+ * libsecret, Windows Credential Manager/DPAPI).
+ */
+public interface PlatformSecretStore {
+    
+    fun `get`(`key`: kotlin.String): kotlin.ByteArray?
+    
+    fun `set`(`key`: kotlin.String, `value`: kotlin.ByteArray): kotlin.Boolean
+    
+    fun `delete`(`key`: kotlin.String): kotlin.Boolean
+    
+    companion object
+}
+
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfacePlatformSecretStore {
+    internal object `get`: UniffiCallbackInterfacePlatformSecretStoreMethod0 {
+        override fun callback(`uniffiHandle`: Long,`key`: RustBuffer.ByValue,`uniffiOutReturn`: RustBuffer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypePlatformSecretStore.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`get`(
+                    FfiConverterString.lift(`key`),
+                )
+            }
+            val writeReturn = { value: kotlin.ByteArray? -> uniffiOutReturn.setValue(FfiConverterOptionalByteArray.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `set`: UniffiCallbackInterfacePlatformSecretStoreMethod1 {
+        override fun callback(`uniffiHandle`: Long,`key`: RustBuffer.ByValue,`value`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypePlatformSecretStore.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`set`(
+                    FfiConverterString.lift(`key`),
+                    FfiConverterByteArray.lift(`value`),
+                )
+            }
+            val writeReturn = { value: kotlin.Boolean -> uniffiOutReturn.setValue(FfiConverterBoolean.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `delete`: UniffiCallbackInterfacePlatformSecretStoreMethod2 {
+        override fun callback(`uniffiHandle`: Long,`key`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypePlatformSecretStore.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`delete`(
+                    FfiConverterString.lift(`key`),
+                )
+            }
+            val writeReturn = { value: kotlin.Boolean -> uniffiOutReturn.setValue(FfiConverterBoolean.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypePlatformSecretStore.handleMap.remove(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfacePlatformSecretStore.UniffiByValue(
+        `get`,
+        `set`,
+        `delete`,
+        uniffiFree,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(vtable)
+    }
+}
+
+/**
+ * The ffiConverter which transforms the Callbacks in to handles to pass to Rust.
+ *
+ * @suppress
+ */
+public object FfiConverterTypePlatformSecretStore: FfiConverterCallbackInterface<PlatformSecretStore>()
 
 
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="InLines.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="In Lines">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <InfoBar x:Name="OfferBar" Grid.Row="0" IsOpen="False" Severity="Informational" IsClosable="False" Title="Shared vault">
+            <InfoBar.ActionButton>
+                <Button x:Name="OfferButton" Content="Review" Click="OnReviewOffer" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+        <InfoBar x:Name="NoticeBar" Grid.Row="1" IsOpen="False" Severity="Success" />
+        <NavigationView x:Name="Nav" Grid.Row="2" IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
+                        PaneDisplayMode="Top" SelectionChanged="OnNavigate">
+            <NavigationView.MenuItems>
+                <NavigationViewItem Content="Vaults" Tag="vaults" Icon="ProtectedDocument" IsSelected="True" />
+                <NavigationViewItem Content="Devices" Tag="devices" Icon="AllApps" />
+                <NavigationViewItem Content="Security" Tag="security" Icon="Permissions" />
+            </NavigationView.MenuItems>
+            <Frame x:Name="ContentFrame" />
+        </NavigationView>
+    </Grid>
+</Window>

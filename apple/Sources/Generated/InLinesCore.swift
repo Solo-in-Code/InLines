@@ -281,7 +281,7 @@ private func makeRustCall<T, E: Swift.Error>(
     _ callback: (UnsafeMutablePointer<RustCallStatus>) -> T,
     errorHandler: ((RustBuffer) throws -> E)?
 ) throws -> T {
-    uniffiEnsureInlinesFfiInitialized()
+    uniffiEnsureInitialized()
     var callStatus = RustCallStatus.init()
     let returnedVal = callback(&callStatus)
     try uniffiCheckCallStatus(callStatus: callStatus, errorHandler: errorHandler)
@@ -352,10 +352,9 @@ private func uniffiTraitInterfaceCallWithError<T, E>(
         callStatus.pointee.errorBuf = FfiConverterString.lower(String(describing: error))
     }
 }
-fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
-    // All mutation happens with this lock held, which is why we implement @unchecked Sendable.
-    private let lock = NSLock()
+fileprivate class UniffiHandleMap<T> {
     private var map: [UInt64: T] = [:]
+    private let lock = NSLock()
     private var currentHandle: UInt64 = 1
 
     func insert(obj: T) -> UInt64 {
@@ -395,13 +394,7 @@ fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
 
 
 // Public interface members begin here.
-// Magic number for the Rust proxy to call using the same mechanism as every other method,
-// to free the callback once it's dropped by Rust.
-private let IDX_CALLBACK_FREE: Int32 = 0
-// Callback return codes
-private let UNIFFI_CALLBACK_SUCCESS: Int32 = 0
-private let UNIFFI_CALLBACK_ERROR: Int32 = 1
-private let UNIFFI_CALLBACK_UNEXPECTED_ERROR: Int32 = 2
+
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -553,180 +546,7 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 
 
 
-public protocol EventListener: AnyObject, Sendable {
-    
-    func onEvent(event: NodeEvent) 
-    
-}
-open class EventListenerImpl: EventListener, @unchecked Sendable {
-    fileprivate let pointer: UnsafeMutableRawPointer!
-
-    /// Used to instantiate a [FFIObject] without an actual pointer, for fakes in tests, mostly.
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    public struct NoPointer {
-        public init() {}
-    }
-
-    // TODO: We'd like this to be `private` but for Swifty reasons,
-    // we can't implement `FfiConverter` without making this `required` and we can't
-    // make it `required` without making it `public`.
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    required public init(unsafeFromRawPointer pointer: UnsafeMutableRawPointer) {
-        self.pointer = pointer
-    }
-
-    // This constructor can be used to instantiate a fake object.
-    // - Parameter noPointer: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
-    //
-    // - Warning:
-    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing [Pointer] the FFI lower functions will crash.
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    public init(noPointer: NoPointer) {
-        self.pointer = nil
-    }
-
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    public func uniffiClonePointer() -> UnsafeMutableRawPointer {
-        return try! rustCall { uniffi_inlines_ffi_fn_clone_eventlistener(self.pointer, $0) }
-    }
-    // No primary constructor declared for this class.
-
-    deinit {
-        guard let pointer = pointer else {
-            return
-        }
-
-        try! rustCall { uniffi_inlines_ffi_fn_free_eventlistener(pointer, $0) }
-    }
-
-    
-
-    
-open func onEvent(event: NodeEvent)  {try! rustCall() {
-    uniffi_inlines_ffi_fn_method_eventlistener_on_event(self.uniffiClonePointer(),
-        FfiConverterTypeNodeEvent_lower(event),$0
-    )
-}
-}
-    
-
-}
-
-
-// Put the implementation in a struct so we don't pollute the top-level namespace
-fileprivate struct UniffiCallbackInterfaceEventListener {
-
-    // Create the VTable using a series of closures.
-    // Swift automatically converts these into C callback functions.
-    //
-    // This creates 1-element array, since this seems to be the only way to construct a const
-    // pointer that we can pass to the Rust code.
-    static let vtable: [UniffiVTableCallbackInterfaceEventListener] = [UniffiVTableCallbackInterfaceEventListener(
-        onEvent: { (
-            uniffiHandle: UInt64,
-            event: RustBuffer,
-            uniffiOutReturn: UnsafeMutableRawPointer,
-            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
-        ) in
-            let makeCall = {
-                () throws -> () in
-                guard let uniffiObj = try? FfiConverterTypeEventListener.handleMap.get(handle: uniffiHandle) else {
-                    throw UniffiInternalError.unexpectedStaleHandle
-                }
-                return uniffiObj.onEvent(
-                     event: try FfiConverterTypeNodeEvent_lift(event)
-                )
-            }
-
-            
-            let writeReturn = { () }
-            uniffiTraitInterfaceCall(
-                callStatus: uniffiCallStatus,
-                makeCall: makeCall,
-                writeReturn: writeReturn
-            )
-        },
-        uniffiFree: { (uniffiHandle: UInt64) -> () in
-            let result = try? FfiConverterTypeEventListener.handleMap.remove(handle: uniffiHandle)
-            if result == nil {
-                print("Uniffi callback interface EventListener: handle missing in uniffiFree")
-            }
-        }
-    )]
-}
-
-private func uniffiCallbackInitEventListener() {
-    uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(UniffiCallbackInterfaceEventListener.vtable)
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeEventListener: FfiConverter {
-    fileprivate static let handleMap = UniffiHandleMap<EventListener>()
-
-    typealias FfiType = UnsafeMutableRawPointer
-    typealias SwiftType = EventListener
-
-    public static func lift(_ pointer: UnsafeMutableRawPointer) throws -> EventListener {
-        return EventListenerImpl(unsafeFromRawPointer: pointer)
-    }
-
-    public static func lower(_ value: EventListener) -> UnsafeMutableRawPointer {
-        guard let ptr = UnsafeMutableRawPointer(bitPattern: UInt(truncatingIfNeeded: handleMap.insert(obj: value))) else {
-            fatalError("Cast to UnsafeMutableRawPointer failed")
-        }
-        return ptr
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EventListener {
-        let v: UInt64 = try readInt(&buf)
-        // The Rust code won't compile if a pointer won't fit in a UInt64.
-        // We have to go via `UInt` because that's the thing that's the size of a pointer.
-        let ptr = UnsafeMutableRawPointer(bitPattern: UInt(truncatingIfNeeded: v))
-        if (ptr == nil) {
-            throw UniffiInternalError.unexpectedNullPointer
-        }
-        return try lift(ptr!)
-    }
-
-    public static func write(_ value: EventListener, into buf: inout [UInt8]) {
-        // This fiddling is because `Int` is the thing that's the same size as a pointer.
-        // The Rust code won't compile if a pointer won't fit in a `UInt64`.
-        writeInt(&buf, UInt64(bitPattern: Int64(Int(bitPattern: lower(value)))))
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeEventListener_lift(_ pointer: UnsafeMutableRawPointer) throws -> EventListener {
-    return try FfiConverterTypeEventListener.lift(pointer)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeEventListener_lower(_ value: EventListener) -> UnsafeMutableRawPointer {
-    return FfiConverterTypeEventListener.lower(value)
-}
-
-
-
-
-
-
-public protocol InLinesNodeProtocol: AnyObject, Sendable {
+public protocol InLinesNodeProtocol : AnyObject {
     
     func acceptInvite(uri: String) throws  -> String
     
@@ -794,7 +614,9 @@ public protocol InLinesNodeProtocol: AnyObject, Sendable {
     func versions(vaultId: String, name: String) throws  -> [FileVersion]
     
 }
-open class InLinesNode: InLinesNodeProtocol, @unchecked Sendable {
+
+open class InLinesNode:
+    InLinesNodeProtocol {
     fileprivate let pointer: UnsafeMutableRawPointer!
 
     /// Used to instantiate a [FFIObject] without an actual pointer, for fakes in tests, mostly.
@@ -808,9 +630,6 @@ open class InLinesNode: InLinesNodeProtocol, @unchecked Sendable {
     // TODO: We'd like this to be `private` but for Swifty reasons,
     // we can't implement `FfiConverter` without making this `required` and we can't
     // make it `required` without making it `public`.
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
     required public init(unsafeFromRawPointer pointer: UnsafeMutableRawPointer) {
         self.pointer = pointer
     }
@@ -838,12 +657,12 @@ open class InLinesNode: InLinesNodeProtocol, @unchecked Sendable {
      */
 public convenience init(dataDir: String, deviceName: String, secrets: PlatformSecretStore, listener: EventListener)throws  {
     let pointer =
-        try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+        try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_constructor_inlinesnode_new(
         FfiConverterString.lower(dataDir),
         FfiConverterString.lower(deviceName),
-        FfiConverterTypePlatformSecretStore_lower(secrets),
-        FfiConverterTypeEventListener_lower(listener),$0
+        FfiConverterCallbackInterfacePlatformSecretStore.lower(secrets),
+        FfiConverterCallbackInterfaceEventListener.lower(listener),$0
     )
 }
     self.init(unsafeFromRawPointer: pointer)
@@ -860,15 +679,15 @@ public convenience init(dataDir: String, deviceName: String, secrets: PlatformSe
     
 
     
-open func acceptInvite(uri: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func acceptInvite(uri: String)throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_accept_invite(self.uniffiClonePointer(),
         FfiConverterString.lower(uri),$0
     )
 })
 }
     
-open func acceptOffer(deviceId: String, vaultId: String, path: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func acceptOffer(deviceId: String, vaultId: String, path: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_accept_offer(self.uniffiClonePointer(),
         FfiConverterString.lower(deviceId),
         FfiConverterString.lower(vaultId),
@@ -877,8 +696,8 @@ open func acceptOffer(deviceId: String, vaultId: String, path: String)throws   {
 }
 }
     
-open func addVault(label: String, path: String)throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func addVault(label: String, path: String)throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_add_vault(self.uniffiClonePointer(),
         FfiConverterString.lower(label),
         FfiConverterString.lower(path),$0
@@ -886,36 +705,36 @@ open func addVault(label: String, path: String)throws  -> String  {
 })
 }
     
-open func createInvite(extraAddresses: [String])throws  -> String  {
-    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func createInvite(extraAddresses: [String])throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_create_invite(self.uniffiClonePointer(),
         FfiConverterSequenceString.lower(extraAddresses),$0
     )
 })
 }
     
-open func deviceId() -> String  {
+open func deviceId() -> String {
     return try!  FfiConverterString.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_device_id(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func deviceName() -> String  {
+open func deviceName() -> String {
     return try!  FfiConverterString.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_device_name(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func devices() -> [Device]  {
+open func devices() -> [Device] {
     return try!  FfiConverterSequenceTypeDevice.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_devices(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func dismissOffer(deviceId: String, vaultId: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func dismissOffer(deviceId: String, vaultId: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_dismiss_offer(self.uniffiClonePointer(),
         FfiConverterString.lower(deviceId),
         FfiConverterString.lower(vaultId),$0
@@ -923,63 +742,63 @@ open func dismissOffer(deviceId: String, vaultId: String)throws   {try rustCallW
 }
 }
     
-open func files(vaultId: String)throws  -> [VaultFile]  {
-    return try  FfiConverterSequenceTypeVaultFile.lift(try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func files(vaultId: String)throws  -> [VaultFile] {
+    return try  FfiConverterSequenceTypeVaultFile.lift(try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_files(self.uniffiClonePointer(),
         FfiConverterString.lower(vaultId),$0
     )
 })
 }
     
-open func hintAddress(address: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func hintAddress(address: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_hint_address(self.uniffiClonePointer(),
         FfiConverterString.lower(address),$0
     )
 }
 }
     
-open func isRunning() -> Bool  {
+open func isRunning() -> Bool {
     return try!  FfiConverterBool.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_is_running(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func listeningPort() -> UInt16?  {
+open func listeningPort() -> UInt16? {
     return try!  FfiConverterOptionUInt16.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_listening_port(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func pendingOffers() -> [VaultOffer]  {
+open func pendingOffers() -> [VaultOffer] {
     return try!  FfiConverterSequenceTypeVaultOffer.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func removeDevice(deviceId: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func removeDevice(deviceId: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_remove_device(self.uniffiClonePointer(),
         FfiConverterString.lower(deviceId),$0
     )
 }
 }
     
-open func removeVault(vaultId: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func removeVault(vaultId: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_remove_vault(self.uniffiClonePointer(),
         FfiConverterString.lower(vaultId),$0
     )
 }
 }
     
-open func rescan()  {try! rustCall() {
+open func rescan() {try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_rescan(self.uniffiClonePointer(),$0
     )
 }
 }
     
-open func restoreVersion(vaultId: String, versionFile: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func restoreVersion(vaultId: String, versionFile: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_restore_version(self.uniffiClonePointer(),
         FfiConverterString.lower(vaultId),
         FfiConverterString.lower(versionFile),$0
@@ -987,7 +806,7 @@ open func restoreVersion(vaultId: String, versionFile: String)throws   {try rust
 }
 }
     
-open func setDeviceAddresses(deviceId: String, addresses: [String])throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func setDeviceAddresses(deviceId: String, addresses: [String])throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_set_device_addresses(self.uniffiClonePointer(),
         FfiConverterString.lower(deviceId),
         FfiConverterSequenceString.lower(addresses),$0
@@ -995,14 +814,14 @@ open func setDeviceAddresses(deviceId: String, addresses: [String])throws   {try
 }
 }
     
-open func setDeviceName(name: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func setDeviceName(name: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_set_device_name(self.uniffiClonePointer(),
         FfiConverterString.lower(name),$0
     )
 }
 }
     
-open func setDevicePaused(deviceId: String, paused: Bool)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func setDevicePaused(deviceId: String, paused: Bool)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_set_device_paused(self.uniffiClonePointer(),
         FfiConverterString.lower(deviceId),
         FfiConverterBool.lower(paused),$0
@@ -1010,14 +829,14 @@ open func setDevicePaused(deviceId: String, paused: Bool)throws   {try rustCallW
 }
 }
     
-open func setSettings(s: NodeSettings)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func setSettings(s: NodeSettings)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_set_settings(self.uniffiClonePointer(),
-        FfiConverterTypeNodeSettings_lower(s),$0
+        FfiConverterTypeNodeSettings.lower(s),$0
     )
 }
 }
     
-open func setVaultPaused(vaultId: String, paused: Bool)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func setVaultPaused(vaultId: String, paused: Bool)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_set_vault_paused(self.uniffiClonePointer(),
         FfiConverterString.lower(vaultId),
         FfiConverterBool.lower(paused),$0
@@ -1025,14 +844,14 @@ open func setVaultPaused(vaultId: String, paused: Bool)throws   {try rustCallWit
 }
 }
     
-open func settings() -> NodeSettings  {
-    return try!  FfiConverterTypeNodeSettings_lift(try! rustCall() {
+open func settings() -> NodeSettings {
+    return try!  FfiConverterTypeNodeSettings.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_settings(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func shareVault(vaultId: String, deviceId: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func shareVault(vaultId: String, deviceId: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_share_vault(self.uniffiClonePointer(),
         FfiConverterString.lower(vaultId),
         FfiConverterString.lower(deviceId),$0
@@ -1040,21 +859,21 @@ open func shareVault(vaultId: String, deviceId: String)throws   {try rustCallWit
 }
 }
     
-open func shortDeviceId() -> String  {
+open func shortDeviceId() -> String {
     return try!  FfiConverterString.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_short_device_id(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func start()throws  -> UInt16?  {
-    return try  FfiConverterOptionUInt16.lift(try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func start()throws  -> UInt16? {
+    return try  FfiConverterOptionUInt16.lift(try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_start(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func stop()  {try! rustCall() {
+open func stop() {try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_stop(self.uniffiClonePointer(),$0
     )
 }
@@ -1063,13 +882,13 @@ open func stop()  {try! rustCall() {
     /**
      * One full synchronization pass (for mobile background tasks).
      */
-open func syncNow()  {try! rustCall() {
+open func syncNow() {try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_sync_now(self.uniffiClonePointer(),$0
     )
 }
 }
     
-open func unshareVault(vaultId: String, deviceId: String)throws   {try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func unshareVault(vaultId: String, deviceId: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_unshare_vault(self.uniffiClonePointer(),
         FfiConverterString.lower(vaultId),
         FfiConverterString.lower(deviceId),$0
@@ -1077,15 +896,15 @@ open func unshareVault(vaultId: String, deviceId: String)throws   {try rustCallW
 }
 }
     
-open func vaults() -> [Vault]  {
+open func vaults() -> [Vault] {
     return try!  FfiConverterSequenceTypeVault.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_method_inlinesnode_vaults(self.uniffiClonePointer(),$0
     )
 })
 }
     
-open func versions(vaultId: String, name: String)throws  -> [FileVersion]  {
-    return try  FfiConverterSequenceTypeFileVersion.lift(try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+open func versions(vaultId: String, name: String)throws  -> [FileVersion] {
+    return try  FfiConverterSequenceTypeFileVersion.lift(try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_method_inlinesnode_versions(self.uniffiClonePointer(),
         FfiConverterString.lower(vaultId),
         FfiConverterString.lower(name),$0
@@ -1095,7 +914,6 @@ open func versions(vaultId: String, name: String)throws  -> [FileVersion]  {
     
 
 }
-
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -1132,6 +950,8 @@ public struct FfiConverterTypeInLinesNode: FfiConverter {
 }
 
 
+
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -1145,261 +965,6 @@ public func FfiConverterTypeInLinesNode_lift(_ pointer: UnsafeMutableRawPointer)
 public func FfiConverterTypeInLinesNode_lower(_ value: InLinesNode) -> UnsafeMutableRawPointer {
     return FfiConverterTypeInLinesNode.lower(value)
 }
-
-
-
-
-
-
-/**
- * Secure storage provided by the platform (Keychain, Android Keystore,
- * libsecret, Windows Credential Manager/DPAPI).
- */
-public protocol PlatformSecretStore: AnyObject, Sendable {
-    
-    func get(key: String)  -> Data?
-    
-    func set(key: String, value: Data)  -> Bool
-    
-    func delete(key: String)  -> Bool
-    
-}
-/**
- * Secure storage provided by the platform (Keychain, Android Keystore,
- * libsecret, Windows Credential Manager/DPAPI).
- */
-open class PlatformSecretStoreImpl: PlatformSecretStore, @unchecked Sendable {
-    fileprivate let pointer: UnsafeMutableRawPointer!
-
-    /// Used to instantiate a [FFIObject] without an actual pointer, for fakes in tests, mostly.
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    public struct NoPointer {
-        public init() {}
-    }
-
-    // TODO: We'd like this to be `private` but for Swifty reasons,
-    // we can't implement `FfiConverter` without making this `required` and we can't
-    // make it `required` without making it `public`.
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    required public init(unsafeFromRawPointer pointer: UnsafeMutableRawPointer) {
-        self.pointer = pointer
-    }
-
-    // This constructor can be used to instantiate a fake object.
-    // - Parameter noPointer: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
-    //
-    // - Warning:
-    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing [Pointer] the FFI lower functions will crash.
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    public init(noPointer: NoPointer) {
-        self.pointer = nil
-    }
-
-#if swift(>=5.8)
-    @_documentation(visibility: private)
-#endif
-    public func uniffiClonePointer() -> UnsafeMutableRawPointer {
-        return try! rustCall { uniffi_inlines_ffi_fn_clone_platformsecretstore(self.pointer, $0) }
-    }
-    // No primary constructor declared for this class.
-
-    deinit {
-        guard let pointer = pointer else {
-            return
-        }
-
-        try! rustCall { uniffi_inlines_ffi_fn_free_platformsecretstore(pointer, $0) }
-    }
-
-    
-
-    
-open func get(key: String) -> Data?  {
-    return try!  FfiConverterOptionData.lift(try! rustCall() {
-    uniffi_inlines_ffi_fn_method_platformsecretstore_get(self.uniffiClonePointer(),
-        FfiConverterString.lower(key),$0
-    )
-})
-}
-    
-open func set(key: String, value: Data) -> Bool  {
-    return try!  FfiConverterBool.lift(try! rustCall() {
-    uniffi_inlines_ffi_fn_method_platformsecretstore_set(self.uniffiClonePointer(),
-        FfiConverterString.lower(key),
-        FfiConverterData.lower(value),$0
-    )
-})
-}
-    
-open func delete(key: String) -> Bool  {
-    return try!  FfiConverterBool.lift(try! rustCall() {
-    uniffi_inlines_ffi_fn_method_platformsecretstore_delete(self.uniffiClonePointer(),
-        FfiConverterString.lower(key),$0
-    )
-})
-}
-    
-
-}
-
-
-// Put the implementation in a struct so we don't pollute the top-level namespace
-fileprivate struct UniffiCallbackInterfacePlatformSecretStore {
-
-    // Create the VTable using a series of closures.
-    // Swift automatically converts these into C callback functions.
-    //
-    // This creates 1-element array, since this seems to be the only way to construct a const
-    // pointer that we can pass to the Rust code.
-    static let vtable: [UniffiVTableCallbackInterfacePlatformSecretStore] = [UniffiVTableCallbackInterfacePlatformSecretStore(
-        get: { (
-            uniffiHandle: UInt64,
-            key: RustBuffer,
-            uniffiOutReturn: UnsafeMutablePointer<RustBuffer>,
-            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
-        ) in
-            let makeCall = {
-                () throws -> Data? in
-                guard let uniffiObj = try? FfiConverterTypePlatformSecretStore.handleMap.get(handle: uniffiHandle) else {
-                    throw UniffiInternalError.unexpectedStaleHandle
-                }
-                return uniffiObj.get(
-                     key: try FfiConverterString.lift(key)
-                )
-            }
-
-            
-            let writeReturn = { uniffiOutReturn.pointee = FfiConverterOptionData.lower($0) }
-            uniffiTraitInterfaceCall(
-                callStatus: uniffiCallStatus,
-                makeCall: makeCall,
-                writeReturn: writeReturn
-            )
-        },
-        set: { (
-            uniffiHandle: UInt64,
-            key: RustBuffer,
-            value: RustBuffer,
-            uniffiOutReturn: UnsafeMutablePointer<Int8>,
-            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
-        ) in
-            let makeCall = {
-                () throws -> Bool in
-                guard let uniffiObj = try? FfiConverterTypePlatformSecretStore.handleMap.get(handle: uniffiHandle) else {
-                    throw UniffiInternalError.unexpectedStaleHandle
-                }
-                return uniffiObj.set(
-                     key: try FfiConverterString.lift(key),
-                     value: try FfiConverterData.lift(value)
-                )
-            }
-
-            
-            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
-            uniffiTraitInterfaceCall(
-                callStatus: uniffiCallStatus,
-                makeCall: makeCall,
-                writeReturn: writeReturn
-            )
-        },
-        delete: { (
-            uniffiHandle: UInt64,
-            key: RustBuffer,
-            uniffiOutReturn: UnsafeMutablePointer<Int8>,
-            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
-        ) in
-            let makeCall = {
-                () throws -> Bool in
-                guard let uniffiObj = try? FfiConverterTypePlatformSecretStore.handleMap.get(handle: uniffiHandle) else {
-                    throw UniffiInternalError.unexpectedStaleHandle
-                }
-                return uniffiObj.delete(
-                     key: try FfiConverterString.lift(key)
-                )
-            }
-
-            
-            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
-            uniffiTraitInterfaceCall(
-                callStatus: uniffiCallStatus,
-                makeCall: makeCall,
-                writeReturn: writeReturn
-            )
-        },
-        uniffiFree: { (uniffiHandle: UInt64) -> () in
-            let result = try? FfiConverterTypePlatformSecretStore.handleMap.remove(handle: uniffiHandle)
-            if result == nil {
-                print("Uniffi callback interface PlatformSecretStore: handle missing in uniffiFree")
-            }
-        }
-    )]
-}
-
-private func uniffiCallbackInitPlatformSecretStore() {
-    uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(UniffiCallbackInterfacePlatformSecretStore.vtable)
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypePlatformSecretStore: FfiConverter {
-    fileprivate static let handleMap = UniffiHandleMap<PlatformSecretStore>()
-
-    typealias FfiType = UnsafeMutableRawPointer
-    typealias SwiftType = PlatformSecretStore
-
-    public static func lift(_ pointer: UnsafeMutableRawPointer) throws -> PlatformSecretStore {
-        return PlatformSecretStoreImpl(unsafeFromRawPointer: pointer)
-    }
-
-    public static func lower(_ value: PlatformSecretStore) -> UnsafeMutableRawPointer {
-        guard let ptr = UnsafeMutableRawPointer(bitPattern: UInt(truncatingIfNeeded: handleMap.insert(obj: value))) else {
-            fatalError("Cast to UnsafeMutableRawPointer failed")
-        }
-        return ptr
-    }
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PlatformSecretStore {
-        let v: UInt64 = try readInt(&buf)
-        // The Rust code won't compile if a pointer won't fit in a UInt64.
-        // We have to go via `UInt` because that's the thing that's the size of a pointer.
-        let ptr = UnsafeMutableRawPointer(bitPattern: UInt(truncatingIfNeeded: v))
-        if (ptr == nil) {
-            throw UniffiInternalError.unexpectedNullPointer
-        }
-        return try lift(ptr!)
-    }
-
-    public static func write(_ value: PlatformSecretStore, into buf: inout [UInt8]) {
-        // This fiddling is because `Int` is the thing that's the same size as a pointer.
-        // The Rust code won't compile if a pointer won't fit in a `UInt64`.
-        writeInt(&buf, UInt64(bitPattern: Int64(Int(bitPattern: lower(value)))))
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypePlatformSecretStore_lift(_ pointer: UnsafeMutableRawPointer) throws -> PlatformSecretStore {
-    return try FfiConverterTypePlatformSecretStore.lift(pointer)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypePlatformSecretStore_lower(_ value: PlatformSecretStore) -> UnsafeMutableRawPointer {
-    return FfiConverterTypePlatformSecretStore.lower(value)
-}
-
-
 
 
 public struct Device {
@@ -1424,9 +989,6 @@ public struct Device {
     }
 }
 
-#if compiler(>=6)
-extension Device: Sendable {}
-#endif
 
 
 extension Device: Equatable, Hashable {
@@ -1465,7 +1027,6 @@ extension Device: Equatable, Hashable {
         hasher.combine(currentAddress)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -1530,9 +1091,6 @@ public struct FileVersion {
     }
 }
 
-#if compiler(>=6)
-extension FileVersion: Sendable {}
-#endif
 
 
 extension FileVersion: Equatable, Hashable {
@@ -1563,7 +1121,6 @@ extension FileVersion: Equatable, Hashable {
         hasher.combine(size)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -1622,9 +1179,6 @@ public struct InvitePreview {
     }
 }
 
-#if compiler(>=6)
-extension InvitePreview: Sendable {}
-#endif
 
 
 extension InvitePreview: Equatable, Hashable {
@@ -1651,7 +1205,6 @@ extension InvitePreview: Equatable, Hashable {
         hasher.combine(addresses)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -1710,9 +1263,6 @@ public struct NodeSettings {
     }
 }
 
-#if compiler(>=6)
-extension NodeSettings: Sendable {}
-#endif
 
 
 extension NodeSettings: Equatable, Hashable {
@@ -1743,7 +1293,6 @@ extension NodeSettings: Equatable, Hashable {
         hasher.combine(propagateDeletes)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -1804,9 +1353,6 @@ public struct SecurityInfo {
     }
 }
 
-#if compiler(>=6)
-extension SecurityInfo: Sendable {}
-#endif
 
 
 extension SecurityInfo: Equatable, Hashable {
@@ -1837,7 +1383,6 @@ extension SecurityInfo: Equatable, Hashable {
         hasher.combine(coreVersion)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -1904,9 +1449,6 @@ public struct Vault {
     }
 }
 
-#if compiler(>=6)
-extension Vault: Sendable {}
-#endif
 
 
 extension Vault: Equatable, Hashable {
@@ -1949,7 +1491,6 @@ extension Vault: Equatable, Hashable {
         hasher.combine(lastSyncMs)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -2022,9 +1563,6 @@ public struct VaultFile {
     }
 }
 
-#if compiler(>=6)
-extension VaultFile: Sendable {}
-#endif
 
 
 extension VaultFile: Equatable, Hashable {
@@ -2067,7 +1605,6 @@ extension VaultFile: Equatable, Hashable {
         hasher.combine(peersConnected)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -2132,9 +1669,6 @@ public struct VaultOffer {
     }
 }
 
-#if compiler(>=6)
-extension VaultOffer: Sendable {}
-#endif
 
 
 extension VaultOffer: Equatable, Hashable {
@@ -2161,7 +1695,6 @@ extension VaultOffer: Equatable, Hashable {
         hasher.combine(label)
     }
 }
-
 
 
 #if swift(>=5.8)
@@ -2202,7 +1735,7 @@ public func FfiConverterTypeVaultOffer_lower(_ value: VaultOffer) -> RustBuffer 
 }
 
 
-public enum InLinesError: Swift.Error {
+public enum InLinesError {
 
     
     
@@ -2278,34 +1811,13 @@ public struct FfiConverterTypeInLinesError: FfiConverterRustBuffer {
 }
 
 
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeInLinesError_lift(_ buf: RustBuffer) throws -> InLinesError {
-    return try FfiConverterTypeInLinesError.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeInLinesError_lower(_ value: InLinesError) -> RustBuffer {
-    return FfiConverterTypeInLinesError.lower(value)
-}
-
-
 extension InLinesError: Equatable, Hashable {}
-
-
-
 
 extension InLinesError: Foundation.LocalizedError {
     public var errorDescription: String? {
         String(reflecting: self)
     }
 }
-
-
-
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
@@ -2331,10 +1843,6 @@ public enum NodeEvent {
     )
 }
 
-
-#if compiler(>=6)
-extension NodeEvent: Sendable {}
-#endif
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -2452,12 +1960,272 @@ public func FfiConverterTypeNodeEvent_lower(_ value: NodeEvent) -> RustBuffer {
 }
 
 
+
 extension NodeEvent: Equatable, Hashable {}
 
 
 
 
 
+
+public protocol EventListener : AnyObject {
+    
+    func onEvent(event: NodeEvent) 
+    
+}
+
+// Magic number for the Rust proxy to call using the same mechanism as every other method,
+// to free the callback once it's dropped by Rust.
+private let IDX_CALLBACK_FREE: Int32 = 0
+// Callback return codes
+private let UNIFFI_CALLBACK_SUCCESS: Int32 = 0
+private let UNIFFI_CALLBACK_ERROR: Int32 = 1
+private let UNIFFI_CALLBACK_UNEXPECTED_ERROR: Int32 = 2
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceEventListener {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    static var vtable: UniffiVTableCallbackInterfaceEventListener = UniffiVTableCallbackInterfaceEventListener(
+        onEvent: { (
+            uniffiHandle: UInt64,
+            event: RustBuffer,
+            uniffiOutReturn: UnsafeMutableRawPointer,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> () in
+                guard let uniffiObj = try? FfiConverterCallbackInterfaceEventListener.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onEvent(
+                     event: try FfiConverterTypeNodeEvent.lift(event)
+                )
+            }
+
+            
+            let writeReturn = { () }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        },
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            let result = try? FfiConverterCallbackInterfaceEventListener.handleMap.remove(handle: uniffiHandle)
+            if result == nil {
+                print("Uniffi callback interface EventListener: handle missing in uniffiFree")
+            }
+        }
+    )
+}
+
+private func uniffiCallbackInitEventListener() {
+    uniffi_inlines_ffi_fn_init_callback_vtable_eventlistener(&UniffiCallbackInterfaceEventListener.vtable)
+}
+
+// FfiConverter protocol for callback interfaces
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterCallbackInterfaceEventListener {
+    fileprivate static var handleMap = UniffiHandleMap<EventListener>()
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+extension FfiConverterCallbackInterfaceEventListener : FfiConverter {
+    typealias SwiftType = EventListener
+    typealias FfiType = UInt64
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func lift(_ handle: UInt64) throws -> SwiftType {
+        try handleMap.get(handle: handle)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func lower(_ v: SwiftType) -> UInt64 {
+        return handleMap.insert(obj: v)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func write(_ v: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(v))
+    }
+}
+
+
+
+
+/**
+ * Secure storage provided by the platform (Keychain, Android Keystore,
+ * libsecret, Windows Credential Manager/DPAPI).
+ */
+public protocol PlatformSecretStore : AnyObject {
+    
+    func get(key: String)  -> Data?
+    
+    func set(key: String, value: Data)  -> Bool
+    
+    func delete(key: String)  -> Bool
+    
+}
+
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfacePlatformSecretStore {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    static var vtable: UniffiVTableCallbackInterfacePlatformSecretStore = UniffiVTableCallbackInterfacePlatformSecretStore(
+        get: { (
+            uniffiHandle: UInt64,
+            key: RustBuffer,
+            uniffiOutReturn: UnsafeMutablePointer<RustBuffer>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Data? in
+                guard let uniffiObj = try? FfiConverterCallbackInterfacePlatformSecretStore.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.get(
+                     key: try FfiConverterString.lift(key)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterOptionData.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        },
+        set: { (
+            uniffiHandle: UInt64,
+            key: RustBuffer,
+            value: RustBuffer,
+            uniffiOutReturn: UnsafeMutablePointer<Int8>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Bool in
+                guard let uniffiObj = try? FfiConverterCallbackInterfacePlatformSecretStore.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.set(
+                     key: try FfiConverterString.lift(key),
+                     value: try FfiConverterData.lift(value)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        },
+        delete: { (
+            uniffiHandle: UInt64,
+            key: RustBuffer,
+            uniffiOutReturn: UnsafeMutablePointer<Int8>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Bool in
+                guard let uniffiObj = try? FfiConverterCallbackInterfacePlatformSecretStore.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.delete(
+                     key: try FfiConverterString.lift(key)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        },
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            let result = try? FfiConverterCallbackInterfacePlatformSecretStore.handleMap.remove(handle: uniffiHandle)
+            if result == nil {
+                print("Uniffi callback interface PlatformSecretStore: handle missing in uniffiFree")
+            }
+        }
+    )
+}
+
+private func uniffiCallbackInitPlatformSecretStore() {
+    uniffi_inlines_ffi_fn_init_callback_vtable_platformsecretstore(&UniffiCallbackInterfacePlatformSecretStore.vtable)
+}
+
+// FfiConverter protocol for callback interfaces
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterCallbackInterfacePlatformSecretStore {
+    fileprivate static var handleMap = UniffiHandleMap<PlatformSecretStore>()
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+extension FfiConverterCallbackInterfacePlatformSecretStore : FfiConverter {
+    typealias SwiftType = PlatformSecretStore
+    typealias FfiType = UInt64
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func lift(_ handle: UInt64) throws -> SwiftType {
+        try handleMap.get(handle: handle)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func lower(_ v: SwiftType) -> UInt64 {
+        return handleMap.insert(obj: v)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func write(_ v: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(v))
+    }
+}
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -2680,7 +2448,7 @@ fileprivate struct FfiConverterSequenceTypeVaultOffer: FfiConverterRustBuffer {
         return seq
     }
 }
-public func coreVersion() -> String  {
+public func coreVersion() -> String {
     return try!  FfiConverterString.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_func_core_version($0
     )
@@ -2690,15 +2458,15 @@ public func coreVersion() -> String  {
  * Parse an invitation without acting on it, to show the user who they are
  * about to pair with.
  */
-public func previewInvite(uri: String)throws  -> InvitePreview  {
-    return try  FfiConverterTypeInvitePreview_lift(try rustCallWithError(FfiConverterTypeInLinesError_lift) {
+public func previewInvite(uri: String)throws  -> InvitePreview {
+    return try  FfiConverterTypeInvitePreview.lift(try rustCallWithError(FfiConverterTypeInLinesError.lift) {
     uniffi_inlines_ffi_fn_func_preview_invite(
         FfiConverterString.lower(uri),$0
     )
 })
 }
-public func securityInfo() -> SecurityInfo  {
-    return try!  FfiConverterTypeSecurityInfo_lift(try! rustCall() {
+public func securityInfo() -> SecurityInfo {
+    return try!  FfiConverterTypeSecurityInfo.lift(try! rustCall() {
     uniffi_inlines_ffi_fn_func_security_info($0
     )
 })
@@ -2711,9 +2479,9 @@ private enum InitializationResult {
 }
 // Use a global variable to perform the versioning checks. Swift ensures that
 // the code inside is only computed once.
-private let initializationResult: InitializationResult = {
+private var initializationResult: InitializationResult = {
     // Get the bindings contract version from our ComponentInterface
-    let bindings_contract_version = 29
+    let bindings_contract_version = 26
     // Get the scaffolding contract version by calling the into the dylib
     let scaffolding_contract_version = ffi_inlines_ffi_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
@@ -2726,9 +2494,6 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_func_security_info() != 11980) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_inlines_ffi_checksum_method_eventlistener_on_event() != 1644) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_method_inlinesnode_accept_invite() != 52904) {
@@ -2824,6 +2589,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_inlines_ffi_checksum_method_inlinesnode_versions() != 10207) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_inlines_ffi_checksum_constructor_inlinesnode_new() != 40139) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_inlines_ffi_checksum_method_eventlistener_on_event() != 1644) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_inlines_ffi_checksum_method_platformsecretstore_get() != 7246) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2833,18 +2604,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_inlines_ffi_checksum_method_platformsecretstore_delete() != 65497) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_inlines_ffi_checksum_constructor_inlinesnode_new() != 3047) {
-        return InitializationResult.apiChecksumMismatch
-    }
 
     uniffiCallbackInitEventListener()
     uniffiCallbackInitPlatformSecretStore()
     return InitializationResult.ok
 }()
 
-// Make the ensure init function public so that other modules which have external type references to
-// our types can call it.
-public func uniffiEnsureInlinesFfiInitialized() {
+private func uniffiEnsureInitialized() {
     switch initializationResult {
     case .ok:
         break

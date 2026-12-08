@@ -6,3 +6,9 @@ ffi_module_filename = "InLinesCoreFFI"
 [bindings.kotlin]
 package_name = "app.inlines.core"
 cdylib_name = "inlines_ffi"
+
+[bindings.csharp]
+namespace = "InLines.Core"
+cdylib_name = "inlines_ffi"
+global_methods_class_name = "InLinesCoreMethods"
+access_modifier = "public"
