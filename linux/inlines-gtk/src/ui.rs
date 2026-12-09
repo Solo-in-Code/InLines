@@ -308,6 +308,18 @@ fn action_row(title: &str, icon: Option<&str>, destructive: bool) -> adw::Action
     row
 }
 
+/// A wide rounded button with a bold title and a small line under it.
+fn two_line_button(title: &str, subtitle: &str, suggested: bool) -> gtk::Button {
+    let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    text.append(&gtk::Label::builder().label(title).css_classes(["heading"]).build());
+    text.append(&gtk::Label::builder().label(subtitle).css_classes(["caption", "button-subtitle"]).build());
+    let b = gtk::Button::builder().child(&text).css_classes(["vault-button"]).build();
+    if suggested {
+        b.add_css_class("suggested-action");
+    }
+    b
+}
+
 fn open_link(a: &App, url: &str) {
     gtk::UriLauncher::new(url).launch(Some(&a.window), gio::Cancellable::NONE, |_| {});
 }
@@ -322,37 +334,7 @@ fn vaults_page(
     devices: &[inlines_core::DeviceInfo],
 ) -> gtk::Widget {
     let page = adw::PreferencesPage::new();
-    let group = adw::PreferencesGroup::builder()
-        .title(tr("Your vaults"))
-        .description(tr(
-            "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically.",
-        ))
-        .build();
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    let new = gtk::Button::builder()
-        .label(tr("New vault"))
-        .css_classes(["suggested-action", "pill"])
-        .valign(gtk::Align::Center)
-        .build();
-    let add = gtk::Button::builder()
-        .label(tr("Add folder…"))
-        .css_classes(["pill"])
-        .valign(gtk::Align::Center)
-        .build();
-    {
-        let a = a.clone();
-        new.connect_clicked(move |_| new_vault(&a));
-    }
-    {
-        let a = a.clone();
-        add.connect_clicked(move |_| {
-            let a = a.clone();
-            glib::spawn_future_local(async move { add_vault(&a).await });
-        });
-    }
-    buttons.append(&add);
-    buttons.append(&new);
-    group.set_header_suffix(Some(&buttons));
+    let group = adw::PreferencesGroup::builder().title(tr("Your vaults")).build();
     page.add(&group);
 
     if vaults.is_empty() {
@@ -362,7 +344,6 @@ fn vaults_page(
             .build();
         row.add_prefix(&tile("channel-secure-symbolic"));
         group.add(&row);
-        return page.upcast();
     }
 
     for (v, files) in vaults {
@@ -479,12 +460,42 @@ fn vaults_page(
         exp.add_row(&remove);
         group.add(&exp);
     }
-    let note = adw::PreferencesGroup::builder()
-        .description(tr(
-            "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept.",
+    // Under the list: New vault outside or inside ~/InLines Vaults, side by side.
+    let buttons =
+        gtk::Box::builder().orientation(gtk::Orientation::Horizontal).spacing(12).homogeneous(true).build();
+    let outside = two_line_button(tr("New vault"), tr("Outside InLines Vaults"), false);
+    let inside = two_line_button(tr("New vault"), tr("Inside InLines Vaults"), true);
+    {
+        let a = a.clone();
+        outside.connect_clicked(move |_| {
+            let a = a.clone();
+            glib::spawn_future_local(async move { add_vault(&a).await });
+        });
+    }
+    {
+        let a = a.clone();
+        inside.connect_clicked(move |_| new_vault(&a));
+    }
+    buttons.append(&outside);
+    buttons.append(&inside);
+    let actions = adw::PreferencesGroup::new();
+    actions.add(&buttons);
+    page.add(&actions);
+
+    // What a vault is, under everything.
+    let note = gtk::Label::builder()
+        .label(format!(
+            "{}\n\n{}",
+            tr("A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically."),
+            tr("Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept."),
         ))
+        .wrap(true)
+        .xalign(0.0)
+        .css_classes(["dim-label", "vault-note"])
         .build();
-    page.add(&note);
+    let notes = adw::PreferencesGroup::new();
+    notes.add(&note);
+    page.add(&notes);
     page.upcast()
 }
 

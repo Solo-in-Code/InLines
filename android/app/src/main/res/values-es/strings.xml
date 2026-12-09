@@ -173,6 +173,8 @@
     <string name="new_vault_desktop">La bóveda es una carpeta nueva en %1$s. Guarda o mueve ahí tus archivos .kdbx.</string>
     <string name="kept_in">Se guardará en %1$s. También puedes elegir otra carpeta.</string>
     <string name="bg_footer_desktop">InLines sigue funcionando después de cerrar su ventana y se inicia al iniciar sesión, así los cambios de tus otros dispositivos llegan en cualquier momento. Elige «Salir de InLines» en el menú para detenerlo.</string>
+    <string name="inside_root">Dentro de InLines Vaults</string>
+    <string name="outside_root">Fuera de InLines Vaults</string>
     <string name="add">Añadir</string>
     <string name="new_vault_in_app">Nueva bóveda en InLines</string>
     <string name="use_existing_folder">Usar una carpeta existente…</string>

@@ -173,6 +173,8 @@
     <string name="new_vault_desktop">O cofre é uma pasta nova em %1$s. Salve ou mova seus arquivos .kdbx para lá.</string>
     <string name="kept_in">Ele será guardado em %1$s. Você também pode escolher outra pasta.</string>
     <string name="bg_footer_desktop">O InLines continua rodando depois que você fecha a janela e inicia quando você entra na sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Escolha “Sair do InLines” no menu para pará-lo.</string>
+    <string name="inside_root">Dentro de InLines Vaults</string>
+    <string name="outside_root">Fora de InLines Vaults</string>
     <string name="add">Adicionar</string>
     <string name="new_vault_in_app">Novo cofre no InLines</string>
     <string name="use_existing_folder">Usar uma pasta existente…</string>

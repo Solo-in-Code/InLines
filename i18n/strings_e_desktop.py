@@ -225,3 +225,9 @@ K("bg_footer_desktop",
   "InLines held fram med å køyre etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. Vel «Avslutt InLines» i menyen for å stoppe han.",
   "O InLines continua rodando depois que você fecha a janela e inicia quando você entra na sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Escolha “Sair do InLines” no menu para pará-lo.",
   "O InLines continua a funcionar depois de fechar a janela e inicia quando inicia sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Escolha “Sair do InLines” no menu para o parar.")
+
+K("inside_root", "Inside InLines Vaults", "In InLines Vaults", "Dentro de InLines Vaults", "Dans InLines Vaults",
+  "Dentro InLines Vaults", "Inne i InLines Vaults", "Inne i InLines Vaults", "Dentro de InLines Vaults")
+K("outside_root", "Outside InLines Vaults", "Außerhalb von InLines Vaults", "Fuera de InLines Vaults",
+  "Hors de InLines Vaults", "Fuori da InLines Vaults", "Utenfor InLines Vaults", "Utanfor InLines Vaults",
+  "Fora de InLines Vaults")

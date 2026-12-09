@@ -88,6 +88,7 @@
 "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it." = "InLines läuft mit einer kleinen Mitteilung weiter, damit Änderungen von deinen anderen Geräten ankommen, während die App geschlossen ist, und auch nach einem Neustart des Telefons. Stelle die Akkunutzung auf „Nicht eingeschränkt“, damit Android es nicht beendet.";
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "InLines sieht dein KeePass-Master-Passwort nie. Es überträgt deine verschlüsselten Datenbanken direkt zwischen deinen eigenen Geräten, ohne Server.";
 "InLines vaults" = "InLines-Tresore";
+"Inside InLines Vaults" = "In InLines Vaults";
 "It will be kept in %@. You can also choose another folder." = "Er wird in %1$@ aufbewahrt. Du kannst auch einen anderen Ordner wählen.";
 "Keep in InLines (visible in the Files app)" = "In InLines aufbewahren (sichtbar in der Dateien-App)";
 "Key exchange" = "Schlüsselaustausch";
@@ -120,6 +121,7 @@
 "Open folder" = "Ordner öffnen";
 "Optimized" = "Optimiert";
 "Or paste the pairing code" = "Oder Kopplungscode einfügen";
+"Outside InLines Vaults" = "Außerhalb von InLines Vaults";
 "Pair" = "Koppeln";
 "Pair a device" = "Gerät koppeln";
 "Pair a device first (Devices tab)." = "Kopple zuerst ein Gerät (Tab „Geräte“).";

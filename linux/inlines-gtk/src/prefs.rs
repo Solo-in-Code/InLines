@@ -204,6 +204,9 @@ row.accent-row .title {{ color: {accent}; }}
 row.error .title, row.destructive-row .title {{ color: {red}; }}
 button.suggested-action {{ background-color: {accent}; color: #ffffff; }}
 button.pill {{ border-radius: 999px; }}
+button.vault-button {{ border-radius: 18px; padding: 10px 18px; }}
+button.vault-button .button-subtitle {{ opacity: 0.8; }}
+.vault-note {{ font-size: 0.95em; }}
 
 /* Round icon tiles in the logo's colours. */
 .icon-tile {{ background-color: {tile}; color: {symbol}; border-radius: 9px; min-width: 32px; min-height: 32px; padding: 0; }}

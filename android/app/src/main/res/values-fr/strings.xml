@@ -173,6 +173,8 @@
     <string name="new_vault_desktop">Le coffre est un nouveau dossier dans %1$s. Enregistrez-y ou déplacez-y vos fichiers .kdbx.</string>
     <string name="kept_in">Il sera conservé dans %1$s. Vous pouvez aussi choisir un autre dossier.</string>
     <string name="bg_footer_desktop">InLines continue de fonctionner après la fermeture de sa fenêtre et démarre à l\'ouverture de session : les modifications de vos autres appareils arrivent à tout moment. Choisissez « Quitter InLines » dans le menu pour l\'arrêter.</string>
+    <string name="inside_root">Dans InLines Vaults</string>
+    <string name="outside_root">Hors de InLines Vaults</string>
     <string name="add">Ajouter</string>
     <string name="new_vault_in_app">Nouveau coffre dans InLines</string>
     <string name="use_existing_folder">Utiliser un dossier existant…</string>

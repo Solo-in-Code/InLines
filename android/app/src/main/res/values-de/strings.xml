@@ -173,6 +173,8 @@
     <string name="new_vault_desktop">Der Tresor ist ein neuer Ordner in %1$s. Sichere oder bewege deine .kdbx-Dateien dorthin.</string>
     <string name="kept_in">Er wird in %1$s aufbewahrt. Du kannst auch einen anderen Ordner wählen.</string>
     <string name="bg_footer_desktop">InLines läuft weiter, nachdem du das Fenster geschlossen hast, und startet bei der Anmeldung, damit Änderungen von deinen anderen Geräten jederzeit ankommen. Wähle „InLines beenden“ im Menü, um es zu stoppen.</string>
+    <string name="inside_root">In InLines Vaults</string>
+    <string name="outside_root">Außerhalb von InLines Vaults</string>
     <string name="add">Hinzufügen</string>
     <string name="new_vault_in_app">Neuer Tresor in InLines</string>
     <string name="use_existing_folder">Vorhandenen Ordner verwenden …</string>
