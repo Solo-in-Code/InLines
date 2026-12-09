@@ -8,7 +8,7 @@ Every push builds the app on GitHub (Actions › **Linux**), like the Android ap
 
 - **`inlines-linux-flatpak`** — `InLines.flatpak`, for any distribution with Flatpak:
   ```sh
-  flatpak install --user InLines.flatpak     # GNOME 49 runtime comes from Flathub
+  flatpak install --user InLines.flatpak     # GNOME 51 runtime comes from Flathub
   flatpak run app.inlines.InLines
   ```
 - **`inlines-linux-x86_64`** — the universal package, for **every distribution** (x86-64):
