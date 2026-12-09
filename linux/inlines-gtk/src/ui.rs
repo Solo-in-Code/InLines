@@ -11,6 +11,8 @@ use inlines_core::node::{Event, EventSink, NodeOptions, Settings};
 use inlines_core::{DeviceId, Node, VaultId};
 
 use crate::bg;
+use crate::i18n::{tr, trf, trn};
+use crate::prefs;
 
 struct Sink(async_channel::Sender<Event>);
 impl EventSink for Sink {
@@ -26,7 +28,7 @@ struct App {
     banner: adw::Banner,
     vaults_bin: adw::Bin,
     devices_bin: adw::Bin,
-    security_bin: adw::Bin,
+    settings_bin: adw::Bin,
     refresh_pending: Cell<bool>,
 }
 
@@ -48,7 +50,7 @@ pub fn activate(app: &adw::Application) {
         Err(msg) => {
             let status = adw::StatusPage::builder()
                 .icon_name("dialog-error-symbolic")
-                .title("InLines cannot start")
+                .title(tr("InLines cannot start"))
                 .description(msg)
                 .build();
             let tv = adw::ToolbarView::new();
@@ -63,16 +65,16 @@ pub fn activate(app: &adw::Application) {
     let stack = adw::ViewStack::new();
     let vaults_bin = adw::Bin::new();
     let devices_bin = adw::Bin::new();
-    let security_bin = adw::Bin::new();
-    stack.add_titled_with_icon(&vaults_bin, Some("vaults"), "Vaults", "folder-symbolic");
-    stack.add_titled_with_icon(&devices_bin, Some("devices"), "Devices", "computer-symbolic");
-    stack.add_titled_with_icon(&security_bin, Some("security"), "Security", "security-high-symbolic");
+    let settings_bin = adw::Bin::new();
+    stack.add_titled_with_icon(&vaults_bin, Some("vaults"), tr("Vaults"), "channel-secure-symbolic");
+    stack.add_titled_with_icon(&devices_bin, Some("devices"), tr("Devices"), "computer-symbolic");
+    stack.add_titled_with_icon(&settings_bin, Some("settings"), tr("Settings"), "emblem-system-symbolic");
 
     let header = adw::HeaderBar::new();
     header.set_title_widget(Some(
         &adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Wide).build(),
     ));
-    let banner = adw::Banner::builder().button_label("Review").revealed(false).build();
+    let banner = adw::Banner::builder().button_label(tr("Review")).revealed(false).build();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     content.append(&banner);
     stack.set_vexpand(true);
@@ -91,7 +93,7 @@ pub fn activate(app: &adw::Application) {
         banner: banner.clone(),
         vaults_bin,
         devices_bin,
-        security_bin,
+        settings_bin,
         refresh_pending: Cell::new(false),
     });
 
@@ -107,7 +109,7 @@ pub fn activate(app: &adw::Application) {
             let n = a.node.clone();
             match bg(async move { n.start().await }).await {
                 Some(Ok(_)) => {}
-                Some(Err(e)) => toast(&a, &format!("Networking could not start: {e}")),
+                Some(Err(e)) => toast(&a, &trf("Networking could not start: %1$s", &[&e])),
                 None => {}
             }
             refresh(&a).await;
@@ -119,10 +121,13 @@ pub fn activate(app: &adw::Application) {
         glib::spawn_future_local(async move {
             while let Ok(e) = rx.recv().await {
                 match &e {
-                    Event::DevicePaired { name, .. } => toast(&a, &format!("Paired with {name}")),
+                    Event::DevicePaired { name, .. } => toast(&a, &trf("Paired with %1$s", &[name])),
                     Event::ConflictCreated { name, conflict_name, .. } => toast(
                         &a,
-                        &format!("Conflict on {name}: the other version was saved as “{conflict_name}”. Merge it in your KeePass app."),
+                        &trf(
+                            "Conflict on %1$s: the other version was saved as “%2$s”. Merge it in your KeePass app.",
+                            &[name, conflict_name],
+                        ),
                     ),
                     Event::Error { message, .. } => tracing::warn!("{message}"),
                     _ => {}
@@ -145,7 +150,10 @@ pub fn activate(app: &adw::Application) {
 fn open_node(tx: async_channel::Sender<Event>) -> Result<Node, String> {
     let data = glib::user_data_dir().join("inlines");
     let store = crate::secrets::KeyringStore::open().map_err(|e| {
-        format!("{e}\n\nInLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one.")
+        format!(
+            "{e}\n\n{}",
+            tr("InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one.")
+        )
     })?;
     let name = glib::host_name().to_string();
     Node::open(data, Arc::new(store), Arc::new(Sink(tx)), &name, NodeOptions::default())
@@ -204,14 +212,62 @@ async fn refresh(a: &Rc<App>) {
 
     a.banner.set_title(&match offers.len() {
         0 => String::new(),
-        1 => format!("{} wants to share “{}” with you", offers[0].device_name, offers[0].label),
-        n => format!("{n} vaults are waiting for your approval"),
+        1 => trf("%1$s wants to share “%2$s” with you", &[&offers[0].device_name, &offers[0].label]),
+        n => trf("%1$d vaults are waiting for your approval", &[&n]),
     });
     a.banner.set_revealed(!offers.is_empty());
 
     a.vaults_bin.set_child(Some(&vaults_page(a, &vaults, &devices)));
     a.devices_bin.set_child(Some(&devices_page(a, &devices, &name, &addresses)));
-    a.security_bin.set_child(Some(&security_page(a, settings, port)));
+    a.settings_bin.set_child(Some(&settings_page(a, settings, port)));
+}
+
+// ---------------------------------------------------------------------------
+// Shared pieces (the SaveKey look; colours in prefs.rs)
+// ---------------------------------------------------------------------------
+
+/// A rounded tile with a symbol, in the logo's colours.
+fn tile(icon: &str) -> gtk::Widget {
+    let img = gtk::Image::from_icon_name(icon);
+    img.set_pixel_size(18);
+    let b = gtk::Box::builder()
+        .css_classes(["icon-tile"])
+        .valign(gtk::Align::Center)
+        .halign(gtk::Align::Center)
+        .build();
+    img.set_halign(gtk::Align::Center);
+    img.set_valign(gtk::Align::Center);
+    img.set_size_request(32, 32);
+    b.append(&img);
+    b.upcast()
+}
+
+/// A coloured dot for a device's state.
+fn dot(class: &str) -> gtk::Widget {
+    gtk::Box::builder()
+        .css_classes(["status-dot", class])
+        .valign(gtk::Align::Center)
+        .halign(gtk::Align::Center)
+        .build()
+        .upcast()
+}
+
+/// A row that works as a button: accent text, or red for destructive actions.
+fn action_row(title: &str, icon: Option<&str>, destructive: bool) -> adw::ActionRow {
+    let row = adw::ActionRow::builder().title(glib::markup_escape_text(title)).activatable(true).build();
+    row.add_css_class(if destructive { "destructive-row" } else { "accent-row" });
+    if let Some(i) = icon {
+        let img = gtk::Image::from_icon_name(i);
+        if !destructive {
+            img.add_css_class("accent");
+        }
+        row.add_prefix(&img);
+    }
+    row
+}
+
+fn open_link(a: &App, url: &str) {
+    gtk::UriLauncher::new(url).launch(Some(&a.window), gio::Cancellable::NONE, |_| {});
 }
 
 // ---------------------------------------------------------------------------
@@ -225,10 +281,16 @@ fn vaults_page(
 ) -> gtk::Widget {
     let page = adw::PreferencesPage::new();
     let group = adw::PreferencesGroup::builder()
-        .title("Vaults")
-        .description("Folders of KeePass databases (.kdbx). Only .kdbx files are synchronized; every received file is verified before it replaces anything.")
+        .title(tr("Your vaults"))
+        .description(tr(
+            "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically.",
+        ))
         .build();
-    let add = gtk::Button::builder().label("Add folder…").css_classes(["suggested-action"]).build();
+    let add = gtk::Button::builder()
+        .label(tr("Add folder…"))
+        .css_classes(["suggested-action", "pill"])
+        .valign(gtk::Align::Center)
+        .build();
     {
         let a = a.clone();
         add.connect_clicked(move |_| {
@@ -241,55 +303,72 @@ fn vaults_page(
 
     if vaults.is_empty() {
         let row = adw::ActionRow::builder()
-            .title("No vaults yet")
-            .subtitle("Add the folder that holds your .kdbx files, then share it with a paired device.")
+            .title(tr("No vaults yet"))
+            .subtitle(tr("Add the folder that holds your .kdbx files, then share it with a paired device."))
             .build();
+        row.add_prefix(&tile("channel-secure-symbolic"));
         group.add(&row);
         return page.upcast();
     }
 
     for (v, files) in vaults {
         let live: Vec<_> = files.iter().filter(|f| !f.deleted).collect();
-        let shared = v.devices.len();
+        let shared = if v.devices.is_empty() {
+            tr("not shared yet").to_string()
+        } else {
+            trn("shared with %d device", "shared with %d devices", v.devices.len() as u64)
+        };
         let exp = adw::ExpanderRow::builder()
             .title(glib::markup_escape_text(&v.label))
             .subtitle(glib::markup_escape_text(&format!(
-                "{} file(s) · shared with {} device(s) · {}",
-                live.len(),
+                "{} · {} · {}",
+                trn("%d database", "%d databases", live.len() as u64),
                 shared,
                 v.path.display()
             )))
             .build();
-        let icon = if v.last_error.is_some() { "dialog-warning-symbolic" } else { "emblem-ok-symbolic" };
-        exp.add_prefix(&gtk::Image::from_icon_name(icon));
+        exp.add_prefix(&tile(if v.last_error.is_some() {
+            "dialog-warning-symbolic"
+        } else {
+            "channel-secure-symbolic"
+        }));
         if let Some(err) = &v.last_error {
-            exp.add_row(
-                &adw::ActionRow::builder()
-                    .title("Last problem")
-                    .subtitle(glib::markup_escape_text(err))
-                    .build(),
-            );
+            let row = adw::ActionRow::builder()
+                .title(tr("Last problem"))
+                .subtitle(glib::markup_escape_text(err))
+                .build();
+            row.add_css_class("error");
+            exp.add_row(&row);
         }
         for f in &live {
+            let sync = if f.peers_connected == 0 {
+                tr("no device connected").to_string()
+            } else if f.peers_in_sync == f.peers_connected {
+                tr("in sync").to_string()
+            } else {
+                trf("syncing %1$d/%2$d", &[&f.peers_in_sync, &f.peers_connected])
+            };
             let row = adw::ActionRow::builder()
                 .title(glib::markup_escape_text(&f.name))
-                .subtitle(format!(
-                    "{} · {} · {} · in sync with {}/{} connected",
+                .subtitle(glib::markup_escape_text(&format!(
+                    "{} · {} · {} · {}",
                     fmt_size(f.size),
                     fmt_time(f.modified_ms),
-                    if f.modified_here { "changed here" } else { "changed elsewhere" },
-                    f.peers_in_sync,
-                    f.peers_connected
-                ))
+                    if f.modified_here { tr("changed here") } else { tr("changed elsewhere") },
+                    sync
+                )))
                 .build();
             if f.name.contains(" (conflict ") {
-                row.add_prefix(&gtk::Image::from_icon_name("dialog-warning-symbolic"));
+                let w = gtk::Image::from_icon_name("dialog-warning-symbolic");
+                w.add_css_class("warning");
+                w.set_tooltip_text(Some(tr("Conflict")));
+                row.add_prefix(&w);
             }
             let hist = gtk::Button::builder()
                 .icon_name("document-open-recent-symbolic")
-                .tooltip_text("Version history")
+                .tooltip_text(tr("Version history"))
                 .valign(gtk::Align::Center)
-                .css_classes(["flat"])
+                .css_classes(["flat", "accent"])
                 .build();
             {
                 let (a, vid, name) = (a.clone(), v.id, f.name.clone());
@@ -300,7 +379,7 @@ fn vaults_page(
         }
         for d in devices {
             let row = adw::SwitchRow::builder()
-                .title(format!("Share with {}", glib::markup_escape_text(&d.name)))
+                .title(glib::markup_escape_text(&trf("Share with %1$s", &[&d.name])))
                 .subtitle(d.id.short_display())
                 .active(v.devices.contains(&d.id))
                 .build();
@@ -324,12 +403,8 @@ fn vaults_page(
             });
             exp.add_row(&row);
         }
-        let remove = adw::ActionRow::builder()
-            .title("Stop synchronizing this vault")
-            .subtitle("Files on disk are kept")
-            .activatable(true)
-            .build();
-        remove.add_css_class("error");
+        let remove = action_row(tr("Stop synchronizing"), None, true);
+        remove.set_subtitle(tr("The files stay where they are"));
         {
             let (a, vid, label) = (a.clone(), v.id, v.label.clone());
             remove.connect_activated(move |_| confirm_remove_vault(&a, vid, &label));
@@ -337,6 +412,12 @@ fn vaults_page(
         exp.add_row(&remove);
         group.add(&exp);
     }
+    let note = adw::PreferencesGroup::builder()
+        .description(tr(
+            "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept.",
+        ))
+        .build();
+    page.add(&note);
     page.upcast()
 }
 
@@ -346,11 +427,12 @@ async fn pick_folder(a: &App, title: &str) -> Option<std::path::PathBuf> {
 }
 
 async fn add_vault(a: &Rc<App>) {
-    let Some(path) = pick_folder(a, "Choose the folder with your .kdbx files").await else { return };
-    let label = path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Vault".into());
+    let Some(path) = pick_folder(a, tr("Choose the folder with your .kdbx files")).await else { return };
+    let label =
+        path.file_name().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| tr("Passwords").into());
     let n = a.node.clone();
     match bg(async move { n.add_vault(&label, &path).await }).await {
-        Some(Ok(_)) => toast(a, "Vault added. Share it with a device from its row."),
+        Some(Ok(_)) => toast(a, tr("Vault added. Share it with a device from its row.")),
         Some(Err(e)) => toast(a, &e.to_string()),
         None => {}
     }
@@ -359,11 +441,11 @@ async fn add_vault(a: &Rc<App>) {
 
 fn confirm_remove_vault(a: &Rc<App>, vid: VaultId, label: &str) {
     let d = adw::AlertDialog::new(
-        Some("Stop synchronizing?"),
-        Some(&format!("“{label}” will no longer be synchronized. Your files stay where they are.")),
+        Some(&trf("Stop synchronizing “%1$s”?", &[&label])),
+        Some(tr("Your files stay where they are, and your other devices keep their copies.")),
     );
-    d.add_response("cancel", "Cancel");
-    d.add_response("remove", "Stop");
+    d.add_response("cancel", tr("Cancel"));
+    d.add_response("remove", tr("Stop"));
     d.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
     let win = a.window.clone();
     let a = a.clone();
@@ -395,18 +477,22 @@ fn show_versions(a: &Rc<App>, vid: VaultId, name: String) {
             .selection_mode(gtk::SelectionMode::None)
             .build();
         if versions.is_empty() {
-            list.append(&adw::ActionRow::builder().title("No earlier versions yet").build());
+            list.append(&adw::ActionRow::builder().title(tr("No earlier versions yet.")).build());
         }
         let d = adw::AlertDialog::new(
-            Some("Version history"),
-            Some(&format!("Earlier versions of {name}, kept when a newer one arrived.")),
+            Some(tr("Version history")),
+            Some(&trf("Earlier versions of %1$s, kept when a newer one arrived.", &[&name])),
         );
         for v in versions {
             let row = adw::ActionRow::builder()
                 .title(fmt_time(v.saved_ms))
                 .subtitle(format!("{} · sha256 {}…", fmt_size(v.size), v.sha256_prefix))
                 .build();
-            let b = gtk::Button::builder().label("Restore").valign(gtk::Align::Center).build();
+            let b = gtk::Button::builder()
+                .label(tr("Restore"))
+                .valign(gtk::Align::Center)
+                .css_classes(["flat", "accent"])
+                .build();
             let (a2, file, d2) = (a.clone(), v.file.clone(), d.clone());
             b.connect_clicked(move |_| {
                 let (a, file, d) = (a2.clone(), file.clone(), d2.clone());
@@ -414,7 +500,7 @@ fn show_versions(a: &Rc<App>, vid: VaultId, name: String) {
                     let n = a.node.clone();
                     match bg(async move { n.restore_version(&vid, &file).await }).await {
                         Some(Ok(())) => {
-                            toast(&a, "Version restored; it will be synchronized as a new change.")
+                            toast(&a, tr("Version restored; it will be synchronized as a new change."))
                         }
                         Some(Err(e)) => toast(&a, &e.to_string()),
                         None => {}
@@ -427,7 +513,7 @@ fn show_versions(a: &Rc<App>, vid: VaultId, name: String) {
         }
         let sc = gtk::ScrolledWindow::builder().min_content_height(240).child(&list).build();
         d.set_extra_child(Some(&sc));
-        d.add_response("close", "Close");
+        d.add_response("close", tr("Close"));
         d.present(Some(&a.window));
     });
 }
@@ -439,16 +525,14 @@ fn show_offers(a: &Rc<App>) {
         let offers = bg(async move { n.pending_offers().await }).await.unwrap_or_default();
         let Some(o) = offers.into_iter().next() else { return };
         let d = adw::AlertDialog::new(
-            Some("Accept shared vault?"),
-            Some(&format!(
-                "{} ({}) wants to share the vault “{}”. Choose an empty folder (or one with the same databases) to keep it in.",
-                o.device_name,
-                o.device.short_display(),
-                o.label
+            Some(tr("Accept shared vault?")),
+            Some(&trf(
+                "%1$s (%2$s) wants to share the vault “%3$s”. Choose an empty folder, or one with the same databases, to keep it in.",
+                &[&o.device_name, &o.device.short_display(), &o.label],
             )),
         );
-        d.add_response("dismiss", "Ignore");
-        d.add_response("accept", "Choose folder…");
+        d.add_response("dismiss", tr("Ignore"));
+        d.add_response("accept", tr("Choose folder…"));
         d.set_response_appearance("accept", adw::ResponseAppearance::Suggested);
         let a2 = a.clone();
         d.connect_response(None, move |_, r| {
@@ -456,7 +540,7 @@ fn show_offers(a: &Rc<App>) {
             glib::spawn_future_local(async move {
                 let n = a.node.clone();
                 if r == "accept" {
-                    let Some(path) = pick_folder(&a, &format!("Folder for “{}”", o.label)).await else {
+                    let Some(path) = pick_folder(&a, &trf("Folder for “%1$s”", &[&o.label])).await else {
                         return;
                     };
                     if let Some(Err(e)) =
@@ -486,8 +570,9 @@ fn devices_page(
 ) -> gtk::Widget {
     let page = adw::PreferencesPage::new();
 
-    let me = adw::PreferencesGroup::builder().title("This device").build();
-    let name_row = adw::EntryRow::builder().title("Device name").text(name).show_apply_button(true).build();
+    let me = adw::PreferencesGroup::builder().title(tr("This device")).build();
+    let name_row =
+        adw::EntryRow::builder().title(tr("Device name")).text(name).show_apply_button(true).build();
     {
         let a = a.clone();
         name_row.connect_apply(move |r| {
@@ -503,90 +588,110 @@ fn devices_page(
     me.add(&name_row);
     let id = a.node.device_id();
     let id_row = adw::ActionRow::builder()
-        .title("Device ID")
+        .title(tr("Device ID"))
         .subtitle(id.to_display())
         .subtitle_selectable(true)
-        .css_classes(["property"])
+        .css_classes(["property", "mono-subtitle"])
         .build();
     let copy = gtk::Button::builder()
         .icon_name("edit-copy-symbolic")
         .valign(gtk::Align::Center)
-        .css_classes(["flat"])
-        .tooltip_text("Copy")
+        .css_classes(["flat", "accent"])
+        .tooltip_text(tr("Copy"))
         .build();
     {
         let a = a.clone();
         copy.connect_clicked(move |_| {
             a.window.clipboard().set_text(&id.to_display());
-            toast(&a, "Device ID copied");
+            toast(&a, tr("Device ID copied"));
         });
     }
     id_row.add_suffix(&copy);
     me.add(&id_row);
-    if !addresses.is_empty() {
-        me.add(
-            &adw::ActionRow::builder()
-                .title("Reachable at")
-                .subtitle(addresses.join("\n"))
-                .subtitle_selectable(true)
-                .css_classes(["property"])
-                .build(),
-        );
-    }
+    me.add(
+        &adw::ActionRow::builder()
+            .title(tr("Reachable at"))
+            .subtitle(if addresses.is_empty() {
+                tr("Not listening").to_string()
+            } else {
+                addresses.join("\n")
+            })
+            .subtitle_selectable(true)
+            .css_classes(["property", "mono-subtitle"])
+            .build(),
+    );
     page.add(&me);
 
-    let group = adw::PreferencesGroup::builder()
-        .title("Paired devices")
-        .description("Only devices paired with a one-time invitation can connect. Every connection is authenticated with Ed25519 + ML-DSA-65.")
+    let pair_group = adw::PreferencesGroup::builder()
+        .title(tr("Pair a device"))
+        .description(tr(
+            "Show the code on one device and scan it with the other. A code works once and expires in 15 minutes.",
+        ))
         .build();
-    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    let pair = gtk::Button::builder().label("Pair new device").css_classes(["suggested-action"]).build();
-    let join = gtk::Button::builder().label("Join with code…").build();
-    buttons.append(&join);
-    buttons.append(&pair);
+    let show = action_row(tr("Show a pairing code"), Some("view-grid-symbolic"), false);
+    let paste = action_row(tr("Paste a pairing code"), Some("edit-paste-symbolic"), false);
     {
         let a = a.clone();
-        pair.connect_clicked(move |_| show_invite(&a));
+        show.connect_activated(move |_| show_invite(&a));
     }
     {
         let a = a.clone();
-        join.connect_clicked(move |_| show_join(&a));
+        paste.connect_activated(move |_| show_join(&a));
     }
-    group.set_header_suffix(Some(&buttons));
+    pair_group.add(&show);
+    pair_group.add(&paste);
+    page.add(&pair_group);
+
+    let group = adw::PreferencesGroup::builder()
+        .title(tr("Paired devices"))
+        .description(tr(
+            "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it.",
+        ))
+        .build();
     if devices.is_empty() {
         group.add(
             &adw::ActionRow::builder()
-                .title("No paired devices")
-                .subtitle("Press “Pair new device” and scan the code with InLines on your other device.")
+                .title(tr("No paired devices yet."))
+                .subtitle(tr("Choose “Show a pairing code” and scan it with InLines on your other device."))
                 .build(),
         );
     }
     for d in devices {
         let status = if d.paused {
-            "paused".to_string()
+            tr("paused").to_string()
         } else if d.connected {
-            format!("connected · {}", d.current_address.clone().unwrap_or_default())
+            match &d.current_address {
+                Some(addr) => format!("{} · {addr}", tr("connected")),
+                None => tr("connected").to_string(),
+            }
         } else {
-            "not connected".to_string()
+            tr("not connected").to_string()
         };
         let mut subtitle = format!("{} · {}", d.id.short_display(), status);
         if let (false, false, Some(why)) = (d.connected, d.paused, &d.last_error) {
             subtitle.push_str(&format!("\n{why}"));
         }
+        if !d.connected && !d.paused && !d.addresses.is_empty() {
+            subtitle.push('\n');
+            subtitle.push_str(&trf("Trying: %1$s", &[&d.addresses.join(", ")]));
+        }
         let row = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&d.name))
             .subtitle(glib::markup_escape_text(&subtitle))
-            .subtitle_lines(4)
+            .subtitle_lines(5)
+            .activatable(true)
             .build();
-        row.add_prefix(&gtk::Image::from_icon_name(if d.connected {
-            "network-transmit-receive-symbolic"
+        row.add_prefix(&dot(if d.paused {
+            "status-paused"
+        } else if d.connected {
+            "status-connected"
         } else {
-            "network-offline-symbolic"
+            "status-waiting"
         }));
         let sw = gtk::Switch::builder()
             .active(!d.paused)
             .valign(gtk::Align::Center)
-            .tooltip_text("Synchronize with this device")
+            .tooltip_text(tr("Synchronize with this device"))
             .build();
         let (a2, did) = (a.clone(), d.id);
         sw.connect_active_notify(move |s| {
@@ -599,17 +704,10 @@ fn devices_page(
             });
         });
         row.add_suffix(&sw);
-        let rm = gtk::Button::builder()
-            .icon_name("user-trash-symbolic")
-            .valign(gtk::Align::Center)
-            .css_classes(["flat"])
-            .tooltip_text("Remove device")
-            .build();
         {
             let (a, did, name) = (a.clone(), d.id, d.name.clone());
-            rm.connect_clicked(move |_| confirm_remove_device(&a, did, &name));
+            row.connect_activated(move |_| confirm_remove_device(&a, did, &name));
         }
-        row.add_suffix(&rm);
         group.add(&row);
     }
     page.add(&group);
@@ -660,26 +758,29 @@ fn show_invite(a: &Rc<App>) {
             None => return,
         };
         let d = adw::AlertDialog::new(
-            Some("Pair a new device"),
-            Some("Scan this code with InLines on the other device, or copy the invitation. It works once and expires in 15 minutes. Afterwards, check that both devices show the same device IDs."),
+            Some(tr("Pair a device")),
+            Some(tr(
+                "Scan this code with InLines on the other device, or copy it. It works once and expires in 15 minutes. Afterwards, check that both devices show the same device IDs.",
+            )),
         );
         let bx = gtk::Box::new(gtk::Orientation::Vertical, 12);
         if let Some(p) = qr_picture(&uri) {
-            p.set_halign(gtk::Align::Center);
-            bx.append(&p);
+            let frame = gtk::Box::builder().css_classes(["qr-frame"]).halign(gtk::Align::Center).build();
+            frame.append(&p);
+            bx.append(&frame);
         }
         let id = gtk::Label::builder()
-            .label(format!("This device: {}", a.node.device_id().short_display()))
+            .label(trf("This device: %1$s", &[&a.node.device_id().short_display()]))
             .css_classes(["monospace", "dim-label"])
             .build();
         bx.append(&id);
         d.set_extra_child(Some(&bx));
-        d.add_response("copy", "Copy invitation");
-        d.add_response("close", "Done");
+        d.add_response("copy", tr("Copy pairing code"));
+        d.add_response("close", tr("Done"));
         let (a2, u2) = (a.clone(), uri.clone());
         d.connect_response(Some("copy"), move |_, _| {
             a2.window.clipboard().set_text(&u2);
-            toast(&a2, "Invitation copied — send it only through a channel you trust");
+            toast(&a2, tr("Pairing code copied. Send it only through a channel you trust."));
         });
         d.present(Some(&a.window));
     });
@@ -687,32 +788,31 @@ fn show_invite(a: &Rc<App>) {
 
 fn show_join(a: &Rc<App>) {
     let d = adw::AlertDialog::new(
-        Some("Join another device"),
-        Some("Paste the invitation shown on the other device."),
+        Some(tr("Paste pairing code")),
+        Some(tr("Paste the pairing code shown on the other device.")),
     );
     let entry = gtk::Entry::builder().placeholder_text("inlines://pair?…").activates_default(true).build();
     d.set_extra_child(Some(&entry));
-    d.add_response("cancel", "Cancel");
-    d.add_response("join", "Join");
+    d.add_response("cancel", tr("Cancel"));
+    d.add_response("join", tr("Pair"));
     d.set_response_appearance("join", adw::ResponseAppearance::Suggested);
     d.set_default_response(Some("join"));
     let win = a.window.clone();
     let a = a.clone();
     d.connect_response(Some("join"), move |_, _| {
-        let (a, uri) = (a.clone(), entry.text().to_string());
+        let (a, uri) = (a.clone(), entry.text().trim().to_string());
         glib::spawn_future_local(async move {
             let preview = inlines_core::invite::Invite::parse(&uri);
             let Ok(inv) = preview else {
-                return toast(&a, "That is not a valid InLines invitation.");
+                return toast(&a, tr("This is not a valid InLines pairing code."));
             };
             let n = a.node.clone();
             match bg(async move { n.accept_invite(&uri).await }).await {
                 Some(Ok(id)) => toast(
                     &a,
-                    &format!(
-                        "Joining {} ({}) — confirm the same ID is shown there.",
-                        inv.name,
-                        id.short_display()
+                    &trf(
+                        "Pairing with %1$s (%2$s). Check that the same ID is shown there.",
+                        &[&inv.name, &id.short_display()],
                     ),
                 ),
                 Some(Err(e)) => toast(&a, &e.to_string()),
@@ -726,11 +826,11 @@ fn show_join(a: &Rc<App>) {
 
 fn confirm_remove_device(a: &Rc<App>, did: DeviceId, name: &str) {
     let d = adw::AlertDialog::new(
-        Some("Remove device?"),
-        Some(&format!("{name} will no longer be able to connect. You can pair it again later.")),
+        Some(&trf("Remove %1$s?", &[&name])),
+        Some(tr("Remove it so it can no longer connect. You can pair it again later.")),
     );
-    d.add_response("cancel", "Cancel");
-    d.add_response("remove", "Remove");
+    d.add_response("cancel", tr("Cancel"));
+    d.add_response("remove", tr("Remove device"));
     d.set_response_appearance("remove", adw::ResponseAppearance::Destructive);
     let win = a.window.clone();
     let a = a.clone();
@@ -748,76 +848,48 @@ fn confirm_remove_device(a: &Rc<App>, did: DeviceId, name: &str) {
 }
 
 // ---------------------------------------------------------------------------
-// Security & settings
+// Settings
 // ---------------------------------------------------------------------------
 
-fn security_page(a: &Rc<App>, s: Settings, port: Option<u16>) -> gtk::Widget {
+const REPO: &str = "https://github.com/Solo-in-Code/InLines";
+
+fn settings_page(a: &Rc<App>, s: Settings, port: Option<u16>) -> gtk::Widget {
     let page = adw::PreferencesPage::new();
-    let crypto = adw::PreferencesGroup::builder()
-        .title("Protection")
-        .description("InLines never sees your database passwords. It moves encrypted .kdbx files between your own devices, directly, without any server.")
-        .build();
-    for (t, v) in [
-        ("Key exchange", "TLS 1.3 with X25519MLKEM768 only — post-quantum ML-KEM-768 (FIPS 203)"),
-        ("Device identity", "Ed25519 + ML-DSA-65 (FIPS 204); both signatures must verify"),
-        ("Encryption in transit", "AES-256-GCM or ChaCha20-Poly1305"),
-        ("Integrity", "SHA-256 and KDBX structure checked before a file is accepted"),
-        ("Local state", "Encrypted with AES-256-GCM-SIV; keys kept in the Secret Service"),
-        ("Core version", inlines_core::VERSION),
-    ] {
-        crypto.add(&adw::ActionRow::builder().title(t).subtitle(v).css_classes(["property"]).build());
-    }
-    page.add(&crypto);
 
-    let about = adw::PreferencesGroup::builder().title("About").build();
-    const REPO: &str = "https://github.com/Solo-in-Code/InLines";
-    for (title, url) in [
-        ("Source code", REPO.to_string()),
-        ("License: GNU GPL v3 or later", format!("{REPO}/blob/main/LICENSE")),
-        ("App store permission", format!("{REPO}/blob/main/APP_STORE_EXCEPTION.md")),
-    ] {
-        let row = adw::ActionRow::builder().title(title).subtitle(url.as_str()).activatable(true).build();
-        row.add_suffix(&gtk::Image::from_icon_name("adw-external-link-symbolic"));
-        let win = a.window.clone();
-        row.connect_activated(move |_| {
-            gtk::UriLauncher::new(&url).launch(Some(&win), gio::Cancellable::NONE, |_| {});
-        });
-        about.add(&row);
-    }
-    page.add(&about);
-
+    // Network
     let net = adw::PreferencesGroup::builder()
-        .title("Network")
-        .description("Changes apply after restarting InLines.")
+        .title(tr("Network"))
+        .description(tr("Changes apply after restarting InLines."))
         .build();
     let listen = adw::SwitchRow::builder()
-        .title("Accept incoming connections")
+        .title(tr("Accept incoming connections"))
         .subtitle(match port {
-            Some(p) => format!("Listening on port {p}"),
-            None => "Not listening".into(),
+            Some(p) => trf("Port %1$d", &[&p]),
+            None => tr("Not listening").into(),
         })
         .active(s.listen)
         .build();
     let disc = adw::SwitchRow::builder()
-        .title("Find paired devices on this network")
-        .subtitle("Broadcasts rotating tags only your paired devices can recognise")
+        .title(tr("Find paired devices on this network"))
+        .subtitle(tr("Rotating tags only your paired devices recognise"))
         .active(s.discovery)
         .build();
     let port_row = adw::SpinRow::with_range(1024.0, 65535.0, 1.0);
-    port_row.set_title("Port");
+    port_row.set_title(tr("Port"));
     port_row.set_value(f64::from(s.listen_port.max(1024)));
     net.add(&listen);
     net.add(&disc);
     net.add(&port_row);
     page.add(&net);
 
-    let files = adw::PreferencesGroup::builder().title("Files").build();
+    // Files
+    let files = adw::PreferencesGroup::builder().title(tr("Files")).build();
     let keep = adw::SpinRow::with_range(1.0, 100.0, 1.0);
-    keep.set_title("Versions kept per database");
+    keep.set_title(tr("Versions kept per database"));
     keep.set_value(f64::from(s.versions_to_keep));
     let del = adw::SwitchRow::builder()
-        .title("Apply deletions from other devices")
-        .subtitle("Deleted databases are always kept in the version history")
+        .title(tr("Apply deletions from other devices"))
+        .subtitle(tr("Deleted databases are always kept in the history"))
         .active(s.propagate_deletes)
         .build();
     files.add(&keep);
@@ -855,6 +927,107 @@ fn security_page(a: &Rc<App>, s: Settings, port: Option<u16>) -> gtk::Widget {
     let s5 = save;
     port_row.connect_value_notify(move |_| s5());
 
-    let _ = gio::Cancellable::NONE;
+    // Display
+    let display = adw::PreferencesGroup::builder().title(tr("Display")).build();
+    let looks = gtk::StringList::new(&[tr("Automatic"), tr("Light"), tr("Dark")]);
+    let appearance = adw::ComboRow::builder().title(tr("Appearance")).model(&looks).build();
+    let current = prefs::appearance();
+    appearance.set_selected(prefs::Appearance::ALL.iter().position(|x| *x == current).unwrap_or(0) as u32);
+    appearance.connect_selected_notify(|r| {
+        if let Some(choice) = prefs::Appearance::ALL.get(r.selected() as usize) {
+            prefs::set_appearance(*choice);
+        }
+    });
+    display.add(&appearance);
+    page.add(&display);
+
+    // Language
+    let language = adw::PreferencesGroup::builder()
+        .title(tr("Language"))
+        .description(tr("Changes the language of InLines only, after restarting it."))
+        .build();
+    let codes: Vec<Option<&'static str>> =
+        std::iter::once(None).chain(crate::i18n::supported().map(Some)).collect();
+    let names: Vec<&str> = codes
+        .iter()
+        .map(|c| match c {
+            None => tr("Same as system"),
+            Some(code) => crate::i18n::display_name(code),
+        })
+        .collect();
+    let lang_row =
+        adw::ComboRow::builder().title(tr("Language")).model(&gtk::StringList::new(&names)).build();
+    let chosen = prefs::language();
+    lang_row.set_selected(codes.iter().position(|c| c.map(str::to_string) == chosen).unwrap_or(0) as u32);
+    {
+        let a = a.clone();
+        lang_row.connect_selected_notify(move |r| {
+            if let Some(code) = codes.get(r.selected() as usize) {
+                prefs::set_language(*code);
+                toast(&a, tr("Changes apply after restarting InLines."));
+            }
+        });
+    }
+    language.add(&lang_row);
+    page.add(&language);
+
+    // Security
+    let security = adw::PreferencesGroup::builder()
+        .title(tr("Security"))
+        .description(tr(
+            "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server.",
+        ))
+        .build();
+    use inlines_core::protection::{AT_REST, CIPHERS, KEY_EXCHANGE, SIGNATURES};
+    let at_rest = format!("{AT_REST} (Secret Service)");
+    for (t, v) in [
+        (tr("Key exchange"), KEY_EXCHANGE),
+        (tr("Device identity"), SIGNATURES),
+        (tr("Encryption"), CIPHERS),
+        (tr("Local state"), at_rest.as_str()),
+    ] {
+        security.add(&adw::ActionRow::builder().title(t).subtitle(v).css_classes(["property"]).build());
+    }
+    page.add(&security);
+
+    // About
+    let about = adw::PreferencesGroup::builder().title(tr("About")).build();
+    for (t, v) in [(tr("Version"), env!("CARGO_PKG_VERSION")), (tr("Core"), inlines_core::VERSION)] {
+        let row = adw::ActionRow::builder().title(t).build();
+        row.add_suffix(&gtk::Label::builder().label(v).css_classes(["dim-label"]).build());
+        about.add(&row);
+    }
+    page.add(&about);
+
+    // License
+    let license = adw::PreferencesGroup::builder()
+        .title(tr("License"))
+        .description(format!(
+            "{}\n\n{}\n\n{}",
+            tr("© 2026 the InLines contributors"),
+            tr("InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty."),
+            tr("The InLines logo is not covered by this license; all rights reserved."),
+        ))
+        .build();
+    for (title, icon, url) in [
+        (
+            tr("View the license"),
+            "text-x-generic-symbolic",
+            "https://www.gnu.org/licenses/gpl-3.0.html".to_string(),
+        ),
+        (
+            tr("App store permission"),
+            "emblem-documents-symbolic",
+            format!("{REPO}/blob/main/APP_STORE_EXCEPTION.md"),
+        ),
+        (tr("Source code"), "applications-engineering-symbolic", REPO.to_string()),
+    ] {
+        let row = action_row(title, Some(icon), false);
+        let a = a.clone();
+        row.connect_activated(move |_| open_link(&a, &url));
+        license.add(&row);
+    }
+    page.add(&license);
+
     page.upcast()
 }

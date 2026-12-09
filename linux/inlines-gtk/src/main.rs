@@ -5,7 +5,12 @@
 //! Service (GNOME Keyring, KWallet) through `oo7`; inside Flatpak, `oo7`
 //! uses the sandboxed keyring through the Secret portal.
 
+mod i18n;
+mod prefs;
 mod secrets;
+#[allow(clippy::type_complexity)] // generated tables
+#[rustfmt::skip]
+mod strings;
 mod ui;
 
 use std::sync::OnceLock;
@@ -51,7 +56,12 @@ fn main() -> gtk::glib::ExitCode {
         return gtk::glib::ExitCode::SUCCESS;
     }
     tracing_subscriber::fmt().with_env_filter(tracing_subscriber::EnvFilter::from_default_env()).init();
+    i18n::init(prefs::language().as_deref());
     let app = adw::Application::builder().application_id(APP_ID).build();
+    app.connect_startup(|_| {
+        prefs::apply_appearance(prefs::appearance());
+        prefs::install_theme();
+    });
     app.connect_activate(ui::activate);
     app.run()
 }

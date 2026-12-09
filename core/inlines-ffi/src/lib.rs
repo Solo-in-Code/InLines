@@ -258,10 +258,10 @@ pub fn safe_folder_name(label: String) -> String {
 #[uniffi::export]
 pub fn security_info() -> SecurityInfo {
     SecurityInfo {
-        key_exchange: "TLS 1.3 · X25519MLKEM768 (ML-KEM-768, FIPS 203) only".into(),
-        signatures: "Ed25519 + ML-DSA-65 (FIPS 204), both required".into(),
-        ciphers: "AES-256-GCM, ChaCha20-Poly1305".into(),
-        at_rest: "AES-256-GCM-SIV, key in platform secure storage".into(),
+        key_exchange: inlines_core::protection::KEY_EXCHANGE.into(),
+        signatures: inlines_core::protection::SIGNATURES.into(),
+        ciphers: inlines_core::protection::CIPHERS.into(),
+        at_rest: inlines_core::protection::AT_REST.into(),
         core_version: inlines_core::VERSION.into(),
     }
 }

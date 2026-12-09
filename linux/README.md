@@ -31,6 +31,16 @@ Every push builds the app on GitHub (Actions › **Linux**), like the Android ap
   --remove` uninstalls (your vaults, keys and settings are kept). Every build is installed and run
   in clean Arch, Debian, Ubuntu, Fedora, openSUSE and Alpine (CLI) systems before it is published.
 
+
+## Look and languages
+
+The app uses the same colours as SaveKey (slate and ivory in dark mode, grey and white in light
+mode, a blue accent and green switches). **Settings → Appearance** chooses Automatic, Light or
+Dark. **Settings → Language** chooses English, German, Spanish, French, Italian, Norwegian
+(Bokmål, Nynorsk) or Portuguese (Brazil, Portugal); by default the app follows the system
+language. Both are kept in `~/.config/inlines/settings.ini`. The texts come from
+[`i18n/`](../i18n/README.md).
+
 ## Another device shows "not connected"
 
 Each device in the **Devices** tab now says why the last attempts failed, and **This device ›
