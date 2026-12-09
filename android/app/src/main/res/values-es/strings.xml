@@ -33,7 +33,7 @@
     <string name="new_vault">Nueva bóveda</string>
     <string name="default_vault_name">Contraseñas</string>
     <string name="create">Crear</string>
-    <string name="vaults_footer">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente.</string>
+    <string name="vaults_footer">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente.</string>
     <string name="unused_folders">Carpetas sin sincronizar</string>
     <string name="unused_footer">Estas carpetas se quedaron en este teléfono después de dejar de sincronizarlas. Si la misma bóveda se vuelve a compartir con este teléfono, se usa de nuevo su carpeta.</string>
     <string name="delete_folder_title">¿Eliminar «%1$s»?</string>
@@ -169,11 +169,15 @@
     <string name="versions_kept">Versiones guardadas por base de datos</string>
     <string name="same_as_system">Igual que el sistema</string>
     <string name="language_footer_desktop">Cambia solo el idioma de InLines, al reiniciarlo.</string>
+    <string name="open_folder">Abrir carpeta</string>
+    <string name="new_vault_desktop">La bóveda es una carpeta nueva en %1$s. Guarda o mueve ahí tus archivos .kdbx.</string>
+    <string name="kept_in">Se guardará en %1$s. También puedes elegir otra carpeta.</string>
+    <string name="bg_footer_desktop">InLines sigue funcionando después de cerrar su ventana y se inicia al iniciar sesión, así los cambios de tus otros dispositivos llegan en cualquier momento. Elige «Salir de InLines» en el menú para detenerlo.</string>
     <string name="add">Añadir</string>
     <string name="new_vault_in_app">Nueva bóveda en InLines</string>
     <string name="use_existing_folder">Usar una carpeta existente…</string>
     <string name="new_vault_text">Crea una carpeta en Archivos › En mi iPhone › InLines. Guarda o mueve ahí tus archivos .kdbx.</string>
-    <string name="vaults_footer_ios">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.</string>
+    <string name="vaults_footer_ios">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.</string>
     <string name="no_kdbx">Aún no hay archivos .kdbx.</string>
     <string name="folder">Carpeta</string>
     <string name="restore_footer">Una versión restaurada pasa a ser la actual y se sincroniza con tus otros dispositivos. La versión que reemplaza se conserva aquí.</string>

@@ -33,7 +33,7 @@
     <string name="new_vault">Nouveau coffre</string>
     <string name="default_vault_name">Mots de passe</string>
     <string name="create">Créer</string>
-    <string name="vaults_footer">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement.</string>
+    <string name="vaults_footer">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement.</string>
     <string name="unused_folders">Dossiers non synchronisés</string>
     <string name="unused_footer">Ces dossiers sont restés sur ce téléphone après l\'arrêt de leur synchronisation. Si le même coffre est de nouveau partagé avec ce téléphone, son dossier est réutilisé.</string>
     <string name="delete_folder_title">Supprimer « %1$s » ?</string>
@@ -169,11 +169,15 @@
     <string name="versions_kept">Versions conservées par base</string>
     <string name="same_as_system">Comme le système</string>
     <string name="language_footer_desktop">Change uniquement la langue d\'InLines, après son redémarrage.</string>
+    <string name="open_folder">Ouvrir le dossier</string>
+    <string name="new_vault_desktop">Le coffre est un nouveau dossier dans %1$s. Enregistrez-y ou déplacez-y vos fichiers .kdbx.</string>
+    <string name="kept_in">Il sera conservé dans %1$s. Vous pouvez aussi choisir un autre dossier.</string>
+    <string name="bg_footer_desktop">InLines continue de fonctionner après la fermeture de sa fenêtre et démarre à l\'ouverture de session : les modifications de vos autres appareils arrivent à tout moment. Choisissez « Quitter InLines » dans le menu pour l\'arrêter.</string>
     <string name="add">Ajouter</string>
     <string name="new_vault_in_app">Nouveau coffre dans InLines</string>
     <string name="use_existing_folder">Utiliser un dossier existant…</string>
     <string name="new_vault_text">Crée un dossier dans Fichiers › Sur mon iPhone › InLines. Enregistrez-y ou déplacez-y vos fichiers .kdbx.</string>
-    <string name="vaults_footer_ios">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis KeePassium, Strongbox ou toute app KeePass via l\'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.</string>
+    <string name="vaults_footer_ios">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassium, Strongbox ou toute app KeePass via l\'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.</string>
     <string name="no_kdbx">Pas encore de fichier .kdbx.</string>
     <string name="folder">Dossier</string>
     <string name="restore_footer">Une version restaurée devient la version actuelle et est synchronisée avec vos autres appareils. La version qu\'elle remplace est conservée ici.</string>

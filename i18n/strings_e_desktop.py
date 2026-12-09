@@ -194,3 +194,34 @@ K("language_footer_desktop", "Changes the language of InLines only, after restar
   "Endrar berre språket i InLines, etter at han er starta på nytt.",
   "Altera apenas o idioma do InLines, depois de reiniciá-lo.",
   "Altera apenas o idioma do InLines, depois de o reiniciar.")
+
+K("open_folder", "Open folder", "Ordner öffnen", "Abrir carpeta", "Ouvrir le dossier", "Apri cartella",
+  "Åpne mappen", "Opne mappa", "Abrir pasta")
+K("new_vault_desktop", "The vault is a new folder in %1$s. Save or move your .kdbx files there.",
+  "Der Tresor ist ein neuer Ordner in %1$s. Sichere oder bewege deine .kdbx-Dateien dorthin.",
+  "La bóveda es una carpeta nueva en %1$s. Guarda o mueve ahí tus archivos .kdbx.",
+  "Le coffre est un nouveau dossier dans %1$s. Enregistrez-y ou déplacez-y vos fichiers .kdbx.",
+  "La cassaforte è una nuova cartella in %1$s. Salva o sposta lì i tuoi file .kdbx.",
+  "Hvelvet er en ny mappe i %1$s. Lagre eller flytt .kdbx-filene dine dit.",
+  "Kvelvet er ei ny mappe i %1$s. Lagre eller flytt .kdbx-filene dine dit.",
+  "O cofre é uma pasta nova em %1$s. Salve ou mova seus arquivos .kdbx para lá.",
+  "O cofre é uma pasta nova em %1$s. Guarde ou mova os seus ficheiros .kdbx para lá.")
+K("kept_in", "It will be kept in %1$s. You can also choose another folder.",
+  "Er wird in %1$s aufbewahrt. Du kannst auch einen anderen Ordner wählen.",
+  "Se guardará en %1$s. También puedes elegir otra carpeta.",
+  "Il sera conservé dans %1$s. Vous pouvez aussi choisir un autre dossier.",
+  "Verrà conservata in %1$s. Puoi anche scegliere un'altra cartella.",
+  "Det lagres i %1$s. Du kan også velge en annen mappe.",
+  "Det blir lagra i %1$s. Du kan òg velje ei anna mappe.",
+  "Ele será guardado em %1$s. Você também pode escolher outra pasta.",
+  "Será guardado em %1$s. Também pode escolher outra pasta.")
+K("bg_footer_desktop",
+  "InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it.",
+  "InLines läuft weiter, nachdem du das Fenster geschlossen hast, und startet bei der Anmeldung, damit Änderungen von deinen anderen Geräten jederzeit ankommen. Wähle „InLines beenden“ im Menü, um es zu stoppen.",
+  "InLines sigue funcionando después de cerrar su ventana y se inicia al iniciar sesión, así los cambios de tus otros dispositivos llegan en cualquier momento. Elige «Salir de InLines» en el menú para detenerlo.",
+  "InLines continue de fonctionner après la fermeture de sa fenêtre et démarre à l'ouverture de session : les modifications de vos autres appareils arrivent à tout moment. Choisissez « Quitter InLines » dans le menu pour l'arrêter.",
+  "InLines continua a funzionare dopo la chiusura della finestra e si avvia all'accesso, così le modifiche dagli altri dispositivi arrivano in qualsiasi momento. Scegli «Esci da InLines» nel menu per fermarlo.",
+  "InLines fortsetter å kjøre etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. Velg «Avslutt InLines» i menyen for å stoppe den.",
+  "InLines held fram med å køyre etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. Vel «Avslutt InLines» i menyen for å stoppe han.",
+  "O InLines continua rodando depois que você fecha a janela e inicia quando você entra na sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Escolha “Sair do InLines” no menu para pará-lo.",
+  "O InLines continua a funcionar depois de fechar a janela e inicia quando inicia sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Escolha “Sair do InLines” no menu para o parar.")

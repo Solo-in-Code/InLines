@@ -16,8 +16,10 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Folders are chosen through the file-chooser portal: no broad filesystem
-  # access. Keys are kept through the Secret portal (oo7).
+  # Only ~/InLines Vaults, where InLines keeps one folder per vault (as on
+  # Android). Other folders are chosen through the file-chooser portal: no broad
+  # filesystem access. Keys are kept through the Secret portal (oo7).
+  - --filesystem=~/InLines Vaults:create
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin
   env:

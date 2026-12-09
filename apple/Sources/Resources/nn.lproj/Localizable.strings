@@ -10,9 +10,9 @@
 "%lld of %lld devices connected" = "%1$lld av %2$lld einingar tilkopla";
 "%lld vaults are waiting for your approval" = "%1$lld kvelv ventar på godkjenninga di";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "Ein gjenoppretta versjon blir den gjeldande og blir synkronisert til dei andre einingane dine. Versjonen han erstattar, blir teken vare på her.";
-"A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk.";
-"A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassXC eller ein annan KeePass-app; lagra endringar blir synkroniserte automatisk.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.";
 "About" = "Om";
 "Accept" = "Godta";
 "Accept incoming connections" = "Godta innkomande tilkoplingar";
@@ -84,9 +84,11 @@
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "InLines er fri programvare: Du kan dele og endre han på vilkåra i GNU General Public License, versjon 3 eller (etter ditt val) ein seinare versjon, med eit tilleggsløyve for appbutikkar. Han kjem heilt utan garanti.";
 "InLines is synchronizing" = "InLines synkroniserer";
 "InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one." = "InLines lagrar nøklane sine i Secret Service (GNOME Keyring eller KWallet). Installer eller lås opp ein av dei.";
+"InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it." = "InLines held fram med å køyre etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. Vel «Avslutt InLines» i menyen for å stoppe han.";
 "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it." = "InLines held fram med å køyre med eit lite varsel, slik at endringar frå dei andre einingane dine kjem fram medan appen er lukka og etter at telefonen er starta på nytt. Set batteribruk til «Ikkje avgrensa» så Android ikkje stoppar han.";
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "InLines ser aldri hovudpassordet ditt for KeePass. Han flyttar dei krypterte databasane dine direkte mellom dine eigne einingar, utan nokon tenar.";
 "InLines vaults" = "InLines-kvelv";
+"It will be kept in %@. You can also choose another folder." = "Det blir lagra i %1$@. Du kan òg velje ei anna mappe.";
 "Keep in InLines (visible in the Files app)" = "Ha i InLines (synleg i Filer-appen)";
 "Key exchange" = "Nøkkelutveksling";
 "Language" = "Språk";
@@ -115,6 +117,7 @@
 "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept." = "Berre .kdbx-filer blir synkroniserte. Kvar motteken fil blir kontrollert (SHA-256 og KeePass-struktur) før ho erstattar noko, og tidlegare versjonar blir tekne vare på.";
 "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it." = "Godta berre kvelv frå dine eigne einingar. Databasane held seg krypterte med hovudpassordet ditt for KeePass; InLines ser det aldri.";
 "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it." = "Berre einingar som er kopla saman med ein eingongskode, kan kople til. Kvar tilkopling blir autentisert med Ed25519 + ML-DSA-65 og kryptert med ei postkvante-nøkkelutveksling. Slå av ei eining for å setje henne på pause; trykk på henne for å fjerne henne.";
+"Open folder" = "Opne mappa";
 "Optimized" = "Optimalisert";
 "Or paste the pairing code" = "Eller lim inn samankoplingskoden";
 "Pair" = "Kople saman";
@@ -182,6 +185,7 @@
 "The files stay where they are" = "Filene blir liggjande der dei er";
 "The folder and its databases will be deleted from this phone. This cannot be undone; copies on your other devices are not affected." = "Mappa og databasane i ho blir sletta frå denne telefonen. Dette kan ikkje angrast; kopiane på dei andre einingane dine blir ikkje rørte.";
 "The InLines logo is not covered by this license; all rights reserved." = "InLines-logoen er ikkje omfatta av denne lisensen; med einerett.";
+"The vault is a new folder in %@. Save or move your .kdbx files there." = "Kvelvet er ei ny mappe i %1$@. Lagre eller flytt .kdbx-filene dine dit.";
 "These folders stayed on this phone after you stopped synchronizing them. If the same vault is shared with this phone again, its folder is used again." = "Desse mappene vart liggjande på denne telefonen etter at du slutta å synkronisere dei. Viss det same kvelvet blir delt med telefonen igjen, blir mappa brukt på nytt.";
 "This device" = "Denne eininga";
 "This device: %@" = "Denne eininga: %1$@";

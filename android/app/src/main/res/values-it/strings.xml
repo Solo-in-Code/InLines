@@ -33,7 +33,7 @@
     <string name="new_vault">Nuova cassaforte</string>
     <string name="default_vault_name">Password</string>
     <string name="create">Crea</string>
-    <string name="vaults_footer">Una cassaforte è una cartella di database KeePass. Aprili da KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente.</string>
+    <string name="vaults_footer">Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente.</string>
     <string name="unused_folders">Cartelle non sincronizzate</string>
     <string name="unused_footer">Queste cartelle sono rimaste su questo telefono dopo che hai interrotto la sincronizzazione. Se la stessa cassaforte viene condivisa di nuovo con questo telefono, la sua cartella viene riutilizzata.</string>
     <string name="delete_folder_title">Eliminare «%1$s»?</string>
@@ -169,11 +169,15 @@
     <string name="versions_kept">Versioni conservate per database</string>
     <string name="same_as_system">Come il sistema</string>
     <string name="language_footer_desktop">Cambia solo la lingua di InLines, dopo il riavvio.</string>
+    <string name="open_folder">Apri cartella</string>
+    <string name="new_vault_desktop">La cassaforte è una nuova cartella in %1$s. Salva o sposta lì i tuoi file .kdbx.</string>
+    <string name="kept_in">Verrà conservata in %1$s. Puoi anche scegliere un\'altra cartella.</string>
+    <string name="bg_footer_desktop">InLines continua a funzionare dopo la chiusura della finestra e si avvia all\'accesso, così le modifiche dagli altri dispositivi arrivano in qualsiasi momento. Scegli «Esci da InLines» nel menu per fermarlo.</string>
     <string name="add">Aggiungi</string>
     <string name="new_vault_in_app">Nuova cassaforte in InLines</string>
     <string name="use_existing_folder">Usa una cartella esistente…</string>
     <string name="new_vault_text">Crea una cartella in File › Su iPhone › InLines. Salva o sposta lì i tuoi file .kdbx.</string>
-    <string name="vaults_footer_ios">Una cassaforte è una cartella di database KeePass. Aprili da KeePassium, Strongbox o qualsiasi app KeePass tramite l\'app File; le modifiche salvate vengono sincronizzate automaticamente.</string>
+    <string name="vaults_footer_ios">Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassium, Strongbox o qualsiasi app KeePass tramite l\'app File; le modifiche salvate vengono sincronizzate automaticamente.</string>
     <string name="no_kdbx">Ancora nessun file .kdbx.</string>
     <string name="folder">Cartella</string>
     <string name="restore_footer">Una versione ripristinata diventa quella attuale e viene sincronizzata con gli altri dispositivi. La versione sostituita resta qui.</string>

@@ -10,9 +10,9 @@
 "%lld of %lld devices connected" = "%1$lld von %2$lld Geräten verbunden";
 "%lld vaults are waiting for your approval" = "%1$lld Tresore warten auf deine Zustimmung";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "Eine wiederhergestellte Version wird zur aktuellen und mit deinen anderen Geräten synchronisiert. Die ersetzte Version bleibt hier erhalten.";
-"A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.";
-"A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in KeePassXC oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in SaveKey, KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.";
 "About" = "Info";
 "Accept" = "Annehmen";
 "Accept incoming connections" = "Eingehende Verbindungen annehmen";
@@ -84,9 +84,11 @@
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "InLines ist freie Software: Du kannst sie unter den Bedingungen der GNU General Public License, Version 3 oder (nach deiner Wahl) jeder späteren Version, mit einer zusätzlichen Erlaubnis für App-Stores weitergeben und verändern. Sie wird ohne jede Gewährleistung bereitgestellt.";
 "InLines is synchronizing" = "InLines synchronisiert";
 "InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one." = "InLines bewahrt seine Schlüssel im Secret Service auf (GNOME Keyring oder KWallet). Bitte installiere oder entsperre einen davon.";
+"InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it." = "InLines läuft weiter, nachdem du das Fenster geschlossen hast, und startet bei der Anmeldung, damit Änderungen von deinen anderen Geräten jederzeit ankommen. Wähle „InLines beenden“ im Menü, um es zu stoppen.";
 "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it." = "InLines läuft mit einer kleinen Mitteilung weiter, damit Änderungen von deinen anderen Geräten ankommen, während die App geschlossen ist, und auch nach einem Neustart des Telefons. Stelle die Akkunutzung auf „Nicht eingeschränkt“, damit Android es nicht beendet.";
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "InLines sieht dein KeePass-Master-Passwort nie. Es überträgt deine verschlüsselten Datenbanken direkt zwischen deinen eigenen Geräten, ohne Server.";
 "InLines vaults" = "InLines-Tresore";
+"It will be kept in %@. You can also choose another folder." = "Er wird in %1$@ aufbewahrt. Du kannst auch einen anderen Ordner wählen.";
 "Keep in InLines (visible in the Files app)" = "In InLines aufbewahren (sichtbar in der Dateien-App)";
 "Key exchange" = "Schlüsselaustausch";
 "Language" = "Sprache";
@@ -115,6 +117,7 @@
 "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept." = "Nur .kdbx-Dateien werden synchronisiert. Jede empfangene Datei wird geprüft (SHA-256 und KeePass-Struktur), bevor sie etwas ersetzt, und frühere Versionen bleiben erhalten.";
 "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it." = "Nimm nur Tresore von deinen eigenen Geräten an. Die Datenbanken bleiben mit deinem KeePass-Master-Passwort verschlüsselt; InLines sieht es nie.";
 "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it." = "Nur mit einem Einmalcode gekoppelte Geräte können sich verbinden. Jede Verbindung wird mit Ed25519 + ML-DSA-65 authentifiziert und mit einem Post-Quanten-Schlüsselaustausch verschlüsselt. Schalte ein Gerät aus, um es zu pausieren; tippe darauf, um es zu entfernen.";
+"Open folder" = "Ordner öffnen";
 "Optimized" = "Optimiert";
 "Or paste the pairing code" = "Oder Kopplungscode einfügen";
 "Pair" = "Koppeln";
@@ -182,6 +185,7 @@
 "The files stay where they are" = "Die Dateien bleiben, wo sie sind";
 "The folder and its databases will be deleted from this phone. This cannot be undone; copies on your other devices are not affected." = "Der Ordner und seine Datenbanken werden von diesem Telefon gelöscht. Das lässt sich nicht rückgängig machen; Kopien auf deinen anderen Geräten bleiben erhalten.";
 "The InLines logo is not covered by this license; all rights reserved." = "Das InLines-Logo ist von dieser Lizenz ausgenommen; alle Rechte vorbehalten.";
+"The vault is a new folder in %@. Save or move your .kdbx files there." = "Der Tresor ist ein neuer Ordner in %1$@. Sichere oder bewege deine .kdbx-Dateien dorthin.";
 "These folders stayed on this phone after you stopped synchronizing them. If the same vault is shared with this phone again, its folder is used again." = "Diese Ordner sind auf diesem Telefon geblieben, nachdem du ihre Synchronisierung beendet hast. Wird derselbe Tresor wieder mit diesem Telefon geteilt, wird sein Ordner weiterverwendet.";
 "This device" = "Dieses Gerät";
 "This device: %@" = "Dieses Gerät: %1$@";

@@ -33,7 +33,7 @@
     <string name="new_vault">Nytt kvelv</string>
     <string name="default_vault_name">Passord</string>
     <string name="create">Opprett</string>
-    <string name="vaults_footer">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk.</string>
+    <string name="vaults_footer">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk.</string>
     <string name="unused_folders">Mapper som ikkje blir synkroniserte</string>
     <string name="unused_footer">Desse mappene vart liggjande på denne telefonen etter at du slutta å synkronisere dei. Viss det same kvelvet blir delt med telefonen igjen, blir mappa brukt på nytt.</string>
     <string name="delete_folder_title">Slette «%1$s»?</string>
@@ -169,11 +169,15 @@
     <string name="versions_kept">Versjonar som blir tekne vare på per database</string>
     <string name="same_as_system">Som systemet</string>
     <string name="language_footer_desktop">Endrar berre språket i InLines, etter at han er starta på nytt.</string>
+    <string name="open_folder">Opne mappa</string>
+    <string name="new_vault_desktop">Kvelvet er ei ny mappe i %1$s. Lagre eller flytt .kdbx-filene dine dit.</string>
+    <string name="kept_in">Det blir lagra i %1$s. Du kan òg velje ei anna mappe.</string>
+    <string name="bg_footer_desktop">InLines held fram med å køyre etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. Vel «Avslutt InLines» i menyen for å stoppe han.</string>
     <string name="add">Legg til</string>
     <string name="new_vault_in_app">Nytt kvelv i InLines</string>
     <string name="use_existing_folder">Bruk ei eksisterande mappe …</string>
     <string name="new_vault_text">Opprettar ei mappe i Filer › På min iPhone › InLines. Lagre eller flytt .kdbx-filene dine dit.</string>
-    <string name="vaults_footer_ios">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.</string>
+    <string name="vaults_footer_ios">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.</string>
     <string name="no_kdbx">Ingen .kdbx-filer enno.</string>
     <string name="folder">Mappe</string>
     <string name="restore_footer">Ein gjenoppretta versjon blir den gjeldande og blir synkronisert til dei andre einingane dine. Versjonen han erstattar, blir teken vare på her.</string>

@@ -70,6 +70,17 @@ pub fn apply_appearance(a: Appearance) {
     });
 }
 
+/// Keep running after the window is closed, and start at login (on unless turned off).
+pub fn background() -> bool {
+    load().boolean(GROUP, "background").unwrap_or(true)
+}
+
+pub fn set_background(on: bool) {
+    let k = load();
+    k.set_boolean(GROUP, "background", on);
+    store(&k);
+}
+
 /// Language code chosen in Settings, or `None` to follow the system.
 pub fn language() -> Option<String> {
     load().string(GROUP, "language").ok().map(|s| s.to_string()).filter(|s| !s.is_empty())

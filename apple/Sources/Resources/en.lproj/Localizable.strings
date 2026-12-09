@@ -10,9 +10,9 @@
 "%lld of %lld devices connected" = "%1$lld of %2$lld devices connected";
 "%lld vaults are waiting for your approval" = "%1$lld vaults are waiting for your approval";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here.";
-"A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.";
-"A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.";
 "About" = "About";
 "Accept" = "Accept";
 "Accept incoming connections" = "Accept incoming connections";
@@ -84,9 +84,11 @@
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty.";
 "InLines is synchronizing" = "InLines is synchronizing";
 "InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one." = "InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one.";
+"InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it." = "InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it.";
 "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it." = "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it.";
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server.";
 "InLines vaults" = "InLines vaults";
+"It will be kept in %@. You can also choose another folder." = "It will be kept in %1$@. You can also choose another folder.";
 "Keep in InLines (visible in the Files app)" = "Keep in InLines (visible in the Files app)";
 "Key exchange" = "Key exchange";
 "Language" = "Language";
@@ -115,6 +117,7 @@
 "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept." = "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept.";
 "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it." = "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it.";
 "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it." = "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it.";
+"Open folder" = "Open folder";
 "Optimized" = "Optimized";
 "Or paste the pairing code" = "Or paste the pairing code";
 "Pair" = "Pair";
@@ -182,6 +185,7 @@
 "The files stay where they are" = "The files stay where they are";
 "The folder and its databases will be deleted from this phone. This cannot be undone; copies on your other devices are not affected." = "The folder and its databases will be deleted from this phone. This cannot be undone; copies on your other devices are not affected.";
 "The InLines logo is not covered by this license; all rights reserved." = "The InLines logo is not covered by this license; all rights reserved.";
+"The vault is a new folder in %@. Save or move your .kdbx files there." = "The vault is a new folder in %1$@. Save or move your .kdbx files there.";
 "These folders stayed on this phone after you stopped synchronizing them. If the same vault is shared with this phone again, its folder is used again." = "These folders stayed on this phone after you stopped synchronizing them. If the same vault is shared with this phone again, its folder is used again.";
 "This device" = "This device";
 "This device: %@" = "This device: %1$@";
