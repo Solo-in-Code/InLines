@@ -24,15 +24,15 @@ K("default_vault_name", "Passwords", "Passwörter", "Contraseñas", "Mots de pas
   "Senhas", "Palavras-passe")
 K("create", "Create", "Erstellen", "Crear", "Créer", "Crea", "Opprett", "Opprett", "Criar")
 K("vaults_footer",
-  "A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.",
-  "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.",
-  "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente.",
-  "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement.",
-  "Una cassaforte è una cartella di database KeePass. Aprili da KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente.",
-  "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra KeePassDX eller Keepass2Android via «InLines-hvelv» i filvelgeren; lagrede endringer synkroniseres automatisk.",
-  "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk.",
-  "Um cofre é uma pasta de bancos de dados do KeePass. Abra-os no KeePassDX ou Keepass2Android por “Cofres do InLines” no seletor de arquivos; as alterações salvas são sincronizadas automaticamente.",
-  "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no KeePassDX ou Keepass2Android através de “Cofres do InLines” no seletor de ficheiros; as alterações guardadas são sincronizadas automaticamente.")
+  "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.",
+  "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in SaveKey, KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.",
+  "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente.",
+  "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement.",
+  "Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente.",
+  "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassDX eller Keepass2Android via «InLines-hvelv» i filvelgeren; lagrede endringer synkroniseres automatisk.",
+  "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk.",
+  "Um cofre é uma pasta de bancos de dados do KeePass. Abra-os no SaveKey, KeePassDX ou Keepass2Android por “Cofres do InLines” no seletor de arquivos; as alterações salvas são sincronizadas automaticamente.",
+  "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassDX ou Keepass2Android através de “Cofres do InLines” no seletor de ficheiros; as alterações guardadas são sincronizadas automaticamente.")
 K("unused_folders", "Folders not synchronized", "Nicht synchronisierte Ordner", "Carpetas sin sincronizar",
   "Dossiers non synchronisés", "Cartelle non sincronizzate", "Mapper som ikke synkroniseres",
   "Mapper som ikkje blir synkroniserte", "Pastas não sincronizadas")

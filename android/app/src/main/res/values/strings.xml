@@ -34,7 +34,7 @@
     <string name="new_vault">New vault</string>
     <string name="default_vault_name">Passwords</string>
     <string name="create">Create</string>
-    <string name="vaults_footer">A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.</string>
+    <string name="vaults_footer">A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.</string>
     <string name="unused_folders">Folders not synchronized</string>
     <string name="unused_footer">These folders stayed on this phone after you stopped synchronizing them. If the same vault is shared with this phone again, its folder is used again.</string>
     <string name="delete_folder_title">Delete “%1$s”?</string>
@@ -170,11 +170,15 @@
     <string name="versions_kept">Versions kept per database</string>
     <string name="same_as_system">Same as system</string>
     <string name="language_footer_desktop">Changes the language of InLines only, after restarting it.</string>
+    <string name="open_folder">Open folder</string>
+    <string name="new_vault_desktop">The vault is a new folder in %1$s. Save or move your .kdbx files there.</string>
+    <string name="kept_in">It will be kept in %1$s. You can also choose another folder.</string>
+    <string name="bg_footer_desktop">InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it.</string>
     <string name="add">Add</string>
     <string name="new_vault_in_app">New vault in InLines</string>
     <string name="use_existing_folder">Use an existing folder…</string>
     <string name="new_vault_text">Creates a folder in Files › On My iPhone › InLines. Save or move your .kdbx files there.</string>
-    <string name="vaults_footer_ios">A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.</string>
+    <string name="vaults_footer_ios">A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.</string>
     <string name="no_kdbx">No .kdbx files yet.</string>
     <string name="folder">Folder</string>
     <string name="restore_footer">A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here.</string>

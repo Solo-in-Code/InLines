@@ -10,9 +10,9 @@
 "%lld of %lld devices connected" = "%1$lld de %2$lld dispositivos ligados";
 "%lld vaults are waiting for your approval" = "%1$lld cofres aguardam a sua aprovação";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "Uma versão restaurada passa a ser a atual e é sincronizada com os seus outros dispositivos. A versão que substitui fica guardada aqui.";
-"A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no KeePassDX ou Keepass2Android através de “Cofres do InLines” no seletor de ficheiros; as alterações guardadas são sincronizadas automaticamente.";
-"A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no KeePassium, Strongbox ou qualquer app do KeePass através da app Ficheiros; as alterações guardadas são sincronizadas automaticamente.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no KeePassXC ou em qualquer app do KeePass; as alterações guardadas são sincronizadas automaticamente.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassDX ou Keepass2Android através de “Cofres do InLines” no seletor de ficheiros; as alterações guardadas são sincronizadas automaticamente.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassium, Strongbox ou qualquer app do KeePass através da app Ficheiros; as alterações guardadas são sincronizadas automaticamente.";
 "About" = "Acerca de";
 "Accept" = "Aceitar";
 "Accept incoming connections" = "Aceitar ligações de entrada";
@@ -84,9 +84,11 @@
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "O InLines é software livre: pode redistribuí-lo e modificá-lo nos termos da GNU General Public License, versão 3 ou (à sua escolha) qualquer versão posterior, com uma permissão adicional para lojas de apps. É fornecido sem qualquer garantia.";
 "InLines is synchronizing" = "O InLines está a sincronizar";
 "InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one." = "O InLines guarda as chaves no Secret Service (GNOME Keyring ou KWallet). Instale ou desbloqueie um deles.";
+"InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it." = "O InLines continua a funcionar depois de fechar a janela e inicia quando inicia sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Escolha “Sair do InLines” no menu para o parar.";
 "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it." = "O InLines continua a funcionar com uma pequena notificação, para que as alterações dos seus outros dispositivos cheguem com a app fechada e depois de reiniciar o telemóvel. Defina o uso da bateria como “Sem restrições” para que o Android não o pare.";
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "O InLines nunca vê a sua palavra-passe mestra do KeePass. Move as suas bases de dados cifradas diretamente entre os seus próprios dispositivos, sem qualquer servidor.";
 "InLines vaults" = "Cofres do InLines";
+"It will be kept in %@. You can also choose another folder." = "Será guardado em %1$@. Também pode escolher outra pasta.";
 "Keep in InLines (visible in the Files app)" = "Manter no InLines (visível na app Ficheiros)";
 "Key exchange" = "Troca de chaves";
 "Language" = "Idioma";
@@ -115,6 +117,7 @@
 "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept." = "Só são sincronizados ficheiros .kdbx. Cada ficheiro recebido é verificado (SHA-256 e estrutura do KeePass) antes de substituir o que quer que seja, e as versões anteriores são mantidas.";
 "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it." = "Aceite apenas cofres dos seus próprios dispositivos. As bases de dados continuam cifradas com a sua palavra-passe mestra do KeePass; o InLines nunca a vê.";
 "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it." = "Só dispositivos emparelhados com um código de uso único se podem ligar. Cada ligação é autenticada com Ed25519 + ML-DSA-65 e cifrada com uma troca de chaves pós-quântica. Desative um dispositivo para o pausar; toque nele para o remover.";
+"Open folder" = "Abrir pasta";
 "Optimized" = "Otimizado";
 "Or paste the pairing code" = "Ou cole o código de emparelhamento";
 "Pair" = "Emparelhar";
@@ -182,6 +185,7 @@
 "The files stay where they are" = "Os ficheiros ficam onde estão";
 "The folder and its databases will be deleted from this phone. This cannot be undone; copies on your other devices are not affected." = "A pasta e as bases de dados serão eliminadas deste telemóvel. Não é possível anular; as cópias nos seus outros dispositivos não são afetadas.";
 "The InLines logo is not covered by this license; all rights reserved." = "O logótipo do InLines não está abrangido por esta licença; todos os direitos reservados.";
+"The vault is a new folder in %@. Save or move your .kdbx files there." = "O cofre é uma pasta nova em %1$@. Guarde ou mova os seus ficheiros .kdbx para lá.";
 "These folders stayed on this phone after you stopped synchronizing them. If the same vault is shared with this phone again, its folder is used again." = "Estas pastas ficaram neste telemóvel depois de deixar de as sincronizar. Se o mesmo cofre voltar a ser partilhado com este telemóvel, a pasta é usada novamente.";
 "This device" = "Este dispositivo";
 "This device: %@" = "Este dispositivo: %1$@";

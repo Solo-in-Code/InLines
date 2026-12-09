@@ -33,7 +33,7 @@
     <string name="new_vault">Neuer Tresor</string>
     <string name="default_vault_name">Passwörter</string>
     <string name="create">Erstellen</string>
-    <string name="vaults_footer">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.</string>
+    <string name="vaults_footer">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in SaveKey, KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.</string>
     <string name="unused_folders">Nicht synchronisierte Ordner</string>
     <string name="unused_footer">Diese Ordner sind auf diesem Telefon geblieben, nachdem du ihre Synchronisierung beendet hast. Wird derselbe Tresor wieder mit diesem Telefon geteilt, wird sein Ordner weiterverwendet.</string>
     <string name="delete_folder_title">„%1$s“ löschen?</string>
@@ -169,11 +169,15 @@
     <string name="versions_kept">Aufbewahrte Versionen pro Datenbank</string>
     <string name="same_as_system">Wie System</string>
     <string name="language_footer_desktop">Ändert nur die Sprache von InLines, nach einem Neustart.</string>
+    <string name="open_folder">Ordner öffnen</string>
+    <string name="new_vault_desktop">Der Tresor ist ein neuer Ordner in %1$s. Sichere oder bewege deine .kdbx-Dateien dorthin.</string>
+    <string name="kept_in">Er wird in %1$s aufbewahrt. Du kannst auch einen anderen Ordner wählen.</string>
+    <string name="bg_footer_desktop">InLines läuft weiter, nachdem du das Fenster geschlossen hast, und startet bei der Anmeldung, damit Änderungen von deinen anderen Geräten jederzeit ankommen. Wähle „InLines beenden“ im Menü, um es zu stoppen.</string>
     <string name="add">Hinzufügen</string>
     <string name="new_vault_in_app">Neuer Tresor in InLines</string>
     <string name="use_existing_folder">Vorhandenen Ordner verwenden …</string>
     <string name="new_vault_text">Erstellt einen Ordner unter Dateien › Auf meinem iPhone › InLines. Sichere oder bewege deine .kdbx-Dateien dorthin.</string>
-    <string name="vaults_footer_ios">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.</string>
+    <string name="vaults_footer_ios">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.</string>
     <string name="no_kdbx">Noch keine .kdbx-Dateien.</string>
     <string name="folder">Ordner</string>
     <string name="restore_footer">Eine wiederhergestellte Version wird zur aktuellen und mit deinen anderen Geräten synchronisiert. Die ersetzte Version bleibt hier erhalten.</string>

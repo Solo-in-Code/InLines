@@ -33,7 +33,7 @@
     <string name="new_vault">Nytt hvelv</string>
     <string name="default_vault_name">Passord</string>
     <string name="create">Opprett</string>
-    <string name="vaults_footer">Et hvelv er en mappe med KeePass-databaser. Åpne dem fra KeePassDX eller Keepass2Android via «InLines-hvelv» i filvelgeren; lagrede endringer synkroniseres automatisk.</string>
+    <string name="vaults_footer">Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassDX eller Keepass2Android via «InLines-hvelv» i filvelgeren; lagrede endringer synkroniseres automatisk.</string>
     <string name="unused_folders">Mapper som ikke synkroniseres</string>
     <string name="unused_footer">Disse mappene ble liggende på denne telefonen etter at du sluttet å synkronisere dem. Hvis det samme hvelvet deles med telefonen igjen, brukes mappen på nytt.</string>
     <string name="delete_folder_title">Slette «%1$s»?</string>
@@ -169,11 +169,15 @@
     <string name="versions_kept">Versjoner som tas vare på per database</string>
     <string name="same_as_system">Som systemet</string>
     <string name="language_footer_desktop">Endrer bare språket i InLines, etter at den er startet på nytt.</string>
+    <string name="open_folder">Åpne mappen</string>
+    <string name="new_vault_desktop">Hvelvet er en ny mappe i %1$s. Lagre eller flytt .kdbx-filene dine dit.</string>
+    <string name="kept_in">Det lagres i %1$s. Du kan også velge en annen mappe.</string>
+    <string name="bg_footer_desktop">InLines fortsetter å kjøre etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. Velg «Avslutt InLines» i menyen for å stoppe den.</string>
     <string name="add">Legg til</string>
     <string name="new_vault_in_app">Nytt hvelv i InLines</string>
     <string name="use_existing_folder">Bruk en eksisterende mappe …</string>
     <string name="new_vault_text">Oppretter en mappe i Filer › På min iPhone › InLines. Lagre eller flytt .kdbx-filene dine dit.</string>
-    <string name="vaults_footer_ios">Et hvelv er en mappe med KeePass-databaser. Åpne dem fra KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk.</string>
+    <string name="vaults_footer_ios">Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk.</string>
     <string name="no_kdbx">Ingen .kdbx-filer ennå.</string>
     <string name="folder">Mappe</string>
     <string name="restore_footer">En gjenopprettet versjon blir den gjeldende og synkroniseres til de andre enhetene dine. Versjonen den erstatter, tas vare på her.</string>

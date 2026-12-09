@@ -32,6 +32,23 @@ Every push builds the app on GitHub (Actions › **Linux**), like the Android ap
   in clean Arch, Debian, Ubuntu, Fedora, openSUSE and Alpine (CLI) systems before it is published.
 
 
+## Vault folders
+
+Like the "InLines vaults" folder on Android, InLines keeps **one folder per vault** in
+`~/InLines Vaults`: **New vault** creates `~/InLines Vaults/Name`, and accepting a shared vault
+puts it in `~/InLines Vaults/<its name>` (or the folder it used before, if you stopped and shared
+it again). Open them from KeePassXC or any KeePass app; **Open folder** in a vault's row shows the
+folder. You can still use any other folder (**Add folder…**, or **Choose folder…** when
+accepting), but two vaults can never share one folder.
+
+## Background sync
+
+With **Settings → Synchronize in the background** (on by default), closing the window keeps
+InLines running, and it starts without a window when you log in, so changes from your other
+devices arrive at any time. Open InLines from the applications menu to show the window again;
+choose **Quit InLines** in the menu (or press Ctrl+Q) to stop it. The login start is an entry in
+`~/.config/autostart` (in Flatpak, the desktop's Background permission).
+
 ## Look and languages
 
 The app uses the same colours as SaveKey (slate and ivory in dark mode, grey and white in light

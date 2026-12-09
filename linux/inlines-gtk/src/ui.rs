@@ -33,9 +33,26 @@ struct App {
 }
 
 pub fn activate(app: &adw::Application) {
-    if let Some(w) = app.active_window() {
+    // Already running (maybe in the background, without a window on screen): show the window.
+    if let Some(w) = app.windows().first() {
         w.present();
         return;
+    }
+    // Quit for real (the window's close button only hides it while synchronizing in the background).
+    if app.lookup_action("quit").is_none() {
+        let quit = gio::SimpleAction::new("quit", None);
+        let app2 = app.clone();
+        quit.connect_activate(move |_, _| {
+            for w in app2.windows() {
+                w.destroy();
+            }
+            app2.quit();
+        });
+        app.add_action(&quit);
+        app.set_accels_for_action("app.quit", &["<Control>q"]);
+    }
+    if prefs::background() {
+        crate::background::set_autostart(true);
     }
     let window = adw::ApplicationWindow::builder()
         .application(app)
@@ -74,6 +91,15 @@ pub fn activate(app: &adw::Application) {
     header.set_title_widget(Some(
         &adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Wide).build(),
     ));
+    let menu = gio::Menu::new();
+    menu.append(Some(tr("Quit InLines")), Some("app.quit"));
+    header.pack_end(
+        &gtk::MenuButton::builder()
+            .icon_name("open-menu-symbolic")
+            .menu_model(&menu)
+            .tooltip_text(tr("Quit InLines"))
+            .build(),
+    );
     let banner = adw::Banner::builder().button_label(tr("Review")).revealed(false).build();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     content.append(&banner);
@@ -137,14 +163,26 @@ pub fn activate(app: &adw::Application) {
         });
     }
     {
-        let n = node.clone();
-        window.connect_close_request(move |_| {
-            let n = n.clone();
-            crate::runtime().block_on(async move { n.stop().await });
+        window.connect_close_request(move |w| {
+            if prefs::background() {
+                // Keep synchronizing: hide the window; the app keeps running until Quit.
+                w.set_visible(false);
+                return glib::Propagation::Stop;
+            }
             glib::Propagation::Proceed
         });
     }
-    window.present();
+    {
+        // Quit (menu, Ctrl+Q, or the system) also stops the node cleanly.
+        let n = node.clone();
+        window.connect_destroy(move |_| {
+            let n = n.clone();
+            crate::runtime().block_on(async move { n.stop().await });
+        });
+    }
+    if !(crate::start_hidden() && prefs::background()) {
+        window.present();
+    }
 }
 
 fn open_node(tx: async_channel::Sender<Event>) -> Result<Node, String> {
@@ -210,6 +248,10 @@ async fn refresh(a: &Rc<App>) {
         return;
     };
 
+    {
+        let vs: Vec<_> = vaults.iter().map(|(v, _)| v.clone()).collect();
+        crate::folders::mark_existing(&vs);
+    }
     a.banner.set_title(&match offers.len() {
         0 => String::new(),
         1 => trf("%1$s wants to share “%2$s” with you", &[&offers[0].device_name, &offers[0].label]),
@@ -286,11 +328,21 @@ fn vaults_page(
             "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically.",
         ))
         .build();
-    let add = gtk::Button::builder()
-        .label(tr("Add folder…"))
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    let new = gtk::Button::builder()
+        .label(tr("New vault"))
         .css_classes(["suggested-action", "pill"])
         .valign(gtk::Align::Center)
         .build();
+    let add = gtk::Button::builder()
+        .label(tr("Add folder…"))
+        .css_classes(["pill"])
+        .valign(gtk::Align::Center)
+        .build();
+    {
+        let a = a.clone();
+        new.connect_clicked(move |_| new_vault(&a));
+    }
     {
         let a = a.clone();
         add.connect_clicked(move |_| {
@@ -298,7 +350,9 @@ fn vaults_page(
             glib::spawn_future_local(async move { add_vault(&a).await });
         });
     }
-    group.set_header_suffix(Some(&add));
+    buttons.append(&add);
+    buttons.append(&new);
+    group.set_header_suffix(Some(&buttons));
     page.add(&group);
 
     if vaults.is_empty() {
@@ -324,7 +378,7 @@ fn vaults_page(
                 "{} · {} · {}",
                 trn("%d database", "%d databases", live.len() as u64),
                 shared,
-                v.path.display()
+                crate::folders::display(&v.path)
             )))
             .build();
         exp.add_prefix(&tile(if v.last_error.is_some() {
@@ -403,6 +457,19 @@ fn vaults_page(
             });
             exp.add_row(&row);
         }
+        let open = action_row(tr("Open folder"), Some("folder-open-symbolic"), false);
+        open.set_subtitle(&glib::markup_escape_text(&crate::folders::display(&v.path)));
+        {
+            let (a, path) = (a.clone(), v.path.clone());
+            open.connect_activated(move |_| {
+                gtk::FileLauncher::new(Some(&gio::File::for_path(&path))).launch(
+                    Some(&a.window),
+                    gio::Cancellable::NONE,
+                    |_| {},
+                );
+            });
+        }
+        exp.add_row(&open);
         let remove = action_row(tr("Stop synchronizing"), None, true);
         remove.set_subtitle(tr("The files stay where they are"));
         {
@@ -419,6 +486,49 @@ fn vaults_page(
         .build();
     page.add(&note);
     page.upcast()
+}
+
+/// A new vault in ~/InLines Vaults, like on Android.
+fn new_vault(a: &Rc<App>) {
+    let d = adw::AlertDialog::new(
+        Some(tr("New vault")),
+        Some(&trf(
+            "The vault is a new folder in %1$s. Save or move your .kdbx files there.",
+            &[&crate::folders::display(&crate::folders::root())],
+        )),
+    );
+    let entry = gtk::Entry::builder().text(tr("Passwords")).activates_default(true).build();
+    d.set_extra_child(Some(&entry));
+    d.add_response("cancel", tr("Cancel"));
+    d.add_response("create", tr("Create"));
+    d.set_response_appearance("create", adw::ResponseAppearance::Suggested);
+    d.set_default_response(Some("create"));
+    let win = a.window.clone();
+    let a = a.clone();
+    d.connect_response(Some("create"), move |_, _| {
+        let (a, label) = (a.clone(), entry.text().trim().to_string());
+        if label.is_empty() {
+            return;
+        }
+        glib::spawn_future_local(async move {
+            let n = a.node.clone();
+            let res = bg(async move {
+                let path = crate::folders::for_new_vault(&label, &n.vaults().await);
+                std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
+                let id = n.add_vault(&label, &path).await.map_err(|e| e.to_string())?;
+                crate::folders::mark(&path, &id);
+                Ok::<_, String>(path)
+            })
+            .await;
+            match res {
+                Some(Ok(path)) => toast(&a, &crate::folders::display(&path)),
+                Some(Err(e)) => toast(&a, &e),
+                None => {}
+            }
+            refresh(&a).await;
+        });
+    });
+    d.present(Some(&win));
 }
 
 async fn pick_folder(a: &App, title: &str) -> Option<std::path::PathBuf> {
@@ -522,34 +632,57 @@ fn show_offers(a: &Rc<App>) {
     let a = a.clone();
     glib::spawn_future_local(async move {
         let n = a.node.clone();
-        let offers = bg(async move { n.pending_offers().await }).await.unwrap_or_default();
+        let Some((offers, vaults)) = bg(async move { (n.pending_offers().await, n.vaults().await) }).await
+        else {
+            return;
+        };
         let Some(o) = offers.into_iter().next() else { return };
+        // Like on Android: one folder per vault in ~/InLines Vaults (or the one it used before).
+        let folder = crate::folders::for_shared(&o.label, &o.vault, &vaults);
         let d = adw::AlertDialog::new(
             Some(tr("Accept shared vault?")),
-            Some(&trf(
-                "%1$s (%2$s) wants to share the vault “%3$s”. Choose an empty folder, or one with the same databases, to keep it in.",
-                &[&o.device_name, &o.device.short_display(), &o.label],
+            Some(&format!(
+                "{}\n\n{}",
+                trf(
+                    "%1$s wants to share the vault “%2$s”. Only accept vaults from your own devices.",
+                    &[&format!("{} ({})", o.device_name, o.device.short_display()), &o.label],
+                ),
+                trf(
+                    "It will be kept in %1$s. You can also choose another folder.",
+                    &[&crate::folders::display(&folder)]
+                ),
             )),
         );
         d.add_response("dismiss", tr("Ignore"));
-        d.add_response("accept", tr("Choose folder…"));
+        d.add_response("choose", tr("Choose folder…"));
+        d.add_response("accept", tr("Accept"));
         d.set_response_appearance("accept", adw::ResponseAppearance::Suggested);
+        d.set_default_response(Some("accept"));
         let a2 = a.clone();
         d.connect_response(None, move |_, r| {
-            let (a, o, r) = (a2.clone(), o.clone(), r.to_string());
+            let (a, o, r, folder) = (a2.clone(), o.clone(), r.to_string(), folder.clone());
             glib::spawn_future_local(async move {
                 let n = a.node.clone();
-                if r == "accept" {
-                    let Some(path) = pick_folder(&a, &trf("Folder for “%1$s”", &[&o.label])).await else {
-                        return;
-                    };
-                    if let Some(Err(e)) =
-                        bg(async move { n.accept_offer(&o.device, &o.vault, &path).await }).await
-                    {
-                        toast(&a, &e.to_string());
+                let path = match r.as_str() {
+                    "accept" => folder,
+                    "choose" => match pick_folder(&a, &trf("Folder for “%1$s”", &[&o.label])).await {
+                        Some(p) => p,
+                        None => return,
+                    },
+                    _ => {
+                        bg(async move { n.dismiss_offer(&o.device, &o.vault).await }).await;
+                        return refresh(&a).await;
                     }
-                } else {
-                    bg(async move { n.dismiss_offer(&o.device, &o.vault).await }).await;
+                };
+                let res = bg(async move {
+                    std::fs::create_dir_all(&path).map_err(|e| e.to_string())?;
+                    n.accept_offer(&o.device, &o.vault, &path).await.map_err(|e| e.to_string())?;
+                    crate::folders::mark(&path, &o.vault);
+                    Ok::<_, String>(())
+                })
+                .await;
+                if let Some(Err(e)) = res {
+                    toast(&a, &e);
                 }
                 refresh(&a).await;
             });
@@ -855,6 +988,24 @@ const REPO: &str = "https://github.com/Solo-in-Code/InLines";
 
 fn settings_page(a: &Rc<App>, s: Settings, port: Option<u16>) -> gtk::Widget {
     let page = adw::PreferencesPage::new();
+
+    // Background
+    let background = adw::PreferencesGroup::builder()
+        .title(tr("Background"))
+        .description(tr(
+            "InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it.",
+        ))
+        .build();
+    let bg_row = adw::SwitchRow::builder()
+        .title(tr("Synchronize in the background"))
+        .active(prefs::background())
+        .build();
+    bg_row.connect_active_notify(|r| {
+        prefs::set_background(r.is_active());
+        crate::background::set_autostart(r.is_active());
+    });
+    background.add(&bg_row);
+    page.add(&background);
 
     // Network
     let net = adw::PreferencesGroup::builder()

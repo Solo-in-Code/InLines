@@ -39,15 +39,15 @@ K("new_vault_text", "Creates a folder in Files › On My iPhone › InLines. Sav
   "Cria uma pasta em Arquivos › No Meu iPhone › InLines. Salve ou mova seus arquivos .kdbx para lá.",
   "Cria uma pasta em Ficheiros › No meu iPhone › InLines. Guarde ou mova os seus ficheiros .kdbx para lá.")
 K("vaults_footer_ios",
-  "A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.",
-  "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.",
-  "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.",
-  "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis KeePassium, Strongbox ou toute app KeePass via l'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.",
-  "Una cassaforte è una cartella di database KeePass. Aprili da KeePassium, Strongbox o qualsiasi app KeePass tramite l'app File; le modifiche salvate vengono sincronizzate automaticamente.",
-  "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk.",
-  "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.",
-  "Um cofre é uma pasta de bancos de dados do KeePass. Abra-os no KeePassium, Strongbox ou qualquer app do KeePass pelo app Arquivos; as alterações salvas são sincronizadas automaticamente.",
-  "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no KeePassium, Strongbox ou qualquer app do KeePass através da app Ficheiros; as alterações guardadas são sincronizadas automaticamente.")
+  "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.",
+  "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.",
+  "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.",
+  "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassium, Strongbox ou toute app KeePass via l'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.",
+  "Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassium, Strongbox o qualsiasi app KeePass tramite l'app File; le modifiche salvate vengono sincronizzate automaticamente.",
+  "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk.",
+  "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.",
+  "Um cofre é uma pasta de bancos de dados do KeePass. Abra-os no SaveKey, KeePassium, Strongbox ou qualquer app do KeePass pelo app Arquivos; as alterações salvas são sincronizadas automaticamente.",
+  "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassium, Strongbox ou qualquer app do KeePass através da app Ficheiros; as alterações guardadas são sincronizadas automaticamente.")
 K("no_kdbx", "No .kdbx files yet.", "Noch keine .kdbx-Dateien.", "Aún no hay archivos .kdbx.",
   "Pas encore de fichier .kdbx.", "Ancora nessun file .kdbx.", "Ingen .kdbx-filer ennå.", "Ingen .kdbx-filer enno.",
   "Ainda não há arquivos .kdbx.", "Ainda não há ficheiros .kdbx.")

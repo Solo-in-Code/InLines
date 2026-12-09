@@ -5,6 +5,8 @@
 //! Service (GNOME Keyring, KWallet) through `oo7`; inside Flatpak, `oo7`
 //! uses the sandboxed keyring through the Secret portal.
 
+mod background;
+mod folders;
 mod i18n;
 mod prefs;
 mod secrets;
@@ -13,11 +15,19 @@ mod secrets;
 mod strings;
 mod ui;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
 use adw::prelude::*;
 
 pub const APP_ID: &str = "app.inlines.InLines";
+
+/// Started at login with `--background`: run without opening the window.
+static START_HIDDEN: AtomicBool = AtomicBool::new(false);
+
+pub fn start_hidden() -> bool {
+    START_HIDDEN.load(Ordering::Relaxed)
+}
 
 static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
 
@@ -63,5 +73,11 @@ fn main() -> gtk::glib::ExitCode {
         prefs::install_theme();
     });
     app.connect_activate(ui::activate);
-    app.run()
+    // GTK does not know --background: take it out before GTK reads the arguments.
+    let mut args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == background::ARG) {
+        START_HIDDEN.store(true, Ordering::Relaxed);
+        args.retain(|a| a != background::ARG);
+    }
+    app.run_with_args(&args)
 }
