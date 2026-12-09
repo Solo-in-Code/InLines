@@ -173,6 +173,8 @@
     <string name="new_vault_desktop">La cassaforte è una nuova cartella in %1$s. Salva o sposta lì i tuoi file .kdbx.</string>
     <string name="kept_in">Verrà conservata in %1$s. Puoi anche scegliere un\'altra cartella.</string>
     <string name="bg_footer_desktop">InLines continua a funzionare dopo la chiusura della finestra e si avvia all\'accesso, così le modifiche dagli altri dispositivi arrivano in qualsiasi momento. Scegli «Esci da InLines» nel menu per fermarlo.</string>
+    <string name="inside_root">Dentro InLines Vaults</string>
+    <string name="outside_root">Fuori da InLines Vaults</string>
     <string name="add">Aggiungi</string>
     <string name="new_vault_in_app">Nuova cassaforte in InLines</string>
     <string name="use_existing_folder">Usa una cartella esistente…</string>

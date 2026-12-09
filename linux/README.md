@@ -35,11 +35,11 @@ Every push builds the app on GitHub (Actions › **Linux**), like the Android ap
 ## Vault folders
 
 Like the "InLines vaults" folder on Android, InLines keeps **one folder per vault** in
-`~/InLines Vaults`: **New vault** creates `~/InLines Vaults/Name`, and accepting a shared vault
+`~/InLines Vaults`: **New vault · Inside InLines Vaults** creates `~/InLines Vaults/Name`, and accepting a shared vault
 puts it in `~/InLines Vaults/<its name>` (or the folder it used before, if you stopped and shared
 it again). Open them from KeePassXC or any KeePass app; **Open folder** in a vault's row shows the
-folder. You can still use any other folder (**Add folder…**, or **Choose folder…** when
-accepting), but two vaults can never share one folder.
+folder. You can still use any other folder (**New vault · Outside InLines Vaults**, or **Choose
+folder…** when accepting), but two vaults can never share one folder.
 
 ## Background sync
 

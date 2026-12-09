@@ -173,6 +173,8 @@
     <string name="new_vault_desktop">Hvelvet er en ny mappe i %1$s. Lagre eller flytt .kdbx-filene dine dit.</string>
     <string name="kept_in">Det lagres i %1$s. Du kan også velge en annen mappe.</string>
     <string name="bg_footer_desktop">InLines fortsetter å kjøre etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. Velg «Avslutt InLines» i menyen for å stoppe den.</string>
+    <string name="inside_root">Inne i InLines Vaults</string>
+    <string name="outside_root">Utenfor InLines Vaults</string>
     <string name="add">Legg til</string>
     <string name="new_vault_in_app">Nytt hvelv i InLines</string>
     <string name="use_existing_folder">Bruk en eksisterende mappe …</string>
