@@ -39,6 +39,10 @@ class SyncService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguage.wrap(base))
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         AppSettings.init(this)
         if (!AppSettings.backgroundSync) {
@@ -104,8 +108,8 @@ class SyncService : Service() {
             val nm = context.getSystemService(NotificationManager::class.java)
             if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL, "Background synchronization", NotificationManager.IMPORTANCE_LOW).apply {
-                        description = "Shown while InLines keeps your vaults synchronized in the background."
+                    NotificationChannel(CHANNEL, context.getString(R.string.notif_channel), NotificationManager.IMPORTANCE_LOW).apply {
+                        description = context.getString(R.string.notif_channel_desc)
                         setShowBadge(false)
                     },
                 )
@@ -116,13 +120,13 @@ class SyncService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val text = when {
-                counts == null || counts.second == 0 -> "Ready to synchronize your vaults"
-                counts.first == 0 -> "Waiting for your devices"
-                else -> "${counts.first} of ${counts.second} devices connected"
+                counts == null || counts.second == 0 -> context.getString(R.string.notif_ready)
+                counts.first == 0 -> context.getString(R.string.notif_waiting)
+                else -> context.getString(R.string.notif_connected, counts.first, counts.second)
             }
             return NotificationCompat.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle("InLines is synchronizing")
+                .setContentTitle(context.getString(R.string.notif_title))
                 .setContentText(text)
                 .setContentIntent(open)
                 .setOngoing(true)
