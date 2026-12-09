@@ -52,6 +52,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Lists InLines' languages for Android 13+ (Settings → Apps → InLines → Language).
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true

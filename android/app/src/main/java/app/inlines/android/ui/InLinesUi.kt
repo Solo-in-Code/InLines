@@ -2,6 +2,7 @@
 package app.inlines.android.ui
 
 import android.Manifest
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -76,6 +77,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -83,10 +85,12 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.inlines.android.AppLanguage
 import app.inlines.android.AppSettings
 import app.inlines.android.BuildConfig
 import app.inlines.android.MainActivity
 import app.inlines.android.NodeController
+import app.inlines.android.R
 import app.inlines.android.UnusedFolder
 import app.inlines.core.Device
 import app.inlines.core.FileVersion
@@ -103,13 +107,15 @@ import kotlinx.coroutines.launch
 
 private const val REPO = "https://github.com/Solo-in-Code/InLines"
 
-private enum class Tab(val label: String, val icon: ImageVector) {
-    Vaults("Vaults", Icons.Filled.Lock),
-    Devices("Devices", Icons.Filled.Devices),
-    Settings("Settings", Icons.Filled.Settings),
+private enum class Tab(val label: Int, val icon: ImageVector) {
+    Vaults(R.string.tab_vaults, Icons.Filled.Lock),
+    Devices(R.string.tab_devices, Icons.Filled.Devices),
+    Settings(R.string.tab_settings, Icons.Filled.Settings),
 }
 
-private fun count(n: Int, one: String, many: String) = if (n == 1) "1 $one" else "$n $many"
+/** "1 database", "3 databases" in the app's language. */
+@Composable
+private fun plural(id: Int, n: Int): String = LocalContext.current.resources.getQuantityString(id, n, n)
 
 @Composable
 fun InLinesUi(c: NodeController) {
@@ -150,7 +156,7 @@ fun InLinesUi(c: NodeController) {
                                 selected = tab == t,
                                 onClick = { if (tab == t) openVault = null else tab = t },
                                 icon = { Icon(t.icon, contentDescription = null) },
-                                label = { Text(t.label, fontWeight = if (tab == t) FontWeight.SemiBold else FontWeight.Normal) },
+                                label = { Text(stringResource(t.label), fontWeight = if (tab == t) FontWeight.SemiBold else FontWeight.Normal) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = col.accent,
                                     selectedTextColor = col.accent,
@@ -166,8 +172,8 @@ fun InLinesUi(c: NodeController) {
         ) { pad ->
             Box(Modifier.padding(pad).fillMaxSize()) {
                 when {
-                    s.startupError != null -> Message("InLines cannot start", s.startupError!!)
-                    !s.ready -> Message("Starting…", "")
+                    s.startupError != null -> Message(stringResource(R.string.cannot_start), s.startupError!!)
+                    !s.ready -> Message(stringResource(R.string.starting), "")
                     else -> when (tab) {
                         Tab.Vaults -> {
                             val current = s.vaults.firstOrNull { it.id == openVault }
@@ -186,10 +192,10 @@ fun InLinesUi(c: NodeController) {
         s.offers.firstOrNull()?.let { o ->
             AlertDialog(
                 onDismissRequest = {},
-                title = { Text("Accept shared vault?") },
-                text = { Text("${o.deviceName} wants to share the vault “${o.label}”. Only accept vaults from your own devices.") },
-                confirmButton = { TextButton({ c.accept(o) }) { Text("Accept", fontWeight = FontWeight.SemiBold) } },
-                dismissButton = { TextButton({ c.dismiss(o) }) { Text("Ignore") } },
+                title = { Text(stringResource(R.string.offer_title)) },
+                text = { Text(stringResource(R.string.offer_text, o.deviceName, o.label)) },
+                confirmButton = { TextButton({ c.accept(o) }) { Text(stringResource(R.string.accept), fontWeight = FontWeight.SemiBold) } },
+                dismissButton = { TextButton({ c.dismiss(o) }) { Text(stringResource(R.string.ignore)) } },
             )
         }
         invite?.let { uri -> JoinConfirm(c, uri) { MainActivity.pendingInvite.value = null } }
@@ -218,66 +224,58 @@ private fun VaultsScreen(c: NodeController, open: (String) -> Unit) {
     var deleting by remember { mutableStateOf<UnusedFolder?>(null) }
     val col = IL.colors
     LazyColumn(Modifier.fillMaxSize()) {
-        item { LargeTitle("Vaults") }
-        item { SectionHeader("Your vaults") }
+        item { LargeTitle(stringResource(R.string.tab_vaults)) }
+        item { SectionHeader(stringResource(R.string.your_vaults)) }
         val n = s.vaults.size + 1
         itemsIndexed(s.vaults, key = { _, v -> v.id }) { i, v ->
             val live = (s.files[v.id] ?: emptyList()).count { !it.deleted }
-            val shared = if (v.deviceIds.isEmpty()) "not shared yet" else "shared with " + count(v.deviceIds.size, "device", "devices")
+            val shared = if (v.deviceIds.isEmpty()) stringResource(R.string.not_shared) else plural(R.plurals.shared_with_count, v.deviceIds.size)
             GroupedRow(i, n, onClick = { open(v.id) }, dividerStart = 66.dp) {
                 IconTile(if (v.lastError == null) Icons.Filled.Lock else Icons.Filled.Warning)
-                TitleText(v.label, count(live, "database", "databases") + " · " + shared)
+                TitleText(v.label, plural(R.plurals.databases_count, live) + " · " + shared)
                 Chevron()
             }
         }
-        item { ActionRow("New vault", n - 1, n, Icons.Filled.Add) { newVault = true } }
+        item { ActionRow(stringResource(R.string.new_vault), n - 1, n, Icons.Filled.Add) { newVault = true } }
         item {
-            SectionFooter(
-                "A vault is a folder of KeePass databases. Open them from KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.",
-            )
+            SectionFooter(stringResource(R.string.vaults_footer))
         }
         if (s.unusedFolders.isNotEmpty()) {
-            item { SectionHeader("Folders not synchronized") }
+            item { SectionHeader(stringResource(R.string.unused_folders)) }
             val m = s.unusedFolders.size
             itemsIndexed(s.unusedFolders, key = { _, f -> "u" + f.path }) { i, f ->
                 GroupedRow(i, m, onClick = { deleting = f }, dividerStart = 66.dp) {
                     IconTile(Icons.Filled.Folder)
-                    TitleText(f.name, count(f.databases, "database", "databases"))
-                    Text("Delete", fontSize = 17.sp, color = col.red)
+                    TitleText(f.name, plural(R.plurals.databases_count, f.databases))
+                    Text(stringResource(R.string.delete), fontSize = 17.sp, color = col.red)
                 }
             }
             item {
-                SectionFooter(
-                    "These folders stayed on this phone after you stopped synchronizing them. If the same vault is shared with this phone again, its folder is used again.",
-                )
+                SectionFooter(stringResource(R.string.unused_footer))
             }
         }
         bottomSpace()
     }
     if (newVault) {
-        var name by remember { mutableStateOf("Passwords") }
+        val defaultName = stringResource(R.string.default_vault_name)
+        var name by remember { mutableStateOf(defaultName) }
         AlertDialog(
             onDismissRequest = { newVault = false },
-            title = { Text("New vault") },
-            text = { OutlinedTextField(name, { name = it }, label = { Text("Name") }, singleLine = true) },
+            title = { Text(stringResource(R.string.new_vault)) },
+            text = { OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.name)) }, singleLine = true) },
             confirmButton = {
-                TextButton({ c.addVault(name); newVault = false }, enabled = name.isNotBlank()) { Text("Create", fontWeight = FontWeight.SemiBold) }
+                TextButton({ c.addVault(name); newVault = false }, enabled = name.isNotBlank()) { Text(stringResource(R.string.create), fontWeight = FontWeight.SemiBold) }
             },
-            dismissButton = { TextButton({ newVault = false }) { Text("Cancel") } },
+            dismissButton = { TextButton({ newVault = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     deleting?.let { f ->
         AlertDialog(
             onDismissRequest = { deleting = null },
-            title = { Text("Delete “${f.name}”?") },
-            text = {
-                Text(
-                    "The folder and its ${count(f.databases, "database", "databases")} will be deleted from this phone. " +
-                        "This cannot be undone here; copies on your other devices are not affected.",
-                )
-            },
-            confirmButton = { TextButton({ c.deleteUnusedFolder(f); deleting = null }) { Text("Delete", color = col.red, fontWeight = FontWeight.SemiBold) } },
-            dismissButton = { TextButton({ deleting = null }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.delete_folder_title, f.name)) },
+            text = { Text(stringResource(R.string.delete_folder_text)) },
+            confirmButton = { TextButton({ c.deleteUnusedFolder(f); deleting = null }) { Text(stringResource(R.string.delete), color = col.red, fontWeight = FontWeight.SemiBold) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -298,67 +296,65 @@ private fun VaultDetail(c: NodeController, v: Vault, files: List<VaultFile>, dev
     }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Row(Modifier.padding(start = 12.dp, top = 8.dp)) { GlassButton(Icons.AutoMirrored.Filled.ArrowBack, "Vaults", back) }
+            Row(Modifier.padding(start = 12.dp, top = 8.dp)) { GlassButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back_to_vaults), back) }
             LargeTitle(v.label)
             v.lastError?.let { SectionError(it) }
         }
-        item { SectionHeader("Databases") }
+        item { SectionHeader(stringResource(R.string.databases)) }
         val live = files.filter { !it.deleted }
         val n = live.size + 1
         itemsIndexed(live, key = { _, f -> f.name }) { i, f ->
             val sync = when {
-                f.peersConnected == 0u -> "no device connected"
-                f.peersInSync == f.peersConnected -> "in sync"
-                else -> "syncing ${f.peersInSync}/${f.peersConnected}"
+                f.peersConnected == 0u -> stringResource(R.string.sync_no_device)
+                f.peersInSync == f.peersConnected -> stringResource(R.string.sync_in_sync)
+                else -> stringResource(R.string.sync_progress, f.peersInSync.toInt(), f.peersConnected.toInt())
             }
             GroupedRow(i, n) {
                 if (f.name.contains(" (conflict ")) {
-                    Icon(Icons.Filled.Warning, "Conflict", tint = col.yellow, modifier = Modifier.size(22.dp))
+                    Icon(Icons.Filled.Warning, stringResource(R.string.conflict), tint = col.yellow, modifier = Modifier.size(22.dp))
                     Spacer(Modifier.size(12.dp))
                 }
                 TitleText(
                     f.name,
                     "${Formatter.formatShortFileSize(ctx, f.size.toLong())} · ${DateUtils.getRelativeTimeSpanString(f.modifiedMs)} · $sync",
                 )
-                IconButton({ history = f.name }) { Icon(Icons.Outlined.History, "History", tint = col.accent) }
+                IconButton({ history = f.name }) { Icon(Icons.Outlined.History, stringResource(R.string.history), tint = col.accent) }
             }
         }
         item {
-            ActionRow("Import a .kdbx file…", n - 1, n, Icons.Filled.FileOpen) {
+            ActionRow(stringResource(R.string.import_kdbx), n - 1, n, Icons.Filled.FileOpen) {
                 importer.launch(arrayOf("application/octet-stream", "application/x-keepass2", "*/*"))
             }
         }
         item {
-            SectionFooter(
-                "Only .kdbx files are synchronized. Every received file is checked (SHA-256 and KeePass structure) before it replaces anything, and earlier versions are kept.",
-            )
+            SectionFooter(stringResource(R.string.vault_footer))
         }
-        item { SectionHeader("Shared with") }
+        item { SectionHeader(stringResource(R.string.shared_with)) }
         if (devices.isEmpty()) {
-            item { GroupedRow(0, 1) { Text("Pair a device first (Devices tab).", fontSize = 17.sp, color = col.secondaryText) } }
+            item { GroupedRow(0, 1) { Text(stringResource(R.string.pair_first), fontSize = 17.sp, color = col.secondaryText) } }
         }
         itemsIndexed(devices, key = { _, d -> "d" + d.id }) { i, d ->
             SwitchRow(d.name, v.deviceIds.contains(d.id), i, devices.size, subtitle = d.shortId) { on -> c.setShared(v, d, on) }
         }
         item { Spacer(Modifier.height(26.dp)) }
-        item { ActionRow("Stop synchronizing", 0, 1, destructive = true) { confirmRemove = true } }
+        item { ActionRow(stringResource(R.string.stop_sync), 0, 1, destructive = true) { confirmRemove = true } }
         bottomSpace()
     }
     history?.let { name -> HistoryDialog(c, v.id, name) { history = null } }
     if (confirmRemove) {
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
-            title = { Text("Stop synchronizing “${v.label}”?") },
-            text = { Text("Your other devices keep their copies. You can keep the files on this phone, or delete them from this phone.") },
+            title = { Text(stringResource(R.string.stop_title, v.label)) },
+            text = { Text(stringResource(R.string.stop_text)) },
             confirmButton = {
                 Column(horizontalAlignment = Alignment.End) {
                     TextButton({ c.removeVault(v, deleteFiles = false); confirmRemove = false; back() }) {
-                        Text("Stop, keep the files", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.stop_keep), fontWeight = FontWeight.SemiBold)
                     }
                     TextButton({ c.removeVault(v, deleteFiles = true); confirmRemove = false; back() }) {
-                        Text("Stop and delete from this phone", color = col.red)
+                        Text(stringResource(R.string.stop_delete), color = col.red)
                     }
-                    TextButton({ confirmRemove = false }) { Text("Cancel") }
+                    TextButton({ confirmRemove = false }) { Text(stringResource(R.string.cancel)) }
                 }
             },
         )
@@ -372,26 +368,26 @@ private fun HistoryDialog(c: NodeController, vaultId: String, name: String, clos
     LaunchedEffect(name) { versions = c.versions(vaultId, name) }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("Version history") },
+        title = { Text(stringResource(R.string.version_history)) },
         text = {
             Column {
                 val list = versions
                 when {
-                    list == null -> Text("Loading…")
-                    list.isEmpty() -> Text("No earlier versions yet.")
+                    list == null -> Text(stringResource(R.string.loading))
+                    list.isEmpty() -> Text(stringResource(R.string.no_versions))
                     else -> list.forEach { v ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(DateUtils.getRelativeTimeSpanString(v.savedMs).toString())
                                 Text("sha256 ${v.sha256Prefix}…", fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = col.secondaryText)
                             }
-                            TextButton({ c.restore(vaultId, v.file); close() }) { Text("Restore") }
+                            TextButton({ c.restore(vaultId, v.file); close() }) { Text(stringResource(R.string.restore)) }
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(close) { Text("Close") } },
+        confirmButton = { TextButton(close) { Text(stringResource(R.string.close)) } },
     )
 }
 
@@ -420,48 +416,49 @@ private fun DevicesScreen(c: NodeController) {
     }
 
     LazyColumn(Modifier.fillMaxSize()) {
-        item { LargeTitle("Devices") }
+        item { LargeTitle(stringResource(R.string.tab_devices)) }
         item {
-            SectionHeader("This device")
+            val notListening = stringResource(R.string.not_listening)
+            SectionHeader(stringResource(R.string.this_device))
             GroupedRow(0, 3) {
-                FormField(name, { name = it }, "Name")
+                FormField(name, { name = it }, stringResource(R.string.name))
                 if (name != s.deviceName && name.isNotBlank()) {
-                    TextButton({ c.rename(name) }) { Text("Save", fontWeight = FontWeight.SemiBold) }
+                    TextButton({ c.rename(name) }) { Text(stringResource(R.string.save), fontWeight = FontWeight.SemiBold) }
                 }
             }
-            ValueRow("Device ID", s.deviceId, 1, 3, monospace = true)
-            ValueRow("Reachable at", s.addresses.joinToString("\n").ifEmpty { "Not listening" }, 2, 3, monospace = true)
+            ValueRow(stringResource(R.string.device_id), s.deviceId, 1, 3, monospace = true)
+            ValueRow(stringResource(R.string.reachable_at), s.addresses.joinToString("\n").ifEmpty { notListening }, 2, 3, monospace = true)
         }
         item {
-            SectionHeader("Pair a device")
-            ActionRow("Show a pairing code", 0, 3, Icons.Filled.QrCode) { scope.launch { invite = c.createInvite() } }
-            ActionRow("Scan a pairing code", 1, 3, Icons.Filled.QrCodeScanner) {
-                scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false).setPrompt("Scan the InLines code"))
+            val scanPrompt = stringResource(R.string.scan_prompt)
+            SectionHeader(stringResource(R.string.pair_a_device))
+            ActionRow(stringResource(R.string.show_code), 0, 3, Icons.Filled.QrCode) { scope.launch { invite = c.createInvite() } }
+            ActionRow(stringResource(R.string.scan_code), 1, 3, Icons.Filled.QrCodeScanner) {
+                scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setBeepEnabled(false).setPrompt(scanPrompt))
             }
-            ActionRow("Paste a pairing code", 2, 3, Icons.Filled.ContentPaste) { joinText = "" }
-            SectionFooter("Show the code on one device and scan it with the other. A code works once and expires in 15 minutes.")
+            ActionRow(stringResource(R.string.paste_code), 2, 3, Icons.Filled.ContentPaste) { joinText = "" }
+            SectionFooter(stringResource(R.string.pair_footer))
         }
-        item { SectionHeader("Paired devices") }
+        item { SectionHeader(stringResource(R.string.paired_devices)) }
         if (s.devices.isEmpty()) {
-            item { GroupedRow(0, 1) { Text("No paired devices yet.", fontSize = 17.sp, color = col.secondaryText) } }
+            item { GroupedRow(0, 1) { Text(stringResource(R.string.no_devices), fontSize = 17.sp, color = col.secondaryText) } }
         }
         itemsIndexed(s.devices, key = { _, d -> d.id }) { i, d ->
             GroupedRow(i, s.devices.size, onClick = { selected = d }, dividerStart = 40.dp) {
                 StatusDot(if (d.paused) col.tertiaryText else if (d.connected) col.green else col.yellow)
-                TitleText(d.name, "${d.shortId} · " + if (d.paused) "paused" else if (d.connected) "connected" else "not connected", monospaceSubtitle = false) {
+                val status = stringResource(if (d.paused) R.string.status_paused else if (d.connected) R.string.status_connected else R.string.status_not_connected)
+                TitleText(d.name, "${d.shortId} · $status") {
                     val why = d.lastError
                     if (!d.connected && !d.paused && why != null) Text(why, fontSize = 13.sp, color = col.red)
                     if (!d.connected && !d.paused && d.addresses.isNotEmpty()) {
-                        Text("Trying: " + d.addresses.joinToString(", "), fontSize = 13.sp, color = col.secondaryText)
+                        Text(stringResource(R.string.trying, d.addresses.joinToString(", ")), fontSize = 13.sp, color = col.secondaryText)
                     }
                 }
                 GreenSwitch(!d.paused) { on -> c.setPaused(d, !on) }
             }
         }
         item {
-            SectionFooter(
-                "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it.",
-            )
+            SectionFooter(stringResource(R.string.devices_footer))
         }
         bottomSpace()
     }
@@ -469,27 +466,27 @@ private fun DevicesScreen(c: NodeController) {
     invite?.let { uri ->
         AlertDialog(
             onDismissRequest = { invite = null },
-            title = { Text("Pair a device") },
+            title = { Text(stringResource(R.string.pair_a_device)) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Surface(shape = RoundedCornerShape(16.dp), color = Color.White) {
-                        Image(qrBitmap(uri).asImageBitmap(), "Pairing code", Modifier.size(260.dp).padding(8.dp))
+                        Image(qrBitmap(uri).asImageBitmap(), stringResource(R.string.pairing_code), Modifier.size(260.dp).padding(8.dp))
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("Scan with InLines on the other device. Works once, expires in 15 minutes.")
-                    Text("This device: ${s.shortDeviceId}", fontFamily = FontFamily.Monospace)
+                    Text(stringResource(R.string.qr_text))
+                    Text(stringResource(R.string.this_device_is, s.shortDeviceId), fontFamily = FontFamily.Monospace)
                 }
             },
-            confirmButton = { TextButton({ invite = null }) { Text("Done", fontWeight = FontWeight.SemiBold) } },
+            confirmButton = { TextButton({ invite = null }) { Text(stringResource(R.string.done), fontWeight = FontWeight.SemiBold) } },
         )
     }
     joinText?.let { t ->
         AlertDialog(
             onDismissRequest = { joinText = null },
-            title = { Text("Paste pairing code") },
+            title = { Text(stringResource(R.string.paste_title)) },
             text = { OutlinedTextField(t, { joinText = it }, placeholder = { Text("inlines://pair?…") }) },
-            confirmButton = { TextButton({ MainActivity.pendingInvite.value = t.trim(); joinText = null }) { Text("Continue", fontWeight = FontWeight.SemiBold) } },
-            dismissButton = { TextButton({ joinText = null }) { Text("Cancel") } },
+            confirmButton = { TextButton({ MainActivity.pendingInvite.value = t.trim(); joinText = null }) { Text(stringResource(R.string.continue_), fontWeight = FontWeight.SemiBold) } },
+            dismissButton = { TextButton({ joinText = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     selected?.let { d ->
@@ -500,11 +497,11 @@ private fun DevicesScreen(c: NodeController) {
                 Column {
                     Text(d.id, fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = col.secondaryText)
                     Spacer(Modifier.height(8.dp))
-                    Text("Remove it so it can no longer connect. You can pair it again later.")
+                    Text(stringResource(R.string.remove_device_text))
                 }
             },
-            confirmButton = { TextButton({ c.removeDevice(d); selected = null }) { Text("Remove device", color = col.red, fontWeight = FontWeight.SemiBold) } },
-            dismissButton = { TextButton({ selected = null }) { Text("Close") } },
+            confirmButton = { TextButton({ c.removeDevice(d); selected = null }) { Text(stringResource(R.string.remove_device), color = col.red, fontWeight = FontWeight.SemiBold) } },
+            dismissButton = { TextButton({ selected = null }) { Text(stringResource(R.string.close)) } },
         )
     }
 }
@@ -514,7 +511,7 @@ private fun JoinConfirm(c: NodeController, uri: String, done: () -> Unit) {
     val preview = remember(uri) { runCatching { previewInvite(uri) } }
     AlertDialog(
         onDismissRequest = done,
-        title = { Text("Pair with this device?") },
+        title = { Text(stringResource(R.string.join_title)) },
         text = {
             preview.fold(
                 onSuccess = { p ->
@@ -522,16 +519,16 @@ private fun JoinConfirm(c: NodeController, uri: String, done: () -> Unit) {
                         Text(p.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                         Text(p.shortId, fontFamily = FontFamily.Monospace)
                         Spacer(Modifier.height(8.dp))
-                        Text("Check that the other device shows the same ID.")
+                        Text(stringResource(R.string.join_check))
                     }
                 },
-                onFailure = { Text("This is not a valid InLines pairing code.") },
+                onFailure = { Text(stringResource(R.string.join_invalid)) },
             )
         },
         confirmButton = {
-            if (preview.isSuccess) TextButton({ c.join(uri); done() }) { Text("Pair", fontWeight = FontWeight.SemiBold) }
+            if (preview.isSuccess) TextButton({ c.join(uri); done() }) { Text(stringResource(R.string.pair), fontWeight = FontWeight.SemiBold) }
         },
-        dismissButton = { TextButton(done) { Text("Cancel") } },
+        dismissButton = { TextButton(done) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -576,78 +573,83 @@ private fun SettingsScreen(c: NodeController) {
     }
 
     LazyColumn(Modifier.fillMaxSize()) {
-        item { LargeTitle("Settings") }
+        item { LargeTitle(stringResource(R.string.tab_settings)) }
         item {
-            SectionHeader("Background")
-            SwitchRow("Synchronize in the background", AppSettings.backgroundSync, 0, 2) { AppSettings.changeBackgroundSync(ctx, it) }
-            DetailRow("Battery use", if (unrestricted) "Not restricted" else "Optimized", 1, 2) { openBatterySettings(ctx) }
-            SectionFooter(
-                "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it.",
-            )
-            SectionFooter(
-                "Xiaomi (MIUI, HyperOS): also turn on Autostart for InLines in Settings → Apps. Samsung: add InLines to Never sleeping apps in Settings → Battery → Background usage limits.",
-            )
+            SectionHeader(stringResource(R.string.background))
+            SwitchRow(stringResource(R.string.bg_sync), AppSettings.backgroundSync, 0, 2) { AppSettings.changeBackgroundSync(ctx, it) }
+            DetailRow(stringResource(R.string.battery_use), stringResource(if (unrestricted) R.string.battery_unrestricted else R.string.battery_optimized), 1, 2) { openBatterySettings(ctx) }
+            SectionFooter(stringResource(R.string.bg_footer))
+            SectionFooter(stringResource(R.string.bg_footer_oem))
         }
         s.settings?.let { st ->
             item {
-                SectionHeader("Network")
+                SectionHeader(stringResource(R.string.network))
                 SwitchRow(
-                    "Accept incoming connections", st.listen, 0, 3,
-                    subtitle = s.port?.let { "Port $it" } ?: "Not listening",
+                    stringResource(R.string.accept_incoming), st.listen, 0, 3,
+                    subtitle = s.port?.let { stringResource(R.string.port, it.toInt()) } ?: stringResource(R.string.not_listening),
                 ) { c.save(st.copy(listen = it)) }
                 SwitchRow(
-                    "Find paired devices on this network", st.discovery, 1, 3,
-                    subtitle = "Rotating tags only your paired devices recognise",
+                    stringResource(R.string.discovery), st.discovery, 1, 3,
+                    subtitle = stringResource(R.string.discovery_sub),
                 ) { c.save(st.copy(discovery = it)) }
                 SwitchRow(
-                    "Apply deletions from other devices", st.propagateDeletes, 2, 3,
-                    subtitle = "Deleted databases are always kept in the history",
+                    stringResource(R.string.propagate), st.propagateDeletes, 2, 3,
+                    subtitle = stringResource(R.string.propagate_sub),
                 ) { c.save(st.copy(propagateDeletes = it)) }
             }
         }
         item {
-            SectionHeader("Screen protection")
-            SwitchRow("Block screenshots", AppSettings.blockScreenshots, 0, 1) { AppSettings.changeBlockScreenshots(it) }
-            SectionFooter("Hides InLines from screenshots, screen recordings and the recent apps preview, so pairing codes and device IDs stay private.")
+            SectionHeader(stringResource(R.string.screen_protection))
+            SwitchRow(stringResource(R.string.block_screenshots), AppSettings.blockScreenshots, 0, 1) { AppSettings.changeBlockScreenshots(it) }
+            SectionFooter(stringResource(R.string.block_footer))
         }
         item {
-            SectionHeader("Display")
+            SectionHeader(stringResource(R.string.display))
             PickerRow(
-                "Appearance", 0, 1,
+                stringResource(R.string.appearance), 0, 1,
                 listOf(
-                    AppSettings.Appearance.SYSTEM to "Automatic",
-                    AppSettings.Appearance.LIGHT to "Light",
-                    AppSettings.Appearance.DARK to "Dark",
+                    AppSettings.Appearance.SYSTEM to stringResource(R.string.automatic),
+                    AppSettings.Appearance.LIGHT to stringResource(R.string.light),
+                    AppSettings.Appearance.DARK to stringResource(R.string.dark),
                 ),
                 AppSettings.appearance, AppSettings::changeAppearance,
             )
         }
         item {
-            SectionHeader("Security")
-            ValueRow("Key exchange", info.keyExchange, 0, 4)
-            ValueRow("Device identity", info.signatures, 1, 4)
-            ValueRow("Encryption", info.ciphers, 2, 4)
-            ValueRow("Local state", "${info.atRest} (Android Keystore)", 3, 4)
-            SectionFooter(
-                "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server.",
+            SectionHeader(stringResource(R.string.language))
+            val activity = ctx as? Activity
+            PickerRow(
+                stringResource(R.string.language), 0, 1,
+                listOf<Pair<String?, String>>(null to stringResource(R.string.same_as_phone)) +
+                    AppLanguage.supported.map { it to AppLanguage.displayName(it) },
+                remember { AppLanguage.chosen(ctx) },
+                { tag -> if (activity != null && tag != AppLanguage.chosen(ctx)) AppLanguage.choose(activity, tag) },
             )
+            // Android 13+ also has it in Android Settings.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) SectionFooter(stringResource(R.string.language_footer))
         }
         item {
-            SectionHeader("About")
-            DetailRow("Version", BuildConfig.VERSION_NAME, 0, 2)
-            DetailRow("Core", info.coreVersion, 1, 2)
+            SectionHeader(stringResource(R.string.security))
+            ValueRow(stringResource(R.string.key_exchange), info.keyExchange, 0, 4)
+            ValueRow(stringResource(R.string.device_identity), info.signatures, 1, 4)
+            ValueRow(stringResource(R.string.encryption), info.ciphers, 2, 4)
+            ValueRow(stringResource(R.string.local_state), "${info.atRest} (Android Keystore)", 3, 4)
+            SectionFooter(stringResource(R.string.security_footer))
         }
         item {
-            SectionHeader("License")
-            SectionFooter("© 2026 the InLines contributors")
-            SectionFooter(
-                "InLines is free software: you can redistribute it and/or modify it under the GNU General Public License, version 3 or later, with an additional permission for app stores.",
-            )
-            SectionFooter("The InLines logo is not covered by the GPL.")
+            SectionHeader(stringResource(R.string.about))
+            DetailRow(stringResource(R.string.version), BuildConfig.VERSION_NAME, 0, 2)
+            DetailRow(stringResource(R.string.core), info.coreVersion, 1, 2)
+        }
+        item {
+            SectionHeader(stringResource(R.string.license))
+            SectionFooter(stringResource(R.string.copyright))
+            SectionFooter(stringResource(R.string.free_software))
+            SectionFooter(stringResource(R.string.about_logo))
             Spacer(Modifier.height(12.dp))
-            LinkRow(Icons.Filled.Description, "View the license", 0, 3, "https://www.gnu.org/licenses/gpl-3.0.html")
-            LinkRow(Icons.Filled.Gavel, "App store permission", 1, 3, "$REPO/blob/main/APP_STORE_EXCEPTION.md")
-            LinkRow(Icons.Filled.Code, "Source code", 2, 3, REPO)
+            LinkRow(Icons.Filled.Description, stringResource(R.string.view_license), 0, 3, "https://www.gnu.org/licenses/gpl-3.0.html")
+            LinkRow(Icons.Filled.Gavel, stringResource(R.string.app_store_permission), 1, 3, "$REPO/blob/main/APP_STORE_EXCEPTION.md")
+            LinkRow(Icons.Filled.Code, stringResource(R.string.source_code), 2, 3, REPO)
         }
         bottomSpace()
     }

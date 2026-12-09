@@ -52,6 +52,13 @@ for InLines, and on Samsung add it to **Never sleeping apps**.
 With the setting off, the node runs while the app is open and for ~20 s after
 you leave it, and `WorkManager` runs a short sync pass about every 15 minutes.
 
+## Languages
+
+English, German, Spanish, French, Italian, Norwegian (Bokmål and Nynorsk) and Portuguese (Brazil
+and Portugal), the same as SaveKey. **Settings → Language** changes the language of InLines only
+(on Android 13+ also in Android Settings › Apps › InLines › Language). The texts come from
+[`i18n/`](../i18n/README.md).
+
 ## Vault folders
 
 Each vault folder created by InLines holds a hidden `.inlines-vault` file with

@@ -73,10 +73,8 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
     private val listener = object : EventListener {
         override fun onEvent(event: NodeEvent) {
             when (event) {
-                is NodeEvent.DevicePaired -> notice("Paired with ${event.name}")
-                is NodeEvent.ConflictCreated -> notice(
-                    "Conflict on ${event.name}: the other version was saved as “${event.conflictName}”. Merge it in your KeePass app.",
-                )
+                is NodeEvent.DevicePaired -> notice(str(R.string.paired_with, event.name))
+                is NodeEvent.ConflictCreated -> notice(str(R.string.conflict_notice, event.name, event.conflictName))
                 else -> {}
             }
             refresh()
@@ -168,6 +166,9 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
         node?.syncNow()
         if (!visible && !pinned) stopInternal()
     }
+
+    /** A text in the app's language (Settings → Language). */
+    private fun str(id: Int, vararg args: Any): String = AppLanguage.wrap(context).getString(id, *args)
 
     private fun notice(msg: String) = _state.update { it.copy(notice = msg) }
     fun clearNotice() = _state.update { it.copy(notice = null) }
@@ -326,14 +327,14 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
     /** Copy an existing database (picked with the system picker) into a vault. */
     fun importInto(v: Vault, uri: android.net.Uri, displayName: String) = perform {
         val name = if (displayName.endsWith(".kdbx", true)) displayName else "$displayName.kdbx"
-        require(!name.contains('/') && !name.startsWith(".")) { "bad file name" }
+        require(!name.contains('/') && !name.startsWith(".")) { str(R.string.bad_file_name) }
         val dir = File(v.path)
         val tmp = File(dir, ".import-${System.nanoTime()}.tmp")
         context.contentResolver.openInputStream(uri)?.use { input ->
             tmp.outputStream().use { out -> input.copyTo(out); out.fd.sync() }
-        } ?: error("cannot read the selected file")
+        } ?: error(str(R.string.cannot_read_file))
         val target = File(dir, name)
-        if (target.exists()) { tmp.delete(); error("$name already exists in this vault") }
+        if (target.exists()) { tmp.delete(); error(str(R.string.already_in_vault, name)) }
         tmp.renameTo(target)
         it.rescan()
     }
