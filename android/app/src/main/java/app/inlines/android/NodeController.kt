@@ -44,8 +44,12 @@ data class UiState(
     val settings: NodeSettings? = null,
     val port: UShort? = null,
     val addresses: List<String> = emptyList(),
+    /** Folders on this phone that no vault uses any more (after "Stop synchronizing"). */
+    val unusedFolders: List<UnusedFolder> = emptyList(),
     val notice: String? = null,
 )
+
+data class UnusedFolder(val name: String, val path: String, val databases: Int)
 
 /**
  * Owns the single [InLinesNode] of the process. Every core call runs on one
@@ -60,6 +64,8 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
     private var node: InLinesNode? = null
     private var multicastLock: WifiManager.MulticastLock? = null
     private var stopJob: Job? = null
+    private var visible = false
+    private var pinned = false
 
     /** Private folder whose sub-folders are vaults (exposed by VaultDocumentsProvider). */
     val vaultsRoot: File get() = File(context.filesDir, "vaults").apply { mkdirs() }
@@ -93,6 +99,10 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
 
     private fun startInternal() {
         val n = node ?: return
+        if (_state.value.running) {
+            refreshNow()
+            return
+        }
         if (multicastLock == null) {
             val wifi = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
             multicastLock = wifi.createMulticastLock("inlines-discovery").apply { setReferenceCounted(false) }
@@ -113,16 +123,39 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
         _state.update { it.copy(running = false) }
     }
 
-    // Foreground: run. Background: finish current transfers, then stop.
+    // Run while the app is visible or the background service keeps it running ([keepRunning]).
+    // Otherwise finish current transfers, then stop.
     override fun onStart(owner: LifecycleOwner) {
-        stopJob?.cancel()
-        scope.launch { if (node == null) open().join() else startInternal() }
+        scope.launch {
+            visible = true
+            ensureRunning()
+        }
     }
 
     override fun onStop(owner: LifecycleOwner) {
+        scope.launch {
+            visible = false
+            if (!pinned) scheduleStop()
+        }
+    }
+
+    /** Called by [SyncService]: keep synchronizing while the app is closed. */
+    fun keepRunning(on: Boolean) = scope.launch {
+        pinned = on
+        if (on) ensureRunning() else if (!visible) scheduleStop()
+    }
+
+    private suspend fun ensureRunning() {
+        stopJob?.cancel()
+        stopJob = null
+        if (node == null) open().join() else startInternal()
+    }
+
+    private fun scheduleStop() {
+        stopJob?.cancel()
         stopJob = scope.launch {
             delay(20_000)
-            stopInternal()
+            if (!visible && !pinned) stopInternal()
         }
     }
 
@@ -133,7 +166,7 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
         startInternal()
         delay(15_000)
         node?.syncNow()
-        stopInternal()
+        if (!visible && !pinned) stopInternal()
     }
 
     private fun notice(msg: String) = _state.update { it.copy(notice = msg) }
@@ -157,8 +190,83 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
                 settings = n.settings(),
                 port = n.listeningPort(),
                 addresses = n.localAddresses(),
+                unusedFolders = unusedFolders(vaults),
             )
         }
+    }
+
+    // ------------------------------------------------------------ vault folders
+    //
+    // Each vault folder this app creates holds a hidden marker file with the
+    // vault's ID (hidden from KeePass apps and never synchronized). When the
+    // same vault is shared with this phone again after "Stop synchronizing",
+    // its old folder is used again instead of a new "Name 2" copy.
+
+    private fun markerOf(dir: File): String? =
+        runCatching { File(dir, MARKER).readText().trim() }.getOrNull()?.takeIf { it.isNotEmpty() }
+
+    private fun mark(dir: File, vaultId: String) {
+        if (!insideRoot(dir) || markerOf(dir) == vaultId) return
+        runCatching { File(dir, MARKER).writeText(vaultId) }
+    }
+
+    private fun insideRoot(f: File): Boolean =
+        runCatching { f.canonicalPath.startsWith(vaultsRoot.canonicalPath + File.separator) }.getOrDefault(false)
+
+    private fun canonical(path: String): String = runCatching { File(path).canonicalPath }.getOrDefault(path)
+
+    private fun unusedFolders(vaults: List<Vault>): List<UnusedFolder> {
+        // Folders made before markers existed get one now.
+        vaults.forEach { v -> File(v.path).takeIf(::insideRoot)?.let { mark(it, v.id) } }
+        val used = vaults.map { canonical(it.path) }.toSet()
+        return vaultsRoot.listFiles { f -> f.isDirectory }.orEmpty()
+            .filter { canonical(it.path) !in used }
+            .sortedBy { it.name.lowercase() }
+            .map { d -> UnusedFolder(d.name, d.path, d.listFiles { f -> f.name.endsWith(".kdbx", true) }?.size ?: 0) }
+    }
+
+    /** A new, empty folder for a vault: "Name", or "Name 2", "Name 3"… if that is taken. */
+    private fun newFolder(label: String, used: Set<String>): File {
+        // Labels can come from other devices: derive a safe single folder name.
+        val safe = app.inlines.core.safeFolderName(label)
+        var f = File(vaultsRoot, safe)
+        var i = 2
+        while (f.exists() && (canonical(f.path) in used || markerOf(f) != null || f.listFiles()?.isNotEmpty() == true)) {
+            f = File(vaultsRoot, "$safe $i").also { i++ }
+        }
+        check(insideRoot(f)) { "unsafe vault folder" }
+        f.mkdirs()
+        return f
+    }
+
+    /** The folder for a vault shared by another device. */
+    private fun folderForShared(n: InLinesNode, label: String, vaultId: String): File {
+        val vaults = n.vaults()
+        vaults.firstOrNull { it.id == vaultId }?.let { return File(it.path) } // already synchronized here
+        val used = vaults.map { canonical(it.path) }.toSet()
+        val free = vaultsRoot.listFiles { f -> f.isDirectory }.orEmpty().filter { canonical(it.path) !in used }
+        // 1. The folder this vault used before it was stopped on this phone.
+        free.firstOrNull { markerOf(it) == vaultId }?.let { return it }
+        // 2. A folder with the same name, from before markers existed. Files that differ from
+        //    the other device's are kept as conflict copies, so nothing can be lost.
+        val safe = app.inlines.core.safeFolderName(label)
+        free.firstOrNull { it.name == safe && markerOf(it) == null }?.let { return it }
+        return newFolder(label, used)
+    }
+
+    /** Delete a folder under the vaults root (never follows links out of it). */
+    private fun deleteFolder(dir: File) {
+        check(insideRoot(dir)) { "unsafe folder" }
+        java.nio.file.Files.walkFileTree(
+            dir.toPath(),
+            object : java.nio.file.SimpleFileVisitor<java.nio.file.Path>() {
+                override fun visitFile(file: java.nio.file.Path, attrs: java.nio.file.attribute.BasicFileAttributes) =
+                    java.nio.file.FileVisitResult.CONTINUE.also { java.nio.file.Files.delete(file) }
+
+                override fun postVisitDirectory(d: java.nio.file.Path, e: java.io.IOException?) =
+                    java.nio.file.FileVisitResult.CONTINUE.also { java.nio.file.Files.delete(d) }
+            },
+        )
     }
 
     private fun perform(block: (InLinesNode) -> Unit) = scope.launch {
@@ -181,20 +289,29 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
 
     fun join(uri: String) = perform { it.acceptInvite(uri) }
 
-    private fun folderFor(label: String): File {
-        // Labels can come from other devices: derive a safe single folder name.
-        val safe = app.inlines.core.safeFolderName(label)
-        var f = File(vaultsRoot, safe)
-        var i = 2
-        while (f.exists() && (f.listFiles()?.isNotEmpty() == true)) f = File(vaultsRoot, "$safe $i").also { i++ }
-        check(f.canonicalPath.startsWith(vaultsRoot.canonicalPath + File.separator)) { "unsafe vault folder" }
-        f.mkdirs()
-        return f
+    fun addVault(label: String) = perform { n ->
+        val dir = newFolder(label, n.vaults().map { canonical(it.path) }.toSet())
+        mark(dir, n.addVault(label, dir.absolutePath))
     }
 
-    fun addVault(label: String) = perform { it.addVault(label, folderFor(label).absolutePath) }
-    fun removeVault(v: Vault) = perform { it.removeVault(v.id) }
-    fun accept(o: VaultOffer) = perform { it.acceptOffer(o.deviceId, o.vaultId, folderFor(o.label).absolutePath) }
+    /** Stop synchronizing; with [deleteFiles] also delete the vault's folder from this phone. */
+    fun removeVault(v: Vault, deleteFiles: Boolean) = perform { n ->
+        n.removeVault(v.id)
+        val dir = File(v.path)
+        if (deleteFiles && insideRoot(dir)) deleteFolder(dir)
+    }
+
+    fun deleteUnusedFolder(f: UnusedFolder) = perform { n ->
+        val dir = File(f.path)
+        check(n.vaults().none { canonical(it.path) == canonical(dir.path) }) { "this folder is in use" }
+        deleteFolder(dir)
+    }
+
+    fun accept(o: VaultOffer) = perform { n ->
+        val dir = folderForShared(n, o.label, o.vaultId)
+        n.acceptOffer(o.deviceId, o.vaultId, dir.absolutePath)
+        mark(dir, o.vaultId)
+    }
     fun dismiss(o: VaultOffer) = perform { it.dismissOffer(o.deviceId, o.vaultId) }
     fun setShared(v: Vault, d: Device, on: Boolean) = perform {
         if (on) it.shareVault(v.id, d.id) else it.unshareVault(v.id, d.id)
@@ -222,6 +339,8 @@ class NodeController(private val context: Context) : DefaultLifecycleObserver {
     }
 
     companion object {
+        private const val MARKER = ".inlines-vault"
+
         fun describe(e: Throwable): String = when (e) {
             is InLinesException.Failed -> e.reason
             is InLinesException.InvalidInput -> e.reason

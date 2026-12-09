@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Android 12+ start-up screen: the logo on slate, with no white circle. -->
+    <style name="Theme.InLines" parent="Base.InLines">
+        <item name="android:windowSplashScreenBackground">@color/logo_slate</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/logo_slate</item>
+    </style>
+</resources>

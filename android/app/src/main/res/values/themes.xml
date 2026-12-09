@@ -1,7 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <style name="Theme.InLines" parent="android:Theme.Material.NoActionBar">
+    <!-- Window theme only; the screens use the Compose theme in ui/Theme.kt.
+         Light here, dark in values-night; values-v31 adds the start-up screen. -->
+    <style name="Base.InLines" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/screen_background</item>
+        <!-- Colour of the app's card in the app switcher (blank while screenshots are blocked). -->
+        <item name="android:colorBackground">@color/logo_slate</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- InLines has its own dark colours: Android (or Samsung's "dark mode for apps") must not recolour it. -->
+        <item name="android:forceDarkAllowed">false</item>
     </style>
+
+    <style name="Theme.InLines" parent="Base.InLines" />
 </resources>

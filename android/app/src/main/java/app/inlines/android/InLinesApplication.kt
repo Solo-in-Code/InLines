@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit
 class InLinesApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        AppSettings.init(this)
         val c = NodeController(this)
         controller = c
         ProcessLifecycleOwner.get().lifecycle.addObserver(c)
