@@ -31,11 +31,32 @@ You can also import an existing database into a vault from the vault screen.
   AES-256-GCM key in the Android Keystore (StrongBox when available) and kept
   in no-backup storage. `allowBackup=false` and the data-extraction rules
   exclude everything from cloud backup and device transfer.
-* `FLAG_SECURE` keeps pairing codes out of screenshots and the recents screen.
+* `FLAG_SECURE` keeps pairing codes out of screenshots and the recents screen
+  (Settings → Block screenshots, on by default).
 * No Google Play services: QR scanning uses ZXing, so the app can ship on
   F-Droid.
 
 ## Background sync
 
-The node runs while the app is open and for ~20 s after you leave it. Android
-`WorkManager` runs a short sync pass about every 15 minutes in the background.
+With **Settings → Synchronize in the background** (on by default), InLines keeps
+running in a foreground service with a small notification, so changes from
+your other devices arrive within seconds while the app is closed. It starts
+again after the phone restarts or InLines is updated. The service type is
+`connectedDevice` (connections to your own devices over the network): unlike
+`dataSync`, it has no daily time limit and may start at boot on Android 15+.
+
+Phone makers stop background apps in their own ways. Set **Settings → Battery
+use** to *Not restricted*; on Xiaomi (MIUI, HyperOS) also turn on **Autostart**
+for InLines, and on Samsung add it to **Never sleeping apps**.
+
+With the setting off, the node runs while the app is open and for ~20 s after
+you leave it, and `WorkManager` runs a short sync pass about every 15 minutes.
+
+## Vault folders
+
+Each vault folder created by InLines holds a hidden `.inlines-vault` file with
+the vault's ID (never shown to KeePass apps, never synchronized). After *Stop
+synchronizing*, the folder stays on the phone unless you choose to delete it;
+if the same vault is shared with the phone again, that folder is used again
+instead of a new "Name 2" copy. Folders no vault uses are listed under
+**Vaults → Folders not synchronized**, where they can be deleted.
