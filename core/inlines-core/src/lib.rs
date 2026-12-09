@@ -40,3 +40,11 @@ pub use vault::VersionInfo;
 
 /// Version of the core library.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// The protections in use, for the apps' Security section (algorithm names only, so no translation).
+pub mod protection {
+    pub const KEY_EXCHANGE: &str = "TLS 1.3 · X25519MLKEM768 (ML-KEM-768, FIPS 203)";
+    pub const SIGNATURES: &str = "Ed25519 + ML-DSA-65 (FIPS 204)";
+    pub const CIPHERS: &str = "AES-256-GCM, ChaCha20-Poly1305";
+    pub const AT_REST: &str = "AES-256-GCM-SIV";
+}
