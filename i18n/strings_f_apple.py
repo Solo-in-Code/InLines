@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# InLines translations: texts of the iPhone, iPad and Mac app.  K(id, english, de, es, fr, it, nb, nn, br, pt)
+
+INFO("NSLocalNetworkUsageDescription",
+     "InLines connects directly to your own paired devices on this network to synchronize your KeePass databases.",
+     "InLines verbindet sich in diesem Netzwerk direkt mit deinen eigenen gekoppelten Geräten, um deine KeePass-Datenbanken zu synchronisieren.",
+     "InLines se conecta directamente a tus propios dispositivos vinculados en esta red para sincronizar tus bases de datos de KeePass.",
+     "InLines se connecte directement à vos propres appareils associés sur ce réseau pour synchroniser vos bases KeePass.",
+     "InLines si connette direttamente ai tuoi dispositivi associati su questa rete per sincronizzare i tuoi database KeePass.",
+     "InLines kobler seg direkte til dine egne sammenkoblede enheter på dette nettverket for å synkronisere KeePass-databasene dine.",
+     "InLines koplar seg direkte til dine eigne samankopla einingar på dette nettverket for å synkronisere KeePass-databasane dine.",
+     "O InLines se conecta diretamente aos seus próprios dispositivos pareados nesta rede para sincronizar seus bancos de dados do KeePass.",
+     "O InLines liga-se diretamente aos seus próprios dispositivos emparelhados nesta rede para sincronizar as suas bases de dados do KeePass.")
+INFO("NSCameraUsageDescription",
+     "The camera is used only to scan the pairing code shown on your other device.",
+     "Die Kamera wird nur verwendet, um den Kopplungscode auf deinem anderen Gerät zu scannen.",
+     "La cámara solo se usa para escanear el código de vinculación que muestra tu otro dispositivo.",
+     "L'appareil photo sert uniquement à scanner le code d'association affiché sur votre autre appareil.",
+     "La fotocamera serve solo a scansionare il codice di associazione mostrato sull'altro dispositivo.",
+     "Kameraet brukes bare til å skanne sammenkoblingskoden som vises på den andre enheten din.",
+     "Kameraet blir berre brukt til å skanne samankoplingskoden som blir vist på den andre eininga di.",
+     "A câmera é usada apenas para ler o código de pareamento mostrado no seu outro dispositivo.",
+     "A câmara é usada apenas para ler o código de emparelhamento apresentado no seu outro dispositivo.")
+
+K("add", "Add", "Hinzufügen", "Añadir", "Ajouter", "Aggiungi", "Legg til", "Legg til", "Adicionar")
+K("new_vault_in_app", "New vault in InLines", "Neuer Tresor in InLines", "Nueva bóveda en InLines",
+  "Nouveau coffre dans InLines", "Nuova cassaforte in InLines", "Nytt hvelv i InLines", "Nytt kvelv i InLines",
+  "Novo cofre no InLines")
+K("use_existing_folder", "Use an existing folder…", "Vorhandenen Ordner verwenden …", "Usar una carpeta existente…",
+  "Utiliser un dossier existant…", "Usa una cartella esistente…", "Bruk en eksisterende mappe …",
+  "Bruk ei eksisterande mappe …", "Usar uma pasta existente…")
+K("new_vault_text", "Creates a folder in Files › On My iPhone › InLines. Save or move your .kdbx files there.",
+  "Erstellt einen Ordner unter Dateien › Auf meinem iPhone › InLines. Sichere oder bewege deine .kdbx-Dateien dorthin.",
+  "Crea una carpeta en Archivos › En mi iPhone › InLines. Guarda o mueve ahí tus archivos .kdbx.",
+  "Crée un dossier dans Fichiers › Sur mon iPhone › InLines. Enregistrez-y ou déplacez-y vos fichiers .kdbx.",
+  "Crea una cartella in File › Su iPhone › InLines. Salva o sposta lì i tuoi file .kdbx.",
+  "Oppretter en mappe i Filer › På min iPhone › InLines. Lagre eller flytt .kdbx-filene dine dit.",
+  "Opprettar ei mappe i Filer › På min iPhone › InLines. Lagre eller flytt .kdbx-filene dine dit.",
+  "Cria uma pasta em Arquivos › No Meu iPhone › InLines. Salve ou mova seus arquivos .kdbx para lá.",
+  "Cria uma pasta em Ficheiros › No meu iPhone › InLines. Guarde ou mova os seus ficheiros .kdbx para lá.")
+K("vaults_footer_ios",
+  "A vault is a folder of KeePass databases. Open them from KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.",
+  "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.",
+  "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.",
+  "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis KeePassium, Strongbox ou toute app KeePass via l'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.",
+  "Una cassaforte è una cartella di database KeePass. Aprili da KeePassium, Strongbox o qualsiasi app KeePass tramite l'app File; le modifiche salvate vengono sincronizzate automaticamente.",
+  "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk.",
+  "Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.",
+  "Um cofre é uma pasta de bancos de dados do KeePass. Abra-os no KeePassium, Strongbox ou qualquer app do KeePass pelo app Arquivos; as alterações salvas são sincronizadas automaticamente.",
+  "Um cofre é uma pasta de bases de dados do KeePass. Abra-as no KeePassium, Strongbox ou qualquer app do KeePass através da app Ficheiros; as alterações guardadas são sincronizadas automaticamente.")
+K("no_kdbx", "No .kdbx files yet.", "Noch keine .kdbx-Dateien.", "Aún no hay archivos .kdbx.",
+  "Pas encore de fichier .kdbx.", "Ancora nessun file .kdbx.", "Ingen .kdbx-filer ennå.", "Ingen .kdbx-filer enno.",
+  "Ainda não há arquivos .kdbx.", "Ainda não há ficheiros .kdbx.")
+K("folder", "Folder", "Ordner", "Carpeta", "Dossier", "Cartella", "Mappe", "Mappe", "Pasta")
+K("restore_footer",
+  "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here.",
+  "Eine wiederhergestellte Version wird zur aktuellen und mit deinen anderen Geräten synchronisiert. Die ersetzte Version bleibt hier erhalten.",
+  "Una versión restaurada pasa a ser la actual y se sincroniza con tus otros dispositivos. La versión que reemplaza se conserva aquí.",
+  "Une version restaurée devient la version actuelle et est synchronisée avec vos autres appareils. La version qu'elle remplace est conservée ici.",
+  "Una versione ripristinata diventa quella attuale e viene sincronizzata con gli altri dispositivi. La versione sostituita resta qui.",
+  "En gjenopprettet versjon blir den gjeldende og synkroniseres til de andre enhetene dine. Versjonen den erstatter, tas vare på her.",
+  "Ein gjenoppretta versjon blir den gjeldande og blir synkronisert til dei andre einingane dine. Versjonen han erstattar, blir teken vare på her.",
+  "Uma versão restaurada passa a ser a atual e é sincronizada com seus outros dispositivos. A versão que ela substitui fica guardada aqui.",
+  "Uma versão restaurada passa a ser a atual e é sincronizada com os seus outros dispositivos. A versão que substitui fica guardada aqui.")
+K("vault", "Vault", "Tresor", "Bóveda", "Coffre", "Cassaforte", "Hvelv", "Kvelv", "Cofre")
+K("from", "From", "Von", "De", "De", "Da", "Fra", "Frå", "De")
+K("offer_footer",
+  "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it.",
+  "Nimm nur Tresore von deinen eigenen Geräten an. Die Datenbanken bleiben mit deinem KeePass-Master-Passwort verschlüsselt; InLines sieht es nie.",
+  "Acepta solo bóvedas de tus propios dispositivos. Las bases de datos siguen cifradas con tu contraseña maestra de KeePass; InLines nunca la ve.",
+  "N'acceptez que des coffres de vos propres appareils. Les bases restent chiffrées avec votre mot de passe principal KeePass ; InLines ne le voit jamais.",
+  "Accetta solo casseforti dei tuoi dispositivi. I database restano cifrati con la tua password principale di KeePass; InLines non la vede mai.",
+  "Godta bare hvelv fra dine egne enheter. Databasene forblir kryptert med hovedpassordet ditt for KeePass; InLines ser det aldri.",
+  "Godta berre kvelv frå dine eigne einingar. Databasane held seg krypterte med hovudpassordet ditt for KeePass; InLines ser det aldri.",
+  "Aceite apenas cofres dos seus próprios dispositivos. Os bancos de dados continuam criptografados com sua senha mestra do KeePass; o InLines nunca a vê.",
+  "Aceite apenas cofres dos seus próprios dispositivos. As bases de dados continuam cifradas com a sua palavra-passe mestra do KeePass; o InLines nunca a vê.")
+K("keep_in_app", "Keep in InLines (visible in the Files app)", "In InLines aufbewahren (sichtbar in der Dateien-App)",
+  "Guardar en InLines (visible en la app Archivos)", "Garder dans InLines (visible dans l'app Fichiers)",
+  "Conserva in InLines (visibile nell'app File)", "Ha i InLines (synlig i Filer-appen)", "Ha i InLines (synleg i Filer-appen)",
+  "Manter no InLines (visível no app Arquivos)", "Manter no InLines (visível na app Ficheiros)")
+K("shared_vault", "Shared vault", "Geteilter Tresor", "Bóveda compartida", "Coffre partagé", "Cassaforte condivisa",
+  "Delt hvelv", "Delt kvelv", "Cofre compartilhado", "Cofre partilhado")
+K("later", "Later", "Später", "Más tarde", "Plus tard", "Più tardi", "Senere", "Seinare", "Mais tarde")
+K("pause", "Pause", "Pausieren", "Pausar", "Mettre en pause", "Metti in pausa", "Sett på pause", "Set på pause", "Pausar")
+K("resume", "Resume", "Fortsetzen", "Reanudar", "Reprendre", "Riprendi", "Fortsett", "Hald fram", "Retomar")
+K("remove", "Remove", "Entfernen", "Quitar", "Retirer", "Rimuovi", "Fjern", "Fjern", "Remover")
+K("send_code", "Send pairing code", "Kopplungscode senden", "Enviar código de vinculación",
+  "Envoyer le code d'association", "Invia il codice di associazione", "Send sammenkoblingskoden",
+  "Send samankoplingskoden", "Enviar código de pareamento", "Enviar código de emparelhamento")
+K("send_trusted", "Send it only through a channel you trust.", "Sende ihn nur über einen Weg, dem du vertraust.",
+  "Envíalo solo por un canal de confianza.", "Envoyez-le uniquement par un canal de confiance.",
+  "Invialo solo tramite un canale di cui ti fidi.", "Send den bare gjennom en kanal du stoler på.",
+  "Send han berre gjennom ein kanal du stolar på.", "Envie-o apenas por um canal de confiança.")
+K("or_paste", "Or paste the pairing code", "Oder Kopplungscode einfügen", "O pega el código de vinculación",
+  "Ou collez le code d'association", "Oppure incolla il codice di associazione", "Eller lim inn sammenkoblingskoden",
+  "Eller lim inn samankoplingskoden", "Ou cole o código de pareamento", "Ou cole o código de emparelhamento")
+K("device", "Device", "Gerät", "Dispositivo", "Appareil", "Dispositivo", "Enhet", "Eining", "Dispositivo")
+K("id", "ID", "ID", "ID", "ID", "ID", "ID", "ID", "ID")
+K("pair_with", "Pair with %1$s", "Mit %1$s koppeln", "Vincular con %1$s", "Associer à %1$s", "Associa a %1$s",
+  "Koble sammen med %1$s", "Kople saman med %1$s", "Parear com %1$s", "Emparelhar com %1$s")
+K("stopped", "Stopped", "Angehalten", "Detenido", "Arrêté", "Fermo", "Stoppet", "Stoppa", "Parado")
+K("sync_now", "Sync now", "Jetzt synchronisieren", "Sincronizar ahora", "Synchroniser maintenant",
+  "Sincronizza ora", "Synkroniser nå", "Synkroniser no", "Sincronizar agora")
+K("quit", "Quit InLines", "InLines beenden", "Salir de InLines", "Quitter InLines", "Esci da InLines",
+  "Avslutt InLines", "Avslutt InLines", "Sair do InLines", "Sair do InLines")
+K("edition", "Edition", "Ausgabe", "Edición", "Édition", "Edizione", "Utgave", "Utgåve", "Edição")
+K("edition_free", "Free (direct install)", "Kostenlos (direkte Installation)", "Gratuita (instalación directa)",
+  "Gratuite (installation directe)", "Gratuita (installazione diretta)", "Gratis (direkte installasjon)",
+  "Gratis (direkte installasjon)", "Gratuita (instalação direta)")
+K("language_footer_ios",
+  "Changes the language of InLines only. You can also change it in iPhone Settings › Apps › InLines › Language.",
+  "Ändert nur die Sprache von InLines. Du kannst sie auch unter iPhone-Einstellungen › Apps › InLines › Sprache ändern.",
+  "Cambia solo el idioma de InLines. También puedes cambiarlo en Ajustes del iPhone › Apps › InLines › Idioma.",
+  "Change uniquement la langue d'InLines. Vous pouvez aussi la changer dans Réglages de l'iPhone › Apps › InLines › Langue.",
+  "Cambia solo la lingua di InLines. Puoi cambiarla anche in Impostazioni di iPhone › App › InLines › Lingua.",
+  "Endrer bare språket i InLines. Du kan også endre det under iPhone-innstillinger › Apper › InLines › Språk.",
+  "Endrar berre språket i InLines. Du kan òg endre det under iPhone-innstillingar › Appar › InLines › Språk.",
+  "Altera apenas o idioma do InLines. Você também pode alterá-lo em Ajustes do iPhone › Apps › InLines › Idioma.",
+  "Altera apenas o idioma do InLines. Também pode alterá-lo em Definições do iPhone › Apps › InLines › Idioma.")
+K("restart_title", "Restart InLines", "InLines neu starten", "Reinicia InLines", "Redémarrez InLines",
+  "Riavvia InLines", "Start InLines på nytt", "Start InLines på nytt", "Reinicie o InLines")
+K("restart_text", "To see InLines in the new language, close it and open it again.",
+  "Um InLines in der neuen Sprache zu sehen, schließe die App und öffne sie wieder.",
+  "Para ver InLines en el nuevo idioma, ciérralo y vuelve a abrirlo.",
+  "Pour voir InLines dans la nouvelle langue, fermez l'app et rouvrez-la.",
+  "Per vedere InLines nella nuova lingua, chiudilo e riaprilo.",
+  "For å se InLines på det nye språket, lukk appen og åpne den igjen.",
+  "For å sjå InLines på det nye språket, lukk appen og opne han igjen.",
+  "Para ver o InLines no novo idioma, feche-o e abra-o de novo.",
+  "Para ver o InLines no novo idioma, feche-o e volte a abri-lo.")
+K("ok", "OK", "OK", "Aceptar", "OK", "OK", "OK", "OK", "OK")
+K("versions_kept_n", "Versions kept per database: %1$d", "Aufbewahrte Versionen pro Datenbank: %1$d",
+  "Versiones guardadas por base de datos: %1$d", "Versions conservées par base : %1$d",
+  "Versioni conservate per database: %1$d", "Versjoner som tas vare på per database: %1$d",
+  "Versjonar som blir tekne vare på per database: %1$d", "Versões mantidas por banco de dados: %1$d",
+  "Versões mantidas por base de dados: %1$d")

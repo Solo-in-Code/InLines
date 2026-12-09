@@ -11,57 +11,67 @@ struct DevicesView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("This device") {
-                    LabeledContent("Name") {
-                        TextField("Name", text: Binding(get: { c.deviceName }, set: { c.deviceName = $0 }))
+                Section(tr("This device")) {
+                    LabeledContent(tr("Name")) {
+                        TextField(tr("Name"), text: Binding(get: { c.deviceName }, set: { c.deviceName = $0 }))
                             .multilineTextAlignment(.trailing)
                             .onSubmit { c.rename(c.deviceName) }
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Device ID").font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Device ID")).font(.caption).foregroundStyle(.secondary)
                         Text(c.deviceId).font(.caption.monospaced()).textSelection(.enabled)
                     }
-                    if !c.addresses.isEmpty {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Reachable at").font(.caption).foregroundStyle(.secondary)
-                            Text(c.addresses.joined(separator: "\n")).font(.caption.monospaced()).textSelection(.enabled)
-                        }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(tr("Reachable at")).font(.caption).foregroundStyle(.secondary)
+                        Text(c.addresses.isEmpty ? tr("Not listening") : c.addresses.joined(separator: "\n"))
+                            .font(.caption.monospaced()).textSelection(.enabled)
                     }
                 }
+                .themedRows()
+                Section {
+                    Button { showInvite = true } label: { Label(tr("Show a pairing code"), systemImage: "qrcode") }
+                    Button { showJoin = true } label: {
+                        #if os(iOS)
+                        Label(tr("Scan a pairing code"), systemImage: "qrcode.viewfinder")
+                        #else
+                        Label(tr("Paste a pairing code"), systemImage: "doc.on.clipboard")
+                        #endif
+                    }
+                } header: {
+                    Text(tr("Pair a device"))
+                } footer: {
+                    Text(tr("Show the code on one device and scan it with the other. A code works once and expires in 15 minutes."))
+                }
+                .themedRows()
                 Section {
                     if c.devices.isEmpty {
-                        Text("No paired devices yet.").foregroundStyle(.secondary)
+                        Text(tr("No paired devices yet.")).foregroundStyle(.secondary)
                     }
                     ForEach(c.devices, id: \.id) { d in
-                        DeviceRow(device: d)
+                        DeviceRow(device: d) { on in c.setPaused(d, !on) }
                             .swipeActions {
-                                Button("Remove", role: .destructive) { removing = d }
-                                Button(d.paused ? "Resume" : "Pause") { c.setPaused(d, !d.paused) }
+                                Button(tr("Remove"), role: .destructive) { removing = d }
                             }
                             .contextMenu {
-                                Button(d.paused ? "Resume" : "Pause") { c.setPaused(d, !d.paused) }
-                                Button("Remove", role: .destructive) { removing = d }
+                                Button(d.paused ? tr("Resume") : tr("Pause")) { c.setPaused(d, !d.paused) }
+                                Button(tr("Remove"), role: .destructive) { removing = d }
                             }
                     }
                 } header: {
-                    Text("Paired devices")
+                    Text(tr("Paired devices"))
                 } footer: {
-                    Text("Only devices paired with a one-time invitation can connect. Each connection is authenticated with Ed25519 and ML-DSA-65 signatures.")
+                    Text(tr("Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it."))
                 }
+                .themedRows()
             }
-            .navigationTitle("Devices")
-            .toolbar {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    Button { showJoin = true } label: { Label("Join", systemImage: "qrcode.viewfinder") }
-                    Button { showInvite = true } label: { Label("Pair", systemImage: "plus") }
-                }
-            }
+            .themedBackground()
+            .navigationTitle(tr("Devices"))
             .sheet(isPresented: $showInvite) { InviteSheet().environmentObject(c) }
             .sheet(isPresented: $showJoin) { JoinSheet().environmentObject(c) }
-            .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
-                Button("Remove", role: .destructive) { if let d = removing { c.removeDevice(d) }; removing = nil }
+            .confirmationDialog(trf("Remove %1$s?", removing?.name ?? ""), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
+                Button(tr("Remove device"), role: .destructive) { if let d = removing { c.removeDevice(d) }; removing = nil }
             } message: {
-                Text("It will no longer be able to connect. You can pair it again later.")
+                Text(tr("Remove it so it can no longer connect. You can pair it again later."))
             }
         }
     }
@@ -69,21 +79,38 @@ struct DevicesView: View {
 
 struct DeviceRow: View {
     let device: Device
+    let setActive: (Bool) -> Void
     var body: some View {
         HStack(spacing: 12) {
             Circle()
-                .fill(device.paused ? Color.gray : (device.connected ? Color.green : Color.orange))
+                .fill(device.paused ? Color.secondary : (device.connected ? Theme.green : Theme.yellow))
                 .frame(width: 10, height: 10)
             VStack(alignment: .leading, spacing: 2) {
                 Text(device.name).font(.headline)
-                Text(device.shortId).font(.caption.monospaced()).foregroundStyle(.secondary)
-                Text(device.paused ? "Paused" : (device.connected ? "Connected · \(device.currentAddress ?? "")" : "Not connected"))
+                Text(verbatim: "\(device.shortId) · " + status)
                     .font(.caption).foregroundStyle(.secondary)
                 if !device.connected && !device.paused, let why = device.lastError {
-                    Text(why).font(.caption).foregroundStyle(.red)
+                    Text(why).font(.caption).foregroundStyle(Theme.red)
+                }
+                if !device.connected && !device.paused && !device.addresses.isEmpty {
+                    Text(trf("Trying: %1$s", device.addresses.joined(separator: ", ")))
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
+            Spacer()
+            Toggle(tr("Synchronize with this device"), isOn: Binding(get: { !device.paused }, set: setActive))
+                .labelsHidden()
+                .greenSwitch()
         }
+    }
+
+    private var status: String {
+        if device.paused { return tr("paused") }
+        if device.connected {
+            if let addr = device.currentAddress { return tr("connected") + " · " + addr }
+            return tr("connected")
+        }
+        return tr("not connected")
     }
 }
 
@@ -113,18 +140,18 @@ struct InviteSheet: View {
                         .frame(maxWidth: 280)
                         .padding()
                         .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
-                    Text("Scan with InLines on your other device. The code works once and expires in 15 minutes.")
+                    Text(tr("Scan with InLines on the other device. Works once, expires in 15 minutes."))
                         .multilineTextAlignment(.center).font(.callout)
-                    Text("This device: \(c.shortDeviceId)").font(.caption.monospaced()).foregroundStyle(.secondary)
-                    ShareLink(item: uri) { Label("Send invitation", systemImage: "square.and.arrow.up") }
-                    Text("Send it only through a channel you trust.").font(.caption).foregroundStyle(.secondary)
+                    Text(trf("This device: %1$s", c.shortDeviceId)).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    ShareLink(item: uri) { Label(tr("Send pairing code"), systemImage: "square.and.arrow.up") }
+                    Text(tr("Send it only through a channel you trust.")).font(.caption).foregroundStyle(.secondary)
                 } else {
                     ProgressView()
                 }
             }
             .padding()
-            .navigationTitle("Pair a device")
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .navigationTitle(tr("Pair a device"))
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } } }
             .task { uri = await c.createInvite() }
         }
         #if os(macOS)
@@ -146,29 +173,29 @@ struct JoinSheet: View {
             Form {
                 #if os(iOS)
                 Section {
-                    Button { scanning = true } label: { Label("Scan QR code", systemImage: "qrcode.viewfinder") }
+                    Button { scanning = true } label: { Label(tr("Scan a pairing code"), systemImage: "qrcode.viewfinder") }
                 }
                 #endif
-                Section("Or paste the invitation") {
+                Section(tr("Or paste the pairing code")) {
                     TextField("inlines://pair?…", text: $text, axis: .vertical)
                         .font(.caption.monospaced())
                         .onChange(of: text) { _, t in check(t) }
                 }
                 if let p = preview {
                     Section {
-                        LabeledContent("Device", value: p.name)
-                        LabeledContent("ID", value: p.shortId).font(.body.monospaced())
-                        Button("Pair with \(p.name)") { c.join(uri: text); dismiss() }
+                        LabeledContent(tr("Device"), value: p.name)
+                        LabeledContent(tr("ID"), value: p.shortId).font(.body.monospaced())
+                        Button(trf("Pair with %1$s", p.name)) { c.join(uri: text); dismiss() }
                             .buttonStyle(.borderedProminent)
                     } footer: {
-                        Text("Check that the other device shows the same ID.")
+                        Text(tr("Check that the other device shows the same ID."))
                     }
                 } else if let error {
                     Section { Text(error).foregroundStyle(.red) }
                 }
             }
-            .navigationTitle("Join a device")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+            .navigationTitle(tr("Pairing code"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } } }
             #if os(iOS)
             .sheet(isPresented: $scanning) {
                 QRScannerView { code in
@@ -190,7 +217,7 @@ struct JoinSheet: View {
             error = nil
         } catch {
             preview = nil
-            self.error = t.isEmpty ? nil : NodeController.describe(error)
+            self.error = t.isEmpty ? nil : tr("This is not a valid InLines pairing code.")
         }
     }
 }

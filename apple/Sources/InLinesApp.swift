@@ -53,7 +53,7 @@ struct InLinesApp: App {
             MenuBarView().environmentObject(controller)
         }
         Settings {
-            SecurityView().environmentObject(controller).frame(width: 520, height: 560)
+            SettingsView().environmentObject(controller).frame(width: 520, height: 620)
         }
         #endif
     }
@@ -89,14 +89,14 @@ struct MenuBarView: View {
     @EnvironmentObject var c: NodeController
     var body: some View {
         let connected = c.devices.filter(\.connected).count
-        Text(c.running ? "Running — \(connected) device(s) connected" : "Stopped")
+        Text(c.running ? trf("%1$d of %2$d devices connected", connected, c.devices.filter { !$0.paused }.count) : tr("Stopped"))
         Divider()
         ForEach(c.vaults, id: \.id) { v in
-            Text("\(v.label): \(v.fileCount) file(s)\(v.lastError == nil ? "" : " ⚠︎")")
+            Text(verbatim: "\(v.label): " + trn("%d database", "%d databases", Int(v.fileCount)) + (v.lastError == nil ? "" : " ⚠︎"))
         }
         Divider()
-        Button("Sync now") { c.rescan() }
-        Button("Quit InLines") { NSApplication.shared.terminate(nil) }
+        Button(tr("Sync now")) { c.rescan() }
+        Button(tr("Quit InLines")) { NSApplication.shared.terminate(nil) }
     }
 }
 #endif

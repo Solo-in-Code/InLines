@@ -180,6 +180,14 @@ def project(name, xcconfig, target_name):
 			knownRegions = (
 				en,
 				Base,
+				de,
+				es,
+				fr,
+				it,
+				nb,
+				nn,
+				"pt-BR",
+				"pt-PT",
 			);
 			mainGroup = {I['main']};
 			minimizedProjectReferenceProxies = 1;

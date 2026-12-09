@@ -3,24 +3,25 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject var c: NodeController
+    @AppStorage("appearance") private var appearance = AppAppearance.system.rawValue
     @State private var offerToReview: VaultOffer?
 
     var body: some View {
         Group {
             if let err = c.startupError {
                 ContentUnavailableView {
-                    Label("InLines cannot start", systemImage: "exclamationmark.triangle")
+                    Label(tr("InLines cannot start"), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(err)
                 }
             } else {
                 TabView {
                     VaultsView()
-                        .tabItem { Label("Vaults", systemImage: "lock.doc") }
+                        .tabItem { Label(tr("Vaults"), systemImage: "lock.doc") }
                     DevicesView()
-                        .tabItem { Label("Devices", systemImage: "laptopcomputer.and.iphone") }
-                    SecurityView()
-                        .tabItem { Label("Security", systemImage: "checkmark.shield") }
+                        .tabItem { Label(tr("Devices"), systemImage: "laptopcomputer.and.iphone") }
+                    SettingsView()
+                        .tabItem { Label(tr("Settings"), systemImage: "gearshape") }
                 }
             }
         }
@@ -33,8 +34,9 @@ struct RootView: View {
             OfferSheet(offer: o).environmentObject(c)
         }
         .alert(item: Binding(get: { c.notice.map(Notice.init) }, set: { _ in c.notice = nil })) { n in
-            Alert(title: Text("InLines"), message: Text(n.text))
+            Alert(title: Text(verbatim: "InLines"), message: Text(n.text))
         }
+        .preferredColorScheme(AppAppearance(rawValue: appearance)?.colorScheme)
         #if os(macOS)
         .frame(minWidth: 720, minHeight: 520)
         #endif
@@ -54,15 +56,17 @@ struct OfferBanner: View {
     let offer: VaultOffer
     let review: () -> Void
     var body: some View {
-        HStack {
-            Image(systemName: "tray.and.arrow.down")
-            Text("\(offer.deviceName) wants to share “\(offer.label)”")
+        HStack(spacing: 12) {
+            IconTile(systemName: "tray.and.arrow.down")
+            Text(trf("%1$s wants to share “%2$s” with you", offer.deviceName, offer.label))
+                .foregroundStyle(Theme.text)
                 .lineLimit(2)
             Spacer()
-            Button("Review", action: review).buttonStyle(.borderedProminent)
+            Button(tr("Review"), action: review).buttonStyle(.borderedProminent)
         }
-        .padding(10)
-        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        .padding(12)
+        .background(Theme.row, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
         .padding(.horizontal)
     }
 }
@@ -77,23 +81,27 @@ struct OfferSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    LabeledContent("Vault", value: offer.label)
-                    LabeledContent("From", value: offer.deviceName)
+                    LabeledContent(tr("Vault"), value: offer.label)
+                    LabeledContent(tr("From"), value: offer.deviceName)
                 } footer: {
-                    Text("Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it.")
+                    Text(tr("Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it."))
                 }
+                .themedRows()
                 Section {
                     #if os(iOS)
-                    Button("Keep in InLines (visible in the Files app)") {
+                    Button(tr("Keep in InLines (visible in the Files app)")) {
                         c.accept(offer, folder: nil); dismiss()
                     }
                     #endif
-                    Button("Choose a folder…") { picking = true }
-                    Button("Ignore", role: .destructive) { c.dismiss(offer); dismiss() }
+                    Button(tr("Choose folder…")) { picking = true }
+                    Button(tr("Ignore"), role: .destructive) { c.dismiss(offer); dismiss() }
                 }
+                .themedRows()
             }
-            .navigationTitle("Shared vault")
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Later") { dismiss() } } }
+            .formStyle(.grouped)
+            .themedBackground()
+            .navigationTitle(tr("Shared vault"))
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Later")) { dismiss() } } }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
                 if case .success(let url) = result { c.accept(offer, folder: url); dismiss() }
             }
