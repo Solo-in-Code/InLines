@@ -8,6 +8,10 @@ import UIKit
 #endif
 
 /// Receives core events on a Rust thread and forwards them to the main actor.
+/// The node is a Rust object (`Send + Sync`): it may be used from any thread. The generated
+/// Swift class does not say so, which the Swift 6 compiler reports when it is used on `queue`.
+extension InLinesNode: @unchecked Sendable {}
+
 final class EventBridge: EventListener, @unchecked Sendable {
     weak var controller: NodeController?
     func onEvent(event: NodeEvent) {
@@ -48,7 +52,8 @@ final class NodeController: ObservableObject {
         #endif
     }
 
-    static var dataDirectory: URL {
+    /// Only reads the file system, so it may be used from the node's queue.
+    nonisolated static var dataDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         var dir = base.appendingPathComponent("InLines", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -101,13 +106,16 @@ final class NodeController: ObservableObject {
     }
 
     func start() {
-        perform { n in
+        perform { [self] n in
             let port = try n.start()
             Task { @MainActor in
                 self.port = port
                 self.running = true
                 if let port { self.bonjour.publish(port: port) }
-                self.bonjour.browse { [weak self] address in self?.perform { try $0.hintAddress(address: address) } }
+                self.bonjour.browse { [weak self] address in
+                    guard let self else { return }
+                    self.perform { try $0.hintAddress(address: address) }
+                }
             }
         }
         refresh()
