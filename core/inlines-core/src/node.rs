@@ -1128,7 +1128,7 @@ async fn connector_task(inner: Arc<Inner>, mut shutdown: watch::Receiver<bool>) 
                     t.push((a, Some(d.id)));
                 }
             }
-            let hints: Vec<String> = st.hints.drain(..).collect();
+            let hints: Vec<String> = std::mem::take(&mut st.hints);
             for h in hints {
                 t.push((h, None));
             }
