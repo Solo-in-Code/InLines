@@ -14,7 +14,22 @@ OUT=apple/Frameworks/InLinesCoreFFI.xcframework
 export IPHONEOS_DEPLOYMENT_TARGET=17.0 MACOSX_DEPLOYMENT_TARGET=14.0
 
 TARGETS="aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios aarch64-apple-darwin x86_64-apple-darwin"
-rustup target add $TARGETS >/dev/null
+
+# Build with the Rust version in rust-toolchain.toml, through rustup (it can add the iPhone
+# targets; Homebrew's Rust cannot). Mixing two Rust installations breaks the build.
+command -v rustup >/dev/null || { echo "rustup is needed: https://rustup.rs (if Rust came from Homebrew: brew uninstall rust)" >&2; exit 1; }
+WANT=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+rustup toolchain install "$WANT" --profile minimal --component rustfmt,clippy >/dev/null
+for tool in cargo rustc; do
+  have=$($tool --version | awk '{print $2}')
+  if [ "$have" != "$WANT" ]; then
+    echo "$tool is $have ($(command -v $tool)), but InLines builds with Rust $WANT through rustup." >&2
+    echo "Another Rust installation comes first in PATH. If it is Homebrew's: brew uninstall rust, then open a new Terminal." >&2
+    exit 1
+  fi
+done
+echo "Rust $WANT ($(command -v cargo))"
+rustup target add --toolchain "$WANT" $TARGETS >/dev/null
 for t in $TARGETS; do
   echo "== $t"
   cargo build -p inlines-ffi --lib $FLAG --target "$t"
