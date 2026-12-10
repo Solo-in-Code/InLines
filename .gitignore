@@ -16,3 +16,6 @@ DerivedData/
 /linux/cargo-sources.json
 /.flatpak-builder
 /build
+
+# Python
+__pycache__/
