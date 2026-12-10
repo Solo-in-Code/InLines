@@ -208,6 +208,8 @@
     <string name="restart_text">Para ver o InLines no novo idioma, feche-o e abra-o de novo.</string>
     <string name="ok">OK</string>
     <string name="versions_kept_n">Versões mantidas por banco de dados: %1$d</string>
+    <string name="bg_app_refresh">Atualização em segundo plano</string>
+    <string name="ios_bg_footer">O iPhone não deixa os apps ficarem conectados em segundo plano. O InLines sincroniza enquanto está aberto, por cerca de meio minuto depois que você sai dele e de vez em quando, quando o iOS o desperta, com mais frequência à noite enquanto carrega. Mantenha a atualização em segundo plano ativada para o InLines e não o feche pelo alternador de apps. As alterações dos seus outros dispositivos esperam lá até então, então nada se perde.</string>
     <plurals name="databases_count">
         <item quantity="one">%d banco de dados</item>
         <item quantity="other">%d bancos de dados</item>

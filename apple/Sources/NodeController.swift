@@ -35,6 +35,8 @@ final class NodeController: ObservableObject {
     @Published var port: UInt16?
     @Published var addresses: [String] = []
     @Published var running = false
+    /// The app is on screen (iOS): background work must not stop the node then.
+    var isActive = false
     @Published var startupError: String?
     @Published var notice: String?
 
@@ -127,6 +129,19 @@ final class NodeController: ObservableObject {
             n.stop()
             Task { @MainActor in self.running = false }
         }
+    }
+
+    /// Waits until open() has created the node (a background launch starts from nothing).
+    func waitUntilOpen(timeout: Double) async {
+        let end = Date().addingTimeInterval(timeout)
+        while node == nil && startupError == nil && Date() < end {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+    }
+
+    /// Stops the node unless the app is on screen.
+    func stopIfInBackground() {
+        if !isActive { stop() }
     }
 
     /// For BGAppRefreshTask: start, give peers time to connect, sync, stop.

@@ -208,6 +208,8 @@
     <string name="restart_text">Um InLines in der neuen Sprache zu sehen, schließe die App und öffne sie wieder.</string>
     <string name="ok">OK</string>
     <string name="versions_kept_n">Aufbewahrte Versionen pro Datenbank: %1$d</string>
+    <string name="bg_app_refresh">Hintergrundaktualisierung</string>
+    <string name="ios_bg_footer">Das iPhone lässt Apps im Hintergrund nicht verbunden bleiben. InLines synchronisiert, solange es geöffnet ist, etwa eine halbe Minute nach dem Verlassen und von Zeit zu Zeit, wenn iOS es aufweckt – öfter nachts beim Laden. Lass die Hintergrundaktualisierung für InLines eingeschaltet und schließe es nicht in der App-Übersicht. Änderungen von deinen anderen Geräten warten dort bis dahin, es geht also nichts verloren.</string>
     <plurals name="databases_count">
         <item quantity="one">%d Datenbank</item>
         <item quantity="other">%d Datenbanken</item>

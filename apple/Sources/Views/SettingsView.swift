@@ -13,6 +13,19 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                #if os(iOS)
+                Section {
+                    Button(tr("Background App Refresh")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                } header: {
+                    Text(tr("Background"))
+                } footer: {
+                    Text(tr("iPhone does not let apps stay connected in the background. InLines synchronizes while it is open, for about half a minute after you leave it, and from time to time when iOS wakes it, more often at night while charging. Keep Background App Refresh on for InLines and do not close it from the app switcher. Changes from your other devices wait there until then, so nothing is lost."))
+                }
+                .themedRows()
+                #endif
+
                 Section {
                     Toggle(tr("Accept incoming connections"), isOn: setting(\.listen)).greenSwitch()
                     #if os(macOS)
