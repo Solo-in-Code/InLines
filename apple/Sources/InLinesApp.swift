@@ -11,12 +11,18 @@ struct InLinesApp: App {
     @StateObject private var controller = NodeController.shared
     @Environment(\.scenePhase) private var scenePhase
 
+    /// Short wake-ups that iOS grants from time to time (about 30 seconds each).
     static let refreshTaskId = "app.inlines.sync"
+    /// Longer runs that iOS grants when the phone is idle, usually at night while charging.
+    static let processingTaskId = "app.inlines.sync.long"
 
     init() {
         #if os(iOS)
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTaskId, using: nil) { task in
-            Self.handleRefresh(task)
+            Self.runInBackground(task, seconds: 22)
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.processingTaskId, using: nil) { task in
+            Self.runInBackground(task, seconds: 120)
         }
         #endif
     }
@@ -34,14 +40,24 @@ struct InLinesApp: App {
             #if os(iOS)
             switch phase {
             case .active:
+                controller.isActive = true
                 controller.start()
             case .background:
-                Self.scheduleRefresh()
-                // Finish in-flight transfers, then close all connections.
-                let id = UIApplication.shared.beginBackgroundTask(withName: "InLines sync")
-                DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
-                    controller.stop()
-                    UIApplication.shared.endBackgroundTask(id)
+                controller.isActive = false
+                Self.scheduleBackgroundWork()
+                // Keep synchronizing for as long as iOS allows after leaving the app (about
+                // 30 seconds), so a change just saved still reaches the other devices.
+                let extra = BackgroundTime()
+                extra.id = UIApplication.shared.beginBackgroundTask(withName: "InLines sync") {
+                    // iOS calls this on the main thread when the time is up.
+                    MainActor.assumeIsolated {
+                        controller.stopIfInBackground()
+                        extra.end()
+                    }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
+                    controller.stopIfInBackground()
+                    extra.end()
                 }
             default:
                 break
@@ -59,30 +75,52 @@ struct InLinesApp: App {
     }
 
     #if os(iOS)
-    static func scheduleRefresh() {
-        let req = BGAppRefreshTaskRequest(identifier: refreshTaskId)
-        req.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
-        try? BGTaskScheduler.shared.submit(req)
+    /// Asks iOS for the next background runs. iOS decides when they happen.
+    static func scheduleBackgroundWork() {
+        let refresh = BGAppRefreshTaskRequest(identifier: refreshTaskId)
+        refresh.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+        try? BGTaskScheduler.shared.submit(refresh)
+        let long = BGProcessingTaskRequest(identifier: processingTaskId)
+        long.requiresNetworkConnectivity = true
+        long.earliestBeginDate = Date(timeIntervalSinceNow: 60 * 60)
+        try? BGTaskScheduler.shared.submit(long)
     }
 
-    static func handleRefresh(_ task: BGTask) {
-        scheduleRefresh()
+    /// A background run: start the node (iOS may have launched the app just for this),
+    /// give the other devices time to connect and exchange changes, then stop.
+    static func runInBackground(_ task: BGTask, seconds: Double) {
+        scheduleBackgroundWork()
+        task.expirationHandler = {
+            Task { @MainActor in NodeController.shared.stopIfInBackground() }
+        }
         Task { @MainActor in
             let controller = NodeController.shared
             controller.open()
-            controller.backgroundSync(seconds: 12) {
+            await controller.waitUntilOpen(timeout: 8)
+            controller.backgroundSync(seconds: seconds) {
                 Task { @MainActor in
-                    controller.stop()
+                    controller.stopIfInBackground()
                     task.setTaskCompleted(success: true)
                 }
             }
         }
-        task.expirationHandler = {
-            Task { @MainActor in NodeController.shared.stop() }
-        }
     }
     #endif
 }
+
+#if os(iOS)
+/// The extra time iOS grants after leaving the app; ended once.
+@MainActor
+final class BackgroundTime {
+    var id = UIBackgroundTaskIdentifier.invalid
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
+    }
+}
+#endif
 
 #if os(macOS)
 struct MenuBarView: View {

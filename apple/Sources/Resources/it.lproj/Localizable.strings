@@ -26,6 +26,7 @@
 "Automatic" = "Automatico";
 "Back to vaults" = "Torna alle casseforti";
 "Background" = "In background";
+"Background App Refresh" = "Aggiorna app in background";
 "Background synchronization" = "Sincronizzazione in background";
 "Battery use" = "Uso della batteria";
 "Block screenshots" = "Blocca gli screenshot";
@@ -89,6 +90,7 @@
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "InLines non vede mai la tua password principale di KeePass. Sposta i tuoi database cifrati direttamente tra i tuoi dispositivi, senza alcun server.";
 "InLines vaults" = "Casseforti InLines";
 "Inside InLines Vaults" = "Dentro InLines Vaults";
+"iPhone does not let apps stay connected in the background. InLines synchronizes while it is open, for about half a minute after you leave it, and from time to time when iOS wakes it, more often at night while charging. Keep Background App Refresh on for InLines and do not close it from the app switcher. Changes from your other devices wait there until then, so nothing is lost." = "L'iPhone non consente alle app di restare connesse in background. InLines sincronizza mentre è aperto, per circa mezzo minuto dopo averlo lasciato e di tanto in tanto quando iOS lo risveglia, più spesso di notte durante la ricarica. Tieni attivo «Aggiorna app in background» per InLines e non chiuderlo dal selettore delle app. Le modifiche degli altri dispositivi aspettano lì fino ad allora, quindi non si perde nulla.";
 "It will be kept in %@. You can also choose another folder." = "Verrà conservata in %1$@. Puoi anche scegliere un'altra cartella.";
 "Keep in InLines (visible in the Files app)" = "Conserva in InLines (visibile nell'app File)";
 "Key exchange" = "Scambio di chiavi";

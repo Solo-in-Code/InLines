@@ -208,6 +208,8 @@
     <string name="restart_text">For å se InLines på det nye språket, lukk appen og åpne den igjen.</string>
     <string name="ok">OK</string>
     <string name="versions_kept_n">Versjoner som tas vare på per database: %1$d</string>
+    <string name="bg_app_refresh">Bakgrunnsoppdatering</string>
+    <string name="ios_bg_footer">iPhone lar ikke apper holde seg tilkoblet i bakgrunnen. InLines synkroniserer mens den er åpen, i omtrent et halvt minutt etter at du forlater den, og av og til når iOS vekker den, oftere om natten under lading. La bakgrunnsoppdatering være på for InLines, og ikke lukk den fra appveksleren. Endringer fra de andre enhetene dine venter der til da, så ingenting går tapt.</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d databaser</item>

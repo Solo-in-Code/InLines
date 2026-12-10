@@ -66,10 +66,12 @@
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
+		<string>processing</string>
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>app.inlines.sync</string>
+		<string>app.inlines.sync.long</string>
 	</array>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

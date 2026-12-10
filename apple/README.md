@@ -61,10 +61,20 @@ generated Swift bindings in `apple/Sources/Generated/`.
 
 ## Background sync on iOS
 
-iOS suspends apps in the background. InLines finishes in-flight transfers,
-closes its connections, and asks iOS for periodic background refreshes
-(`BGAppRefreshTask`). Open the app to sync immediately. The Mac app keeps
-running from the menu bar.
+iOS does not let apps stay connected in the background, so InLines syncs:
+
+- while it is open;
+- for about 25 seconds after you leave it (`beginBackgroundTask`), so a change
+  you just saved still reaches your other devices;
+- when iOS wakes it: short runs of about 22 seconds (`BGAppRefreshTask`) and
+  longer runs of up to 2 minutes when the phone is idle, usually at night
+  while charging (`BGProcessingTask`). iOS decides when; it also launches
+  InLines for these if it was not running.
+
+Background App Refresh must be on for InLines (Settings → General), Low Power
+Mode pauses it, and closing InLines from the app switcher stops it until you
+open it again. Changes made on other devices meanwhile wait there; nothing is
+lost. The Mac app keeps running from the menu bar.
 
 ## Regenerating the Xcode projects
 

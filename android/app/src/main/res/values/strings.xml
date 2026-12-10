@@ -209,6 +209,8 @@
     <string name="restart_text">To see InLines in the new language, close it and open it again.</string>
     <string name="ok">OK</string>
     <string name="versions_kept_n">Versions kept per database: %1$d</string>
+    <string name="bg_app_refresh">Background App Refresh</string>
+    <string name="ios_bg_footer">iPhone does not let apps stay connected in the background. InLines synchronizes while it is open, for about half a minute after you leave it, and from time to time when iOS wakes it, more often at night while charging. Keep Background App Refresh on for InLines and do not close it from the app switcher. Changes from your other devices wait there until then, so nothing is lost.</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d databases</item>
