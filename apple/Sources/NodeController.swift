@@ -115,11 +115,7 @@ final class NodeController: ObservableObject {
         return v.path
     }
 
-    nonisolated static func realPath(_ path: String) -> String {
-        guard let r = realpath(path, nil) else { return path }
-        defer { free(r) }
-        return String(cString: r)
-    }
+    nonisolated static func realPath(_ path: String) -> String { AppGroup.realPath(path) }
 
     private init() {
         bridge.controller = self
@@ -165,6 +161,7 @@ final class NodeController: ObservableObject {
                 var s = n.settings()
                 if s.discovery { s.discovery = false; try? n.setSettings(s: s) }
                 Self.moveVaultsInside(n)
+                AppGroup.recordVaultFolders(n.vaults().map(\.path))
                 Self.registerFilesLocation()
                 #endif
                 Task { @MainActor in
@@ -347,6 +344,7 @@ final class NodeController: ObservableObject {
         queue.asyncAfter(deadline: .now() + 0.2) {
             let devices = n.devices()
             let vaults = n.vaults()
+            AppGroup.recordVaultFolders(vaults.map(\.path))
             var files: [String: [VaultFile]] = [:]
             for v in vaults { files[v.id] = (try? n.files(vaultId: v.id)) ?? [] }
             let offers = n.pendingOffers()

@@ -56,6 +56,39 @@ enum AppGroup {
         return Date().timeIntervalSince(date) < 60
     }
 
+    /// The folders in Vaults that belong to a vault InLines synchronizes, written by the app
+    /// whenever its vaults change. The Files extension lets the others (vaults that were
+    /// stopped) be deleted.
+    private static var vaultFoldersFile: URL? { container?.appendingPathComponent("vault-folders.plist") }
+
+    static func recordVaultFolders(_ paths: [String]) {
+        guard let file = vaultFoldersFile, let inside = vaultsDirectory else { return }
+        let root = realPath(inside.path)
+        let names = paths.map { URL(fileURLWithPath: realPath($0)) }
+            .filter { $0.deletingLastPathComponent().path == root }
+            .map(\.lastPathComponent)
+            .sorted()
+        if let old = try? Data(contentsOf: file),
+           (try? PropertyListDecoder().decode([String].self, from: old)) == names { return }
+        if let data = try? PropertyListEncoder().encode(names) { try? data.write(to: file, options: .atomic) }
+        #if os(iOS)
+        FilesLocation.signalChanges()
+        #endif
+    }
+
+    /// nil until the app has written the list: then every folder counts as a vault.
+    static func vaultFolderNames() -> Set<String>? {
+        guard let file = vaultFoldersFile, let data = try? Data(contentsOf: file),
+              let names = try? PropertyListDecoder().decode([String].self, from: data) else { return nil }
+        return Set(names)
+    }
+
+    static func realPath(_ path: String) -> String {
+        guard let r = realpath(path, nil) else { return path }
+        defer { free(r) }
+        return String(cString: r)
+    }
+
     /// Whether the node's data and keys are in place (the app has run since it was updated).
     static var nodeIsSetUp: Bool {
         guard let dir = nodeDirectory else { return false }
