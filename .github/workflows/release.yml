@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds a release from a version tag (v1.2.3, or v1.2.3-beta.1 for a pre-release)
+# and puts every download on a *draft* GitHub release, with SHA256SUMS and the
+# CHANGELOG.md section as its notes. The owner reviews the draft and publishes it.
+# Windows is not part of releases yet.
+#
+# Actions › Release › Run workflow does a trial run on any branch: everything is
+# built (the Android release APK signed with the public test key) and nothing is
+# published.
+name: Release
+
+on:
+  push:
+    tags: ["v[0-9]*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version matches the tag
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: v
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            v="${GITHUB_REF_NAME#v}"
+            python3 scripts/version.py check "$v"
+          else
+            v="$(python3 scripts/version.py | awk 'NR==1 {print $1}')-trial"
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+  core:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  android:
+    needs: version
+    uses: ./.github/workflows/android.yml
+    with:
+      release: true
+      trial: ${{ github.ref_type != 'tag' }}
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+  linux:
+    needs: version
+    uses: ./.github/workflows/linux.yml
+
+  apple:
+    needs: version
+    uses: ./.github/workflows/apple.yml
+
+  publish:
+    name: Draft release
+    needs: [version, core, android, linux, apple]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - name: Name the downloads
+        env:
+          V: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir dist
+          cp artifacts/inlines-android-apk/*.apk "dist/InLines-$V-android.apk"
+          cp artifacts/inlines-linux-x86_64/InLines-linux-x86_64.tar.gz "dist/InLines-$V-linux-x86_64.tar.gz"
+          cp artifacts/inlines-linux-flatpak/InLines.flatpak "dist/InLines-$V-x86_64.flatpak"
+          cp artifacts/inlines-mac-app/InLines-mac.zip "dist/InLines-$V-mac.zip"
+          cp artifacts/inlines-ios-unsigned-ipa/InLines-unsigned.ipa "dist/InLines-$V-iphone-unsigned.ipa"
+          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref_type != 'tag'
+        with:
+          name: inlines-release-trial
+          path: dist/
+      - name: Create the draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.version.outputs.version }}
+        run: |
+          python3 scripts/version.py notes "$V" > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ### Downloads
+          - **Android:** `InLines-…-android.apk`
+          - **Linux:** `InLines-…-linux-x86_64.tar.gz` (any distribution: unpack and run `install.sh`) or `InLines-…-x86_64.flatpak` (`flatpak install --user`)
+          - **Mac:** `InLines-…-mac.zip` (macOS 14+; right-click › Open the first time)
+          - **iPhone and iPad:** `InLines-…-iphone-unsigned.ipa`, to sign yourself, or build it with Xcode (see `apple/README.md`)
+
+          Check a download with `sha256sum -c SHA256SUMS`.
+          NOTES
+          pre=""
+          case "$V" in *-*) pre="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
+            --draft $pre --title "InLines $V" --notes-file notes.md --verify-tag

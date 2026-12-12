@@ -9,14 +9,16 @@ name: Linux
 
 on:
   push:
+    branches: ["**"]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: linux-${{ github.ref }}
+  group: ${{ github.workflow }}-linux-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
