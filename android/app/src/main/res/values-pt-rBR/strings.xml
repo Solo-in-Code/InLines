@@ -211,6 +211,9 @@
     <string name="versions_kept_n">Versões mantidas por banco de dados: %1$d</string>
     <string name="bg_app_refresh">Atualização em segundo plano</string>
     <string name="ios_bg_footer">O iPhone não deixa os apps ficarem conectados em segundo plano. O InLines sincroniza enquanto está aberto, por cerca de meio minuto depois que você sai dele e de vez em quando, quando o iOS o desperta, com mais frequência à noite enquanto carrega. Mantenha a atualização em segundo plano ativada para o InLines e não o feche pelo alternador de apps. As alterações dos seus outros dispositivos esperam lá até então, então nada se perde.</string>
+    <string name="keep_in_root">Manter em InLines Vaults</string>
+    <string name="change_root">Alterar a pasta InLines Vaults…</string>
+    <string name="choose_root_text">Escolha a pasta onde o InLines guarda seus cofres, por exemplo uma nova pasta chamada “InLines Vaults” na sua pasta de início. Cada novo cofre ganha sua própria pasta nela.</string>
     <plurals name="databases_count">
         <item quantity="one">%d banco de dados</item>
         <item quantity="other">%d bancos de dados</item>

@@ -211,6 +211,9 @@
     <string name="versions_kept_n">Versjonar som blir tekne vare på per database: %1$d</string>
     <string name="bg_app_refresh">Bakgrunnsoppdatering</string>
     <string name="ios_bg_footer">iPhone lèt ikkje appar halde seg tilkopla i bakgrunnen. InLines synkroniserer medan han er open, i om lag eit halvt minutt etter at du forlèt han, og av og til når iOS vekkjer han, oftare om natta under lading. La bakgrunnsoppdatering vere på for InLines, og ikkje lukk han frå appvekslaren. Endringar frå dei andre einingane dine ventar der til då, så ingenting går tapt.</string>
+    <string name="keep_in_root">Behald i InLines Vaults</string>
+    <string name="change_root">Endre mappa for InLines Vaults …</string>
+    <string name="choose_root_text">Vel mappa der InLines oppbevarer kvelva dine, til dømes ei ny mappe kalla «InLines Vaults» i heimemappa di. Kvart nytt kvelv får si eiga mappe der.</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d databasar</item>

@@ -151,3 +151,21 @@ K("ios_bg_footer",
   "iPhone lèt ikkje appar halde seg tilkopla i bakgrunnen. InLines synkroniserer medan han er open, i om lag eit halvt minutt etter at du forlèt han, og av og til når iOS vekkjer han, oftare om natta under lading. La bakgrunnsoppdatering vere på for InLines, og ikkje lukk han frå appvekslaren. Endringar frå dei andre einingane dine ventar der til då, så ingenting går tapt.",
   "O iPhone não deixa os apps ficarem conectados em segundo plano. O InLines sincroniza enquanto está aberto, por cerca de meio minuto depois que você sai dele e de vez em quando, quando o iOS o desperta, com mais frequência à noite enquanto carrega. Mantenha a atualização em segundo plano ativada para o InLines e não o feche pelo alternador de apps. As alterações dos seus outros dispositivos esperam lá até então, então nada se perde.",
   "O iPhone não deixa as apps ficarem ligadas em segundo plano. O InLines sincroniza enquanto está aberto, durante cerca de meio minuto depois de sair dele e de vez em quando, quando o iOS o acorda, com mais frequência à noite enquanto carrega. Mantenha a atualização em segundo plano ativada para o InLines e não o feche no seletor de apps. As alterações dos seus outros dispositivos esperam lá até lá, por isso nada se perde.")
+
+# macOS: vaults kept inside a chosen "InLines Vaults" folder, like ~/InLines Vaults on Linux.
+K("keep_in_root", "Keep in InLines Vaults", "In InLines Vaults behalten", "Guardar en InLines Vaults",
+  "Garder dans InLines Vaults", "Tieni in InLines Vaults", "Behold i InLines Vaults", "Behald i InLines Vaults",
+  "Manter em InLines Vaults")
+K("change_root", "Change InLines Vaults folder…", "Ordner für InLines Vaults ändern …",
+  "Cambiar la carpeta de InLines Vaults…", "Changer le dossier InLines Vaults…", "Cambia la cartella InLines Vaults…",
+  "Endre mappen for InLines Vaults …", "Endre mappa for InLines Vaults …", "Alterar a pasta InLines Vaults…")
+K("choose_root_text",
+  "Choose the folder where InLines keeps your vaults, for example a new folder named “InLines Vaults” in your home folder. Each new vault gets its own folder in it.",
+  "Wähle den Ordner, in dem InLines deine Tresore ablegt, zum Beispiel einen neuen Ordner „InLines Vaults“ in deinem Benutzerordner. Jeder neue Tresor bekommt darin einen eigenen Ordner.",
+  "Elige la carpeta donde InLines guarda tus bóvedas, por ejemplo una carpeta nueva llamada «InLines Vaults» en tu carpeta de inicio. Cada bóveda nueva tendrá su propia carpeta dentro.",
+  "Choisissez le dossier où InLines range vos coffres, par exemple un nouveau dossier « InLines Vaults » dans votre dossier de départ. Chaque nouveau coffre y aura son propre dossier.",
+  "Scegli la cartella in cui InLines tiene le tue casseforti, ad esempio una nuova cartella «InLines Vaults» nella tua cartella Inizio. Ogni nuova cassaforte avrà lì la propria cartella.",
+  "Velg mappen der InLines oppbevarer hvelvene dine, for eksempel en ny mappe kalt «InLines Vaults» i hjemmemappen din. Hvert nye hvelv får sin egen mappe der.",
+  "Vel mappa der InLines oppbevarer kvelva dine, til dømes ei ny mappe kalla «InLines Vaults» i heimemappa di. Kvart nytt kvelv får si eiga mappe der.",
+  "Escolha a pasta onde o InLines guarda seus cofres, por exemplo uma nova pasta chamada “InLines Vaults” na sua pasta de início. Cada novo cofre ganha sua própria pasta nela.",
+  "Escolha a pasta onde o InLines guarda os seus cofres, por exemplo uma nova pasta chamada “InLines Vaults” na sua pasta pessoal. Cada novo cofre fica com a sua própria pasta lá dentro.")

@@ -32,6 +32,7 @@
 "Block screenshots" = "Block screenshots";
 "Cancel" = "Cancel";
 "Cannot read the selected file." = "Cannot read the selected file.";
+"Change InLines Vaults folder…" = "Change InLines Vaults folder…";
 "changed elsewhere" = "changed elsewhere";
 "changed here" = "changed here";
 "Changes apply after restarting InLines." = "Changes apply after restarting InLines.";
@@ -40,6 +41,7 @@
 "Changes the language of InLines only. You can also change it in iPhone Settings › Apps › InLines › Language." = "Changes the language of InLines only. You can also change it in iPhone Settings › Apps › InLines › Language.";
 "Check that the other device shows the same ID." = "Check that the other device shows the same ID.";
 "Choose folder…" = "Choose folder…";
+"Choose the folder where InLines keeps your vaults, for example a new folder named “InLines Vaults” in your home folder. Each new vault gets its own folder in it." = "Choose the folder where InLines keeps your vaults, for example a new folder named “InLines Vaults” in your home folder. Each new vault gets its own folder in it.";
 "Choose the folder with your .kdbx files" = "Choose the folder with your .kdbx files";
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Choose “Show a pairing code” and scan it with InLines on your other device.";
 "Close" = "Close";
@@ -94,6 +96,7 @@
 "iPhone does not let apps stay connected in the background. InLines synchronizes while it is open, for about half a minute after you leave it, and from time to time when iOS wakes it, more often at night while charging. Keep Background App Refresh on for InLines and do not close it from the app switcher. Changes from your other devices wait there until then, so nothing is lost." = "iPhone does not let apps stay connected in the background. InLines synchronizes while it is open, for about half a minute after you leave it, and from time to time when iOS wakes it, more often at night while charging. Keep Background App Refresh on for InLines and do not close it from the app switcher. Changes from your other devices wait there until then, so nothing is lost.";
 "It will be kept in %@. You can also choose another folder." = "It will be kept in %1$@. You can also choose another folder.";
 "Keep in InLines (visible in the Files app)" = "Keep in InLines (visible in the Files app)";
+"Keep in InLines Vaults" = "Keep in InLines Vaults";
 "Key exchange" = "Key exchange";
 "Language" = "Language";
 "Last problem" = "Last problem";

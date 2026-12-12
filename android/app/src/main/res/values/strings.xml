@@ -212,6 +212,9 @@
     <string name="versions_kept_n">Versions kept per database: %1$d</string>
     <string name="bg_app_refresh">Background App Refresh</string>
     <string name="ios_bg_footer">iPhone does not let apps stay connected in the background. InLines synchronizes while it is open, for about half a minute after you leave it, and from time to time when iOS wakes it, more often at night while charging. Keep Background App Refresh on for InLines and do not close it from the app switcher. Changes from your other devices wait there until then, so nothing is lost.</string>
+    <string name="keep_in_root">Keep in InLines Vaults</string>
+    <string name="change_root">Change InLines Vaults folder…</string>
+    <string name="choose_root_text">Choose the folder where InLines keeps your vaults, for example a new folder named “InLines Vaults” in your home folder. Each new vault gets its own folder in it.</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d databases</item>

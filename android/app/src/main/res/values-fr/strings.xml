@@ -211,6 +211,9 @@
     <string name="versions_kept_n">Versions conservées par base : %1$d</string>
     <string name="bg_app_refresh">Actualisation en arrière-plan</string>
     <string name="ios_bg_footer">L\'iPhone ne laisse pas les apps rester connectées en arrière-plan. InLines synchronise lorsqu\'il est ouvert, environ une demi-minute après l\'avoir quitté, et de temps en temps quand iOS le réveille, plus souvent la nuit pendant la charge. Laissez l\'actualisation en arrière-plan activée pour InLines et ne le fermez pas depuis le sélecteur d\'apps. Les modifications de vos autres appareils y attendent jusque-là : rien n\'est perdu.</string>
+    <string name="keep_in_root">Garder dans InLines Vaults</string>
+    <string name="change_root">Changer le dossier InLines Vaults…</string>
+    <string name="choose_root_text">Choisissez le dossier où InLines range vos coffres, par exemple un nouveau dossier « InLines Vaults » dans votre dossier de départ. Chaque nouveau coffre y aura son propre dossier.</string>
     <plurals name="databases_count">
         <item quantity="one">%d base de données</item>
         <item quantity="other">%d bases de données</item>

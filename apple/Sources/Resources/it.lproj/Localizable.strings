@@ -32,6 +32,7 @@
 "Block screenshots" = "Blocca gli screenshot";
 "Cancel" = "Annulla";
 "Cannot read the selected file." = "Impossibile leggere il file selezionato.";
+"Change InLines Vaults folder…" = "Cambia la cartella InLines Vaults…";
 "changed elsewhere" = "modificato altrove";
 "changed here" = "modificato qui";
 "Changes apply after restarting InLines." = "Le modifiche si applicano dopo il riavvio di InLines.";
@@ -40,6 +41,7 @@
 "Changes the language of InLines only. You can also change it in iPhone Settings › Apps › InLines › Language." = "Cambia solo la lingua di InLines. Puoi cambiarla anche in Impostazioni di iPhone › App › InLines › Lingua.";
 "Check that the other device shows the same ID." = "Verifica che l'altro dispositivo mostri lo stesso ID.";
 "Choose folder…" = "Scegli cartella…";
+"Choose the folder where InLines keeps your vaults, for example a new folder named “InLines Vaults” in your home folder. Each new vault gets its own folder in it." = "Scegli la cartella in cui InLines tiene le tue casseforti, ad esempio una nuova cartella «InLines Vaults» nella tua cartella Inizio. Ogni nuova cassaforte avrà lì la propria cartella.";
 "Choose the folder with your .kdbx files" = "Scegli la cartella con i tuoi file .kdbx";
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Scegli «Mostra un codice di associazione» e scansionalo con InLines sull'altro dispositivo.";
 "Close" = "Chiudi";
@@ -94,6 +96,7 @@
 "iPhone does not let apps stay connected in the background. InLines synchronizes while it is open, for about half a minute after you leave it, and from time to time when iOS wakes it, more often at night while charging. Keep Background App Refresh on for InLines and do not close it from the app switcher. Changes from your other devices wait there until then, so nothing is lost." = "L'iPhone non consente alle app di restare connesse in background. InLines sincronizza mentre è aperto, per circa mezzo minuto dopo averlo lasciato e di tanto in tanto quando iOS lo risveglia, più spesso di notte durante la ricarica. Tieni attivo «Aggiorna app in background» per InLines e non chiuderlo dal selettore delle app. Le modifiche degli altri dispositivi aspettano lì fino ad allora, quindi non si perde nulla.";
 "It will be kept in %@. You can also choose another folder." = "Verrà conservata in %1$@. Puoi anche scegliere un'altra cartella.";
 "Keep in InLines (visible in the Files app)" = "Conserva in InLines (visibile nell'app File)";
+"Keep in InLines Vaults" = "Tieni in InLines Vaults";
 "Key exchange" = "Scambio di chiavi";
 "Language" = "Lingua";
 "Last problem" = "Ultimo problema";
