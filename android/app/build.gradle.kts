@@ -25,12 +25,22 @@ android {
 
     signingConfigs {
         // A fixed key for test builds, so a new test APK installs as an update of the last one.
-        // It is public on purpose and only for debug builds; releases will use a private key.
+        // It is public on purpose and only for debug builds; releases use a private key.
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
             keyAlias = "androiddebugkey"
             keyPassword = "android"
+        }
+        // The private release key, given only to the release workflow (GitHub secrets, see
+        // docs/RELEASING.md). Never in the repository.
+        System.getenv("INLINES_RELEASE_KEYSTORE")?.let { keystore ->
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("INLINES_RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("INLINES_RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("INLINES_RELEASE_KEY_PASSWORD")
+            }
         }
     }
 
@@ -41,6 +51,12 @@ android {
             versionNameSuffix = "-test"
         }
         release {
+            signingConfig = when {
+                System.getenv("INLINES_RELEASE_KEYSTORE") != null -> signingConfigs.getByName("release")
+                // A trial run of the release build (never published): the public test key.
+                System.getenv("INLINES_RELEASE_TRIAL") == "1" -> signingConfigs.getByName("debug")
+                else -> null
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
