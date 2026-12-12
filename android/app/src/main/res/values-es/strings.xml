@@ -178,7 +178,8 @@
     <string name="add">Añadir</string>
     <string name="new_vault_in_app">Nueva bóveda en InLines</string>
     <string name="use_existing_folder">Usar una carpeta existente…</string>
-    <string name="new_vault_text">Crea una carpeta en Archivos › En mi iPhone › InLines. Guarda o mueve ahí tus archivos .kdbx.</string>
+    <string name="new_vault_text">Crea una carpeta en Archivos › Explorar › InLines. Guarda o mueve ahí tus archivos .kdbx.</string>
+    <string name="files_location_path">Archivos › InLines › %1$s</string>
     <string name="vaults_footer_ios">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.</string>
     <string name="no_kdbx">Aún no hay archivos .kdbx.</string>
     <string name="folder">Carpeta</string>

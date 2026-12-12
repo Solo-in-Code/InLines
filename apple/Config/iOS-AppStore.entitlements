@@ -4,5 +4,10 @@
 <dict>
 	<!-- Request com.apple.developer.networking.multicast from Apple to enable
 	     UDP LAN discovery on iOS; Bonjour works without it. -->
+	<!-- Shared with the Files extension: vaults, the node's data and its keys. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(INLINES_APP_GROUP)</string>
+	</array>
 </dict>
 </plist>

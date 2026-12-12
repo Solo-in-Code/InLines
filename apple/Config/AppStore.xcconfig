@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // InLines.xcodeproj — App Store / TestFlight distribution.
 #include "Common.xcconfig"
-PRODUCT_BUNDLE_IDENTIFIER = app.inlines.InLines
+// The app's identifier; the Files extension and the App Group follow it.
+INLINES_APP_ID = app.inlines.InLines
+PRODUCT_BUNDLE_IDENTIFIER = $(INLINES_APP_ID)
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) INLINES_APPSTORE
 CODE_SIGN_STYLE = Automatic
 // Set the publisher's team ID here or in Xcode.

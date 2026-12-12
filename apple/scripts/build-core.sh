@@ -41,7 +41,7 @@ cargo build -p inlines-ffi --lib $FLAG
 GEN=$(mktemp -d)
 ./target/$PROFILE/uniffi-bindgen generate --library ./target/$PROFILE/libinlines_ffi.dylib \
   --language swift --out-dir "$GEN" --config core/inlines-ffi/uniffi.toml
-cp "$GEN/InLinesCore.swift" apple/Sources/Generated/InLinesCore.swift
+cp "$GEN/InLinesCore.swift" apple/Shared/Generated/InLinesCore.swift
 cp "$GEN/InLinesCoreFFI.h" apple/FFI/InLinesCoreFFI.h
 sed 's/^module InLinesCoreFFI/module InLinesCoreFFI/' "$GEN/InLinesCoreFFI.modulemap" > apple/FFI/module.modulemap
 

@@ -296,3 +296,43 @@ async fn unreachable_device_reports_why() {
     assert!(!addrs.is_empty());
     assert!(addrs.iter().all(|x| !x.starts_with("127.") && !x.starts_with("[fe80")), "{addrs:?}");
 }
+
+/// iOS moves vault folders into its file provider: the vault keeps synchronizing from the new
+/// folder, and a database already there is not treated as a new local change.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn relocated_vault_keeps_synchronizing() {
+    let a = make("Laptop").await;
+    let b = make("Phone").await;
+    pair(&a, &b).await;
+    let da = tempfile::tempdir().unwrap();
+    let db = tempfile::tempdir().unwrap();
+    std::fs::write(da.path().join("Passwords.kdbx"), synthetic_kdbx4(b"v1")).unwrap();
+    let v = share(&a, &b, da.path(), db.path()).await;
+    wait_for("initial sync", || async { kdbx_files(db.path()) == kdbx_files(da.path()) }).await;
+
+    // Move B's folder elsewhere, then point the vault at it.
+    let moved = tempfile::tempdir().unwrap();
+    let new_b = moved.path().join("Family");
+    std::fs::rename(db.path(), &new_b).unwrap();
+    b.node.relocate_vault(&v, &new_b).await.unwrap();
+    assert_eq!(b.node.vaults().await[0].path, std::fs::canonicalize(&new_b).unwrap());
+    // Relocating to the same folder again changes nothing; an unknown vault is an error.
+    b.node.relocate_vault(&v, &new_b).await.unwrap();
+    assert!(b.node.relocate_vault(&VaultId([7; 16]), &new_b).await.is_err());
+
+    // Edits still travel both ways, and no conflict copy appears.
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    std::fs::write(da.path().join("Passwords.kdbx"), synthetic_kdbx4(b"v2 from laptop")).unwrap();
+    wait_for("edit A -> moved B", || async {
+        std::fs::read(new_b.join("Passwords.kdbx")).ok() == Some(synthetic_kdbx4(b"v2 from laptop"))
+    })
+    .await;
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    std::fs::write(new_b.join("Passwords.kdbx"), synthetic_kdbx4(b"v3 from phone")).unwrap();
+    wait_for("edit moved B -> A", || async {
+        std::fs::read(da.path().join("Passwords.kdbx")).unwrap() == synthetic_kdbx4(b"v3 from phone")
+    })
+    .await;
+    assert_eq!(kdbx_files(da.path()).len(), 1);
+    assert_eq!(kdbx_files(&new_b).len(), 1);
+}

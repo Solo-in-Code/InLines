@@ -179,7 +179,8 @@
     <string name="add">Add</string>
     <string name="new_vault_in_app">New vault in InLines</string>
     <string name="use_existing_folder">Use an existing folder…</string>
-    <string name="new_vault_text">Creates a folder in Files › On My iPhone › InLines. Save or move your .kdbx files there.</string>
+    <string name="new_vault_text">Creates a folder in Files › Browse › InLines. Save or move your .kdbx files there.</string>
+    <string name="files_location_path">Files › InLines › %1$s</string>
     <string name="vaults_footer_ios">A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.</string>
     <string name="no_kdbx">No .kdbx files yet.</string>
     <string name="folder">Folder</string>

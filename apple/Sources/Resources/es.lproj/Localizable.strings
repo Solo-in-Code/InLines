@@ -51,7 +51,7 @@
 "Copy pairing code" = "Copiar código de vinculación";
 "Core" = "Núcleo";
 "Create" = "Crear";
-"Creates a folder in Files › On My iPhone › InLines. Save or move your .kdbx files there." = "Crea una carpeta en Archivos › En mi iPhone › InLines. Guarda o mueve ahí tus archivos .kdbx.";
+"Creates a folder in Files › Browse › InLines. Save or move your .kdbx files there." = "Crea una carpeta en Archivos › Explorar › InLines. Guarda o mueve ahí tus archivos .kdbx.";
 "Dark" = "Oscuro";
 "Databases" = "Bases de datos";
 "Delete" = "Eliminar";
@@ -69,6 +69,7 @@
 "Edition" = "Edición";
 "Encryption" = "Cifrado";
 "Files" = "Archivos";
+"Files › InLines › %@" = "Archivos › InLines › %1$@";
 "Find paired devices on this network" = "Buscar dispositivos vinculados en esta red";
 "Folder" = "Carpeta";
 "Folder for “%@”" = "Carpeta para «%1$@»";

@@ -178,7 +178,8 @@
     <string name="add">Legg til</string>
     <string name="new_vault_in_app">Nytt hvelv i InLines</string>
     <string name="use_existing_folder">Bruk en eksisterende mappe …</string>
-    <string name="new_vault_text">Oppretter en mappe i Filer › På min iPhone › InLines. Lagre eller flytt .kdbx-filene dine dit.</string>
+    <string name="new_vault_text">Oppretter en mappe i Filer › Bla gjennom › InLines. Lagre eller flytt .kdbx-filene dine dit.</string>
+    <string name="files_location_path">Filer › InLines › %1$s</string>
     <string name="vaults_footer_ios">Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk.</string>
     <string name="no_kdbx">Ingen .kdbx-filer ennå.</string>
     <string name="folder">Mappe</string>

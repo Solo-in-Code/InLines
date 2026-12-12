@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The Files extension (iOS and iPadOS only) of the Free edition: shows the vaults kept
+// inside InLines as the "InLines" location in the Files app.
+#include "Free.xcconfig"
+PRODUCT_NAME = InLinesFiles
+PRODUCT_BUNDLE_IDENTIFIER = $(INLINES_APP_ID).files
+INFOPLIST_FILE = Config/FileProvider-Info.plist
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+SDKROOT = iphoneos
+CODE_SIGN_ENTITLEMENTS = Config/iOS-FileProvider.entitlements
+CODE_SIGN_ENTITLEMENTS[sdk=iphone*] = Config/iOS-FileProvider.entitlements
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) INLINES_EXTENSION
+APPLICATION_EXTENSION_API_ONLY = YES
+SKIP_INSTALL = YES
+ENABLE_PREVIEWS = NO
+ASSETCATALOG_COMPILER_APPICON_NAME =
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME =
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks

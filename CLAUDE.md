@@ -38,7 +38,7 @@ to the one that asked (for example an engine change for Desktop is an issue in S
 
 - **Core:** `core/inlines-core` (sync engine, TLS 1.3 with X25519MLKEM768 only, Ed25519 + ML-DSA-65
   identities, KDBX checks, versions, conflict copies) and `core/inlines-ffi` (UniFFI 0.28.3 bindings).
-  Generated bindings are committed: `apple/Sources/Generated/`, `apple/FFI/` and
+  Generated bindings are committed: `apple/Shared/Generated/`, `apple/FFI/` and
   `android/app/src/main/java/app/inlines/core/`; CI fails if Android's are stale.
 - **Texts:** every platform's texts come from the tables in `i18n/strings_*.py`;
   `python3 i18n/make_strings.py` writes Android `strings.xml`, Apple `Localizable.strings` and

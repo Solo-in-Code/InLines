@@ -844,6 +844,8 @@ internal open class UniffiVTableCallbackInterfacePlatformSecretStore(
 
 
 
+
+
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -899,6 +901,8 @@ internal interface UniffiLib : Library {
     ): RustBuffer.ByValue
     fun uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    fun uniffi_inlines_ffi_fn_method_inlinesnode_relocate_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     fun uniffi_inlines_ffi_fn_method_inlinesnode_remove_device(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     fun uniffi_inlines_ffi_fn_method_inlinesnode_remove_vault(`ptr`: Pointer,`vaultId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1095,6 +1099,8 @@ internal interface UniffiLib : Library {
     ): Short
     fun uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers(
     ): Short
+    fun uniffi_inlines_ffi_checksum_method_inlinesnode_relocate_vault(
+    ): Short
     fun uniffi_inlines_ffi_checksum_method_inlinesnode_remove_device(
     ): Short
     fun uniffi_inlines_ffi_checksum_method_inlinesnode_remove_vault(
@@ -1210,6 +1216,9 @@ private fun uniffiCheckApiChecksums(lib: UniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers() != 32768.toShort()) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_relocate_vault() != 63718.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if (lib.uniffi_inlines_ffi_checksum_method_inlinesnode_remove_device() != 62014.toShort()) {
@@ -1714,6 +1723,11 @@ public interface InLinesNodeInterface {
     
     fun `pendingOffers`(): List<VaultOffer>
     
+    /**
+     * Point a vault at another folder after its files were moved there.
+     */
+    fun `relocateVault`(`vaultId`: kotlin.String, `path`: kotlin.String)
+    
     fun `removeDevice`(`deviceId`: kotlin.String)
     
     fun `removeVault`(`vaultId`: kotlin.String)
@@ -2020,6 +2034,21 @@ open class InLinesNode: Disposable, AutoCloseable, InLinesNodeInterface {
     }
     )
     }
+    
+
+    
+    /**
+     * Point a vault at another folder after its files were moved there.
+     */
+    @Throws(InLinesException::class)override fun `relocateVault`(`vaultId`: kotlin.String, `path`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(InLinesException) { _status ->
+    UniffiLib.INSTANCE.uniffi_inlines_ffi_fn_method_inlinesnode_relocate_vault(
+        it, FfiConverterString.lower(`vaultId`),FfiConverterString.lower(`path`),_status)
+}
+    }
+    
     
 
     

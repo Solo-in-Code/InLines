@@ -4,8 +4,10 @@
 
 Both projects build the same SwiftUI sources (apple/Sources, a folder that
 Xcode 16+ keeps in sync automatically) for iOS, iPadOS and macOS, and link
-the Rust core from apple/Frameworks/InLinesCoreFFI.xcframework. They differ
-only in their xcconfig:
+the Rust core from apple/Frameworks/InLinesCoreFFI.xcframework. On iOS the app
+embeds a File Provider extension (apple/FileProvider) that shows the vaults in
+the Files app; apple/Shared is compiled into both. They differ only in their
+xcconfig:
 
 * free.xcodeproj    -> Config/Free.xcconfig     (direct install, no App Store)
 * InLines.xcodeproj -> Config/AppStore.xcconfig (App Store / TestFlight)
@@ -23,16 +25,20 @@ def oid(*parts):
     return hashlib.md5("/".join(parts).encode()).hexdigest()[:24].upper()
 
 
-def project(name, xcconfig, target_name):
+def project(name, xcconfig, ext_xcconfig, target_name):
     k = lambda *p: oid(name, *p)
     ids = {n: k(n) for n in [
         "project", "main", "products", "config_group", "frameworks_group", "sync",
         "app", "target", "src_phase", "frm_phase", "res_phase",
         "xcfw", "xcfw_build", "xcconfig", "common", "infoplist", "ent_mac", "ent_ios_free",
         "ent_ios_store", "pcl", "tcl", "p_debug", "p_release", "t_debug", "t_release",
+        "shared_sync", "fp_sync", "appex", "ext", "ext_src", "ext_frm", "ext_res", "ext_xcfw_build",
+        "ext_xcconfig", "ext_info", "ent_fp", "ecl", "e_debug", "e_release", "embed_phase",
+        "appex_build", "proxy", "dep",
     ]}
     I = ids
     xc_name = os.path.basename(xcconfig)
+    ext_name = os.path.basename(ext_xcconfig)
 
     project_settings_common = """				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -62,7 +68,33 @@ def project(name, xcconfig, target_name):
 
 /* Begin PBXBuildFile section */
 		{I['xcfw_build']} /* InLinesCoreFFI.xcframework in Frameworks */ = {{isa = PBXBuildFile; fileRef = {I['xcfw']} /* InLinesCoreFFI.xcframework */; }};
+		{I['ext_xcfw_build']} /* InLinesCoreFFI.xcframework in Frameworks */ = {{isa = PBXBuildFile; fileRef = {I['xcfw']} /* InLinesCoreFFI.xcframework */; }};
+		{I['appex_build']} /* InLinesFiles.appex in Embed Foundation Extensions */ = {{isa = PBXBuildFile; fileRef = {I['appex']} /* InLinesFiles.appex */; platformFilter = ios; settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		{I['proxy']} /* PBXContainerItemProxy */ = {{
+			isa = PBXContainerItemProxy;
+			containerPortal = {I['project']} /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = {I['ext']};
+			remoteInfo = InLinesFiles;
+		}};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		{I['embed_phase']} /* Embed Foundation Extensions */ = {{
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				{I['appex_build']} /* InLinesFiles.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		}};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		{I['app']} /* InLines.app */ = {{isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "InLines.app"; sourceTree = BUILT_PRODUCTS_DIR; }};
@@ -73,12 +105,26 @@ def project(name, xcconfig, target_name):
 		{I['ent_mac']} /* macOS.entitlements */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = macOS.entitlements; sourceTree = "<group>"; }};
 		{I['ent_ios_free']} /* iOS-Free.entitlements */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iOS-Free.entitlements"; sourceTree = "<group>"; }};
 		{I['ent_ios_store']} /* iOS-AppStore.entitlements */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iOS-AppStore.entitlements"; sourceTree = "<group>"; }};
+		{I['appex']} /* InLinesFiles.appex */ = {{isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = InLinesFiles.appex; sourceTree = BUILT_PRODUCTS_DIR; }};
+		{I['ext_xcconfig']} /* {ext_name} */ = {{isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = {ext_name}; sourceTree = "<group>"; }};
+		{I['ext_info']} /* FileProvider-Info.plist */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "FileProvider-Info.plist"; sourceTree = "<group>"; }};
+		{I['ent_fp']} /* iOS-FileProvider.entitlements */ = {{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iOS-FileProvider.entitlements"; sourceTree = "<group>"; }};
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		{I['sync']} /* Sources */ = {{
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Sources;
+			sourceTree = "<group>";
+		}};
+		{I['shared_sync']} /* Shared */ = {{
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		}};
+		{I['fp_sync']} /* FileProvider */ = {{
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FileProvider;
 			sourceTree = "<group>";
 		}};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -92,6 +138,14 @@ def project(name, xcconfig, target_name):
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
+		{I['ext_frm']} /* Frameworks */ = {{
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				{I['ext_xcfw_build']} /* InLinesCoreFFI.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		}};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -99,6 +153,8 @@ def project(name, xcconfig, target_name):
 			isa = PBXGroup;
 			children = (
 				{I['sync']} /* Sources */,
+				{I['shared_sync']} /* Shared */,
+				{I['fp_sync']} /* FileProvider */,
 				{I['config_group']} /* Config */,
 				{I['frameworks_group']} /* Frameworks */,
 				{I['products']} /* Products */,
@@ -109,6 +165,7 @@ def project(name, xcconfig, target_name):
 			isa = PBXGroup;
 			children = (
 				{I['app']} /* InLines.app */,
+				{I['appex']} /* InLinesFiles.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -122,6 +179,9 @@ def project(name, xcconfig, target_name):
 				{I['ent_mac']} /* macOS.entitlements */,
 				{I['ent_ios_free']} /* iOS-Free.entitlements */,
 				{I['ent_ios_store']} /* iOS-AppStore.entitlements */,
+				{I['ext_xcconfig']} /* {ext_name} */,
+				{I['ext_info']} /* FileProvider-Info.plist */,
+				{I['ent_fp']} /* iOS-FileProvider.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -144,13 +204,16 @@ def project(name, xcconfig, target_name):
 				{I['src_phase']} /* Sources */,
 				{I['frm_phase']} /* Frameworks */,
 				{I['res_phase']} /* Resources */,
+				{I['embed_phase']} /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				{I['dep']} /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				{I['sync']} /* Sources */,
+				{I['shared_sync']} /* Shared */,
 			);
 			name = "{target_name}";
 			packageProductDependencies = (
@@ -158,6 +221,29 @@ def project(name, xcconfig, target_name):
 			productName = "InLines";
 			productReference = {I['app']} /* InLines.app */;
 			productType = "com.apple.product-type.application";
+		}};
+		{I['ext']} /* InLinesFiles */ = {{
+			isa = PBXNativeTarget;
+			buildConfigurationList = {I['ecl']} /* Build configuration list for PBXNativeTarget "InLinesFiles" */;
+			buildPhases = (
+				{I['ext_src']} /* Sources */,
+				{I['ext_frm']} /* Frameworks */,
+				{I['ext_res']} /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				{I['fp_sync']} /* FileProvider */,
+				{I['shared_sync']} /* Shared */,
+			);
+			name = InLinesFiles;
+			packageProductDependencies = (
+			);
+			productName = InLinesFiles;
+			productReference = {I['appex']} /* InLinesFiles.appex */;
+			productType = "com.apple.product-type.app-extension";
 		}};
 /* End PBXNativeTarget section */
 
@@ -170,6 +256,9 @@ def project(name, xcconfig, target_name):
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {{
 					{I['target']} = {{
+						CreatedOnToolsVersion = 16.0;
+					}};
+					{I['ext']} = {{
 						CreatedOnToolsVersion = 16.0;
 					}};
 				}};
@@ -197,12 +286,20 @@ def project(name, xcconfig, target_name):
 			projectRoot = "";
 			targets = (
 				{I['target']} /* {target_name} */,
+				{I['ext']} /* InLinesFiles */,
 			);
 		}};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		{I['res_phase']} /* Resources */ = {{
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		}};
+		{I['ext_res']} /* Resources */ = {{
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -219,7 +316,23 @@ def project(name, xcconfig, target_name):
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		}};
+		{I['ext_src']} /* Sources */ = {{
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		}};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		{I['dep']} /* PBXTargetDependency */ = {{
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = {I['ext']} /* InLinesFiles */;
+			targetProxy = {I['proxy']} /* PBXContainerItemProxy */;
+		}};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		{I['p_debug']} /* Debug */ = {{
@@ -260,6 +373,20 @@ def project(name, xcconfig, target_name):
 			}};
 			name = Release;
 		}};
+		{I['e_debug']} /* Debug */ = {{
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = {I['ext_xcconfig']} /* {ext_name} */;
+			buildSettings = {{
+			}};
+			name = Debug;
+		}};
+		{I['e_release']} /* Release */ = {{
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = {I['ext_xcconfig']} /* {ext_name} */;
+			buildSettings = {{
+			}};
+			name = Release;
+		}};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -277,6 +404,15 @@ def project(name, xcconfig, target_name):
 			buildConfigurations = (
 				{I['t_debug']} /* Debug */,
 				{I['t_release']} /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		}};
+		{I['ecl']} /* Build configuration list for PBXNativeTarget "InLinesFiles" */ = {{
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				{I['e_debug']} /* Debug */,
+				{I['e_release']} /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -323,8 +459,8 @@ WORKSPACE = """<?xml version="1.0" encoding="UTF-8"?>
 """
 
 
-def write(proj, xcconfig, target_name):
-    text, ids = project(proj.replace(".xcodeproj", ""), xcconfig, target_name)
+def write(proj, xcconfig, ext_xcconfig, target_name):
+    text, ids = project(proj.replace(".xcodeproj", ""), xcconfig, ext_xcconfig, target_name)
     base = os.path.join(APPLE, proj)
     os.makedirs(os.path.join(base, "project.xcworkspace"), exist_ok=True)
     os.makedirs(os.path.join(base, "xcshareddata", "xcschemes"), exist_ok=True)
@@ -338,5 +474,5 @@ def write(proj, xcconfig, target_name):
 
 
 if __name__ == "__main__":
-    write("free.xcodeproj", "Config/Free.xcconfig", "InLines Free")
-    write("InLines.xcodeproj", "Config/AppStore.xcconfig", "InLines")
+    write("free.xcodeproj", "Config/Free.xcconfig", "Config/FileProvider-Free.xcconfig", "InLines Free")
+    write("InLines.xcodeproj", "Config/AppStore.xcconfig", "Config/FileProvider-AppStore.xcconfig", "InLines")

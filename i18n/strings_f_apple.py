@@ -29,15 +29,18 @@ K("new_vault_in_app", "New vault in InLines", "Neuer Tresor in InLines", "Nueva 
 K("use_existing_folder", "Use an existing folder…", "Vorhandenen Ordner verwenden …", "Usar una carpeta existente…",
   "Utiliser un dossier existant…", "Usa una cartella esistente…", "Bruk en eksisterende mappe …",
   "Bruk ei eksisterande mappe …", "Usar uma pasta existente…")
-K("new_vault_text", "Creates a folder in Files › On My iPhone › InLines. Save or move your .kdbx files there.",
-  "Erstellt einen Ordner unter Dateien › Auf meinem iPhone › InLines. Sichere oder bewege deine .kdbx-Dateien dorthin.",
-  "Crea una carpeta en Archivos › En mi iPhone › InLines. Guarda o mueve ahí tus archivos .kdbx.",
-  "Crée un dossier dans Fichiers › Sur mon iPhone › InLines. Enregistrez-y ou déplacez-y vos fichiers .kdbx.",
-  "Crea una cartella in File › Su iPhone › InLines. Salva o sposta lì i tuoi file .kdbx.",
-  "Oppretter en mappe i Filer › På min iPhone › InLines. Lagre eller flytt .kdbx-filene dine dit.",
-  "Opprettar ei mappe i Filer › På min iPhone › InLines. Lagre eller flytt .kdbx-filene dine dit.",
-  "Cria uma pasta em Arquivos › No Meu iPhone › InLines. Salve ou mova seus arquivos .kdbx para lá.",
-  "Cria uma pasta em Ficheiros › No meu iPhone › InLines. Guarde ou mova os seus ficheiros .kdbx para lá.")
+K("new_vault_text", "Creates a folder in Files › Browse › InLines. Save or move your .kdbx files there.",
+  "Erstellt einen Ordner unter Dateien › Durchsuchen › InLines. Sichere oder bewege deine .kdbx-Dateien dorthin.",
+  "Crea una carpeta en Archivos › Explorar › InLines. Guarda o mueve ahí tus archivos .kdbx.",
+  "Crée un dossier dans Fichiers › Parcourir › InLines. Enregistrez-y ou déplacez-y vos fichiers .kdbx.",
+  "Crea una cartella in File › Sfoglia › InLines. Salva o sposta lì i tuoi file .kdbx.",
+  "Oppretter en mappe i Filer › Bla gjennom › InLines. Lagre eller flytt .kdbx-filene dine dit.",
+  "Opprettar ei mappe i Filer › Bla gjennom › InLines. Lagre eller flytt .kdbx-filene dine dit.",
+  "Cria uma pasta em Arquivos › Explorar › InLines. Salve ou mova seus arquivos .kdbx para lá.",
+  "Cria uma pasta em Ficheiros › Explorar › InLines. Guarde ou mova os seus ficheiros .kdbx para lá.")
+K("files_location_path", "Files › InLines › %1$s", "Dateien › InLines › %1$s", "Archivos › InLines › %1$s",
+  "Fichiers › InLines › %1$s", "File › InLines › %1$s", "Filer › InLines › %1$s", "Filer › InLines › %1$s",
+  "Arquivos › InLines › %1$s", "Ficheiros › InLines › %1$s")
 K("vaults_footer_ios",
   "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.",
   "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.",

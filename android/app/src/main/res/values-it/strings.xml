@@ -178,7 +178,8 @@
     <string name="add">Aggiungi</string>
     <string name="new_vault_in_app">Nuova cassaforte in InLines</string>
     <string name="use_existing_folder">Usa una cartella esistente…</string>
-    <string name="new_vault_text">Crea una cartella in File › Su iPhone › InLines. Salva o sposta lì i tuoi file .kdbx.</string>
+    <string name="new_vault_text">Crea una cartella in File › Sfoglia › InLines. Salva o sposta lì i tuoi file .kdbx.</string>
+    <string name="files_location_path">File › InLines › %1$s</string>
     <string name="vaults_footer_ios">Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassium, Strongbox o qualsiasi app KeePass tramite l\'app File; le modifiche salvate vengono sincronizzate automaticamente.</string>
     <string name="no_kdbx">Ancora nessun file .kdbx.</string>
     <string name="folder">Cartella</string>

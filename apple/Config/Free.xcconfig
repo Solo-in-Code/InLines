@@ -4,7 +4,10 @@
 // local macOS build). Any Apple ID works; with a free Apple ID iOS
 // installs must be re-signed every 7 days.
 #include "Common.xcconfig"
-PRODUCT_BUNDLE_IDENTIFIER = app.inlines.free
+// The app's identifier. To build with your own, change it here (not in Xcode's target
+// settings): the Files extension and the App Group follow it.
+INLINES_APP_ID = app.inlines.free
+PRODUCT_BUNDLE_IDENTIFIER = $(INLINES_APP_ID)
 INLINES_DISPLAY_NAME = InLines
 SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) INLINES_FREE
 CODE_SIGN_STYLE = Automatic

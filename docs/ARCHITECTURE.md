@@ -83,7 +83,7 @@ security-relevant logic lives once, in Rust, and is tested once.
 
 | | Vault location | KeePass apps open the file through | Background |
 |---|---|---|---|
-| iOS | App Documents (Files app), or any picked folder | Files app, in place | `BGAppRefreshTask`; full sync when open |
+| iOS | The "InLines" location in the Files app (a File Provider extension), or any picked folder | Files app, in place | Every save in the InLines location (extension); `BGAppRefreshTask`; full sync when open |
 | macOS | Any picked folder (sandbox bookmark) | The file itself | Menu-bar app, always on |
 | Android | App-private folders | InLines' Documents provider (system picker) | Foreground service with a notification (always on, starts at boot); or WorkManager every 15 min |
 | Linux | `~/InLines Vaults/<vault>`, or any folder | The file itself | Keeps running after the window closes; starts at login |

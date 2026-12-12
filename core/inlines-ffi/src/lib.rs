@@ -408,6 +408,12 @@ impl InLinesNode {
         Ok(self.rt.block_on(self.node.add_vault(&label, &PathBuf::from(path)))?.to_display())
     }
 
+    /// Point a vault at another folder after its files were moved there.
+    pub fn relocate_vault(&self, vault_id: String, path: String) -> R<()> {
+        let v = vault(&vault_id)?;
+        Ok(self.rt.block_on(self.node.relocate_vault(&v, &PathBuf::from(path)))?)
+    }
+
     pub fn remove_vault(&self, vault_id: String) -> R<()> {
         let v = vault(&vault_id)?;
         Ok(self.rt.block_on(self.node.remove_vault(&v))?)
