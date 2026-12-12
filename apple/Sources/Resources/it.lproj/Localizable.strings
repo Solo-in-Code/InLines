@@ -11,8 +11,8 @@
 "%lld vaults are waiting for your approval" = "%1$lld casseforti attendono la tua approvazione";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "Una versione ripristinata diventa quella attuale e viene sincronizzata con gli altri dispositivi. La versione sostituita resta qui.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Una cassaforte è una cartella di database KeePass. Aprili da KeePassXC o da qualsiasi app KeePass; le modifiche salvate vengono sincronizzate automaticamente.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassium, Strongbox o qualsiasi app KeePass tramite l'app File; le modifiche salvate vengono sincronizzate automaticamente.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente. In SaveKey scegli «Apri da una cartella sincronizzata», così vede anche le copie in conflitto.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassium, Strongbox o qualsiasi app KeePass tramite l'app File; le modifiche salvate vengono sincronizzate automaticamente. In SaveKey scegli «Apri da una cartella sincronizzata», così vede anche le copie in conflitto.";
 "About" = "Informazioni";
 "Accept" = "Accetta";
 "Accept incoming connections" = "Accetta connessioni in entrata";
@@ -46,7 +46,7 @@
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Scegli «Mostra un codice di associazione» e scansionalo con InLines sull'altro dispositivo.";
 "Close" = "Chiudi";
 "Conflict" = "Conflitto";
-"Conflict on %@: the other version was saved as “%@”. Merge it in your KeePass app." = "Conflitto su %1$@: l'altra versione è stata salvata come «%2$@». Uniscila nella tua app KeePass.";
+"Conflict on %@: the other version was saved as “%@”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app." = "Conflitto su %1$@: l'altra versione è stata salvata come «%2$@». Apri il database in SaveKey e scegli «Unisci», oppure uniscila in un'altra app KeePass.";
 "connected" = "connesso";
 "Continue" = "Continua";
 "Copy" = "Copia";

@@ -18,7 +18,7 @@
     <string name="cannot_start">InLines kann nicht starten</string>
     <string name="no_browser">Keine App auf diesem Gerät kann diesen Link öffnen.</string>
     <string name="paired_with">Gekoppelt mit %1$s</string>
-    <string name="conflict_notice">Konflikt bei %1$s: Die andere Version wurde als „%2$s“ gesichert. Führe sie in deiner KeePass-App zusammen.</string>
+    <string name="conflict_notice">Konflikt bei %1$s: Die andere Version wurde als „%2$s“ gesichert. Öffne die Datenbank in SaveKey und wähle „Zusammenführen“ oder führe sie in einer anderen KeePass-App zusammen.</string>
     <string name="cannot_read_file">Die gewählte Datei kann nicht gelesen werden.</string>
     <string name="already_in_vault">%1$s ist schon in diesem Tresor.</string>
     <string name="bad_file_name">Dieser Dateiname kann nicht verwendet werden.</string>
@@ -33,7 +33,7 @@
     <string name="new_vault">Neuer Tresor</string>
     <string name="default_vault_name">Passwörter</string>
     <string name="create">Erstellen</string>
-    <string name="vaults_footer">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in SaveKey, KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.</string>
+    <string name="vaults_footer">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in SaveKey, KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert. Wähle in SaveKey „Aus synchronisiertem Ordner öffnen“, damit es auch Konfliktkopien sieht.</string>
     <string name="unused_folders">Nicht synchronisierte Ordner</string>
     <string name="unused_footer">Diese Ordner sind auf diesem Telefon geblieben, nachdem du ihre Synchronisierung beendet hast. Wird derselbe Tresor wieder mit diesem Telefon geteilt, wird sein Ordner weiterverwendet.</string>
     <string name="delete_folder_title">„%1$s“ löschen?</string>
@@ -180,7 +180,7 @@
     <string name="use_existing_folder">Vorhandenen Ordner verwenden …</string>
     <string name="new_vault_text">Erstellt einen Ordner unter Dateien › Durchsuchen › InLines. Sichere oder bewege deine .kdbx-Dateien dorthin.</string>
     <string name="files_location_path">Dateien › InLines › %1$s</string>
-    <string name="vaults_footer_ios">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.</string>
+    <string name="vaults_footer_ios">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert. Wähle in SaveKey „Aus synchronisiertem Ordner öffnen“, damit es auch Konfliktkopien sieht.</string>
     <string name="no_kdbx">Noch keine .kdbx-Dateien.</string>
     <string name="folder">Ordner</string>
     <string name="restore_footer">Eine wiederhergestellte Version wird zur aktuellen und mit deinen anderen Geräten synchronisiert. Die ersetzte Version bleibt hier erhalten.</string>

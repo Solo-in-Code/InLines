@@ -18,7 +18,7 @@
     <string name="cannot_start">InLines non riesce ad avviarsi</string>
     <string name="no_browser">Nessuna app su questo dispositivo può aprire questo link.</string>
     <string name="paired_with">Associato a %1$s</string>
-    <string name="conflict_notice">Conflitto su %1$s: l\'altra versione è stata salvata come «%2$s». Uniscila nella tua app KeePass.</string>
+    <string name="conflict_notice">Conflitto su %1$s: l\'altra versione è stata salvata come «%2$s». Apri il database in SaveKey e scegli «Unisci», oppure uniscila in un\'altra app KeePass.</string>
     <string name="cannot_read_file">Impossibile leggere il file selezionato.</string>
     <string name="already_in_vault">%1$s esiste già in questa cassaforte.</string>
     <string name="bad_file_name">Questo nome di file non può essere usato.</string>
@@ -33,7 +33,7 @@
     <string name="new_vault">Nuova cassaforte</string>
     <string name="default_vault_name">Password</string>
     <string name="create">Crea</string>
-    <string name="vaults_footer">Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente.</string>
+    <string name="vaults_footer">Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassDX o Keepass2Android tramite «Casseforti InLines» nel selettore di file; le modifiche salvate vengono sincronizzate automaticamente. In SaveKey scegli «Apri da una cartella sincronizzata», così vede anche le copie in conflitto.</string>
     <string name="unused_folders">Cartelle non sincronizzate</string>
     <string name="unused_footer">Queste cartelle sono rimaste su questo telefono dopo che hai interrotto la sincronizzazione. Se la stessa cassaforte viene condivisa di nuovo con questo telefono, la sua cartella viene riutilizzata.</string>
     <string name="delete_folder_title">Eliminare «%1$s»?</string>
@@ -180,7 +180,7 @@
     <string name="use_existing_folder">Usa una cartella esistente…</string>
     <string name="new_vault_text">Crea una cartella in File › Sfoglia › InLines. Salva o sposta lì i tuoi file .kdbx.</string>
     <string name="files_location_path">File › InLines › %1$s</string>
-    <string name="vaults_footer_ios">Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassium, Strongbox o qualsiasi app KeePass tramite l\'app File; le modifiche salvate vengono sincronizzate automaticamente.</string>
+    <string name="vaults_footer_ios">Una cassaforte è una cartella di database KeePass. Aprili da SaveKey, KeePassium, Strongbox o qualsiasi app KeePass tramite l\'app File; le modifiche salvate vengono sincronizzate automaticamente. In SaveKey scegli «Apri da una cartella sincronizzata», così vede anche le copie in conflitto.</string>
     <string name="no_kdbx">Ancora nessun file .kdbx.</string>
     <string name="folder">Cartella</string>
     <string name="restore_footer">Una versione ripristinata diventa quella attuale e viene sincronizzata con gli altri dispositivi. La versione sostituita resta qui.</string>

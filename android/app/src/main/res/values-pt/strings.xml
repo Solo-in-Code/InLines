@@ -18,7 +18,7 @@
     <string name="cannot_start">O InLines não consegue iniciar</string>
     <string name="no_browser">Nenhuma app deste dispositivo consegue abrir esta ligação.</string>
     <string name="paired_with">Emparelhado com %1$s</string>
-    <string name="conflict_notice">Conflito em %1$s: a outra versão foi guardada como “%2$s”. Junte-a na sua app do KeePass.</string>
+    <string name="conflict_notice">Conflito em %1$s: a outra versão foi guardada como “%2$s”. Abra a base de dados no SaveKey e escolha “Combinar”, ou junte-a noutra app do KeePass.</string>
     <string name="cannot_read_file">Não é possível ler o ficheiro selecionado.</string>
     <string name="already_in_vault">%1$s já existe neste cofre.</string>
     <string name="bad_file_name">Este nome de ficheiro não pode ser usado.</string>
@@ -33,7 +33,7 @@
     <string name="new_vault">Novo cofre</string>
     <string name="default_vault_name">Palavras-passe</string>
     <string name="create">Criar</string>
-    <string name="vaults_footer">Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassDX ou Keepass2Android através de “Cofres do InLines” no seletor de ficheiros; as alterações guardadas são sincronizadas automaticamente.</string>
+    <string name="vaults_footer">Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassDX ou Keepass2Android através de “Cofres do InLines” no seletor de ficheiros; as alterações guardadas são sincronizadas automaticamente. No SaveKey, escolha “Abrir de uma pasta sincronizada” para que também veja as cópias em conflito.</string>
     <string name="unused_folders">Pastas não sincronizadas</string>
     <string name="unused_footer">Estas pastas ficaram neste telemóvel depois de deixar de as sincronizar. Se o mesmo cofre voltar a ser partilhado com este telemóvel, a pasta é usada novamente.</string>
     <string name="delete_folder_title">Eliminar “%1$s”?</string>
@@ -180,7 +180,7 @@
     <string name="use_existing_folder">Usar uma pasta existente…</string>
     <string name="new_vault_text">Cria uma pasta em Ficheiros › Explorar › InLines. Guarde ou mova os seus ficheiros .kdbx para lá.</string>
     <string name="files_location_path">Ficheiros › InLines › %1$s</string>
-    <string name="vaults_footer_ios">Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassium, Strongbox ou qualquer app do KeePass através da app Ficheiros; as alterações guardadas são sincronizadas automaticamente.</string>
+    <string name="vaults_footer_ios">Um cofre é uma pasta de bases de dados do KeePass. Abra-as no SaveKey, KeePassium, Strongbox ou qualquer app do KeePass através da app Ficheiros; as alterações guardadas são sincronizadas automaticamente. No SaveKey, escolha “Abrir de uma pasta sincronizada” para que também veja as cópias em conflito.</string>
     <string name="no_kdbx">Ainda não há ficheiros .kdbx.</string>
     <string name="folder">Pasta</string>
     <string name="restore_footer">Uma versão restaurada passa a ser a atual e é sincronizada com os seus outros dispositivos. A versão que substitui fica guardada aqui.</string>

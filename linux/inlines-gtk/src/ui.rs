@@ -151,7 +151,7 @@ pub fn activate(app: &adw::Application) {
                     Event::ConflictCreated { name, conflict_name, .. } => toast(
                         &a,
                         &trf(
-                            "Conflict on %1$s: the other version was saved as “%2$s”. Merge it in your KeePass app.",
+                            "Conflict on %1$s: the other version was saved as “%2$s”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app.",
                             &[name, conflict_name],
                         ),
                     ),

@@ -11,8 +11,8 @@
 "%lld vaults are waiting for your approval" = "%1$lld Tresore warten auf deine Zustimmung";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "Eine wiederhergestellte Version wird zur aktuellen und mit deinen anderen Geräten synchronisiert. Die ersetzte Version bleibt hier erhalten.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in KeePassXC oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in SaveKey, KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie in SaveKey, KeePassDX oder Keepass2Android über „InLines-Tresore“ in der Dateiauswahl; gesicherte Änderungen werden automatisch synchronisiert. Wähle in SaveKey „Aus synchronisiertem Ordner öffnen“, damit es auch Konfliktkopien sieht.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert. Wähle in SaveKey „Aus synchronisiertem Ordner öffnen“, damit es auch Konfliktkopien sieht.";
 "About" = "Info";
 "Accept" = "Annehmen";
 "Accept incoming connections" = "Eingehende Verbindungen annehmen";
@@ -46,7 +46,7 @@
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Wähle „Kopplungscode anzeigen“ und scanne ihn mit InLines auf deinem anderen Gerät.";
 "Close" = "Schließen";
 "Conflict" = "Konflikt";
-"Conflict on %@: the other version was saved as “%@”. Merge it in your KeePass app." = "Konflikt bei %1$@: Die andere Version wurde als „%2$@“ gesichert. Führe sie in deiner KeePass-App zusammen.";
+"Conflict on %@: the other version was saved as “%@”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app." = "Konflikt bei %1$@: Die andere Version wurde als „%2$@“ gesichert. Öffne die Datenbank in SaveKey und wähle „Zusammenführen“ oder führe sie in einer anderen KeePass-App zusammen.";
 "connected" = "verbunden";
 "Continue" = "Weiter";
 "Copy" = "Kopieren";

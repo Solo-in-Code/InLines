@@ -11,8 +11,8 @@
 "%lld vaults are waiting for your approval" = "%1$lld hvelv venter på godkjenningen din";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "En gjenopprettet versjon blir den gjeldende og synkroniseres til de andre enhetene dine. Versjonen den erstatter, tas vare på her.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra KeePassXC eller en annen KeePass-app; lagrede endringer synkroniseres automatisk.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassDX eller Keepass2Android via «InLines-hvelv» i filvelgeren; lagrede endringer synkroniseres automatisk.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassDX eller Keepass2Android via «InLines-hvelv» i filvelgeren; lagrede endringer synkroniseres automatisk. I SaveKey velger du «Åpne fra en synkronisert mappe», så ser den også konfliktkopier.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Et hvelv er en mappe med KeePass-databaser. Åpne dem fra SaveKey, KeePassium, Strongbox eller en annen KeePass-app via Filer-appen; lagrede endringer synkroniseres automatisk. I SaveKey velger du «Åpne fra en synkronisert mappe», så ser den også konfliktkopier.";
 "About" = "Om";
 "Accept" = "Godta";
 "Accept incoming connections" = "Godta innkommende tilkoblinger";
@@ -46,7 +46,7 @@
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Velg «Vis en sammenkoblingskode» og skann den med InLines på den andre enheten.";
 "Close" = "Lukk";
 "Conflict" = "Konflikt";
-"Conflict on %@: the other version was saved as “%@”. Merge it in your KeePass app." = "Konflikt i %1$@: Den andre versjonen ble lagret som «%2$@». Slå dem sammen i KeePass-appen din.";
+"Conflict on %@: the other version was saved as “%@”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app." = "Konflikt i %1$@: Den andre versjonen ble lagret som «%2$@». Åpne databasen i SaveKey og velg «Slå sammen», eller slå dem sammen i en annen KeePass-app.";
 "connected" = "tilkoblet";
 "Continue" = "Fortsett";
 "Copy" = "Kopier";

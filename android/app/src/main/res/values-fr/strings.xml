@@ -18,7 +18,7 @@
     <string name="cannot_start">InLines ne peut pas démarrer</string>
     <string name="no_browser">Aucune app de cet appareil ne peut ouvrir ce lien.</string>
     <string name="paired_with">Associé à %1$s</string>
-    <string name="conflict_notice">Conflit sur %1$s : l\'autre version a été enregistrée sous « %2$s ». Fusionnez-la dans votre app KeePass.</string>
+    <string name="conflict_notice">Conflit sur %1$s : l\'autre version a été enregistrée sous « %2$s ». Ouvrez la base dans SaveKey et choisissez « Fusionner », ou fusionnez-la dans une autre app KeePass.</string>
     <string name="cannot_read_file">Impossible de lire le fichier sélectionné.</string>
     <string name="already_in_vault">%1$s existe déjà dans ce coffre.</string>
     <string name="bad_file_name">Ce nom de fichier ne peut pas être utilisé.</string>
@@ -33,7 +33,7 @@
     <string name="new_vault">Nouveau coffre</string>
     <string name="default_vault_name">Mots de passe</string>
     <string name="create">Créer</string>
-    <string name="vaults_footer">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement.</string>
+    <string name="vaults_footer">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement. Dans SaveKey, choisissez « Ouvrir depuis un dossier synchronisé » pour qu\'il voie aussi les copies en conflit.</string>
     <string name="unused_folders">Dossiers non synchronisés</string>
     <string name="unused_footer">Ces dossiers sont restés sur ce téléphone après l\'arrêt de leur synchronisation. Si le même coffre est de nouveau partagé avec ce téléphone, son dossier est réutilisé.</string>
     <string name="delete_folder_title">Supprimer « %1$s » ?</string>
@@ -180,7 +180,7 @@
     <string name="use_existing_folder">Utiliser un dossier existant…</string>
     <string name="new_vault_text">Crée un dossier dans Fichiers › Parcourir › InLines. Enregistrez-y ou déplacez-y vos fichiers .kdbx.</string>
     <string name="files_location_path">Fichiers › InLines › %1$s</string>
-    <string name="vaults_footer_ios">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassium, Strongbox ou toute app KeePass via l\'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.</string>
+    <string name="vaults_footer_ios">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassium, Strongbox ou toute app KeePass via l\'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement. Dans SaveKey, choisissez « Ouvrir depuis un dossier synchronisé » pour qu\'il voie aussi les copies en conflit.</string>
     <string name="no_kdbx">Pas encore de fichier .kdbx.</string>
     <string name="folder">Dossier</string>
     <string name="restore_footer">Une version restaurée devient la version actuelle et est synchronisée avec vos autres appareils. La version qu\'elle remplace est conservée ici.</string>

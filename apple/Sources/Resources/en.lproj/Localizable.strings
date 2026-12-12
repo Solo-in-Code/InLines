@@ -11,8 +11,8 @@
 "%lld vaults are waiting for your approval" = "%1$lld vaults are waiting for your approval";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies.";
 "About" = "About";
 "Accept" = "Accept";
 "Accept incoming connections" = "Accept incoming connections";
@@ -46,7 +46,7 @@
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Choose “Show a pairing code” and scan it with InLines on your other device.";
 "Close" = "Close";
 "Conflict" = "Conflict";
-"Conflict on %@: the other version was saved as “%@”. Merge it in your KeePass app." = "Conflict on %1$@: the other version was saved as “%2$@”. Merge it in your KeePass app.";
+"Conflict on %@: the other version was saved as “%@”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app." = "Conflict on %1$@: the other version was saved as “%2$@”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app.";
 "connected" = "connected";
 "Continue" = "Continue";
 "Copy" = "Copy";

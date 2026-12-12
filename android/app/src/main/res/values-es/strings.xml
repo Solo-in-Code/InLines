@@ -18,7 +18,7 @@
     <string name="cannot_start">InLines no puede iniciarse</string>
     <string name="no_browser">Ninguna app de este dispositivo puede abrir este enlace.</string>
     <string name="paired_with">Vinculado con %1$s</string>
-    <string name="conflict_notice">Conflicto en %1$s: la otra versión se guardó como «%2$s». Combínala en tu app de KeePass.</string>
+    <string name="conflict_notice">Conflicto en %1$s: la otra versión se guardó como «%2$s». Abre la base de datos en SaveKey y elige «Combinar», o combínala en otra app de KeePass.</string>
     <string name="cannot_read_file">No se puede leer el archivo seleccionado.</string>
     <string name="already_in_vault">%1$s ya existe en esta bóveda.</string>
     <string name="bad_file_name">No se puede usar este nombre de archivo.</string>
@@ -33,7 +33,7 @@
     <string name="new_vault">Nueva bóveda</string>
     <string name="default_vault_name">Contraseñas</string>
     <string name="create">Crear</string>
-    <string name="vaults_footer">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente.</string>
+    <string name="vaults_footer">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente. En SaveKey, elige «Abrir desde una carpeta sincronizada» para que también vea las copias en conflicto.</string>
     <string name="unused_folders">Carpetas sin sincronizar</string>
     <string name="unused_footer">Estas carpetas se quedaron en este teléfono después de dejar de sincronizarlas. Si la misma bóveda se vuelve a compartir con este teléfono, se usa de nuevo su carpeta.</string>
     <string name="delete_folder_title">¿Eliminar «%1$s»?</string>
@@ -180,7 +180,7 @@
     <string name="use_existing_folder">Usar una carpeta existente…</string>
     <string name="new_vault_text">Crea una carpeta en Archivos › Explorar › InLines. Guarda o mueve ahí tus archivos .kdbx.</string>
     <string name="files_location_path">Archivos › InLines › %1$s</string>
-    <string name="vaults_footer_ios">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.</string>
+    <string name="vaults_footer_ios">Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente. En SaveKey, elige «Abrir desde una carpeta sincronizada» para que también vea las copias en conflicto.</string>
     <string name="no_kdbx">Aún no hay archivos .kdbx.</string>
     <string name="folder">Carpeta</string>
     <string name="restore_footer">Una versión restaurada pasa a ser la actual y se sincroniza con tus otros dispositivos. La versión que reemplaza se conserva aquí.</string>
