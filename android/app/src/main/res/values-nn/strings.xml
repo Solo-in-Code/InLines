@@ -18,7 +18,7 @@
     <string name="cannot_start">InLines kan ikkje starte</string>
     <string name="no_browser">Ingen app på denne eininga kan opne denne lenkja.</string>
     <string name="paired_with">Kopla saman med %1$s</string>
-    <string name="conflict_notice">Konflikt i %1$s: Den andre versjonen vart lagra som «%2$s». Slå dei saman i KeePass-appen din.</string>
+    <string name="conflict_notice">Konflikt i %1$s: Den andre versjonen vart lagra som «%2$s». Opne databasen i SaveKey og vel «Slå saman», eller slå dei saman i ein annan KeePass-app.</string>
     <string name="cannot_read_file">Kan ikkje lese den valde fila.</string>
     <string name="already_in_vault">%1$s finst alt i dette kvelvet.</string>
     <string name="bad_file_name">Dette filnamnet kan ikkje brukast.</string>
@@ -33,7 +33,7 @@
     <string name="new_vault">Nytt kvelv</string>
     <string name="default_vault_name">Passord</string>
     <string name="create">Opprett</string>
-    <string name="vaults_footer">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk.</string>
+    <string name="vaults_footer">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassDX eller Keepass2Android via «InLines-kvelv» i filveljaren; lagra endringar blir synkroniserte automatisk. I SaveKey vel du «Opne frå ei synkronisert mappe», så ser han òg konfliktkopiar.</string>
     <string name="unused_folders">Mapper som ikkje blir synkroniserte</string>
     <string name="unused_footer">Desse mappene vart liggjande på denne telefonen etter at du slutta å synkronisere dei. Viss det same kvelvet blir delt med telefonen igjen, blir mappa brukt på nytt.</string>
     <string name="delete_folder_title">Slette «%1$s»?</string>
@@ -180,7 +180,7 @@
     <string name="use_existing_folder">Bruk ei eksisterande mappe …</string>
     <string name="new_vault_text">Opprettar ei mappe i Filer › Bla gjennom › InLines. Lagre eller flytt .kdbx-filene dine dit.</string>
     <string name="files_location_path">Filer › InLines › %1$s</string>
-    <string name="vaults_footer_ios">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk.</string>
+    <string name="vaults_footer_ios">Eit kvelv er ei mappe med KeePass-databasar. Opne dei frå SaveKey, KeePassium, Strongbox eller ein annan KeePass-app via Filer-appen; lagra endringar blir synkroniserte automatisk. I SaveKey vel du «Opne frå ei synkronisert mappe», så ser han òg konfliktkopiar.</string>
     <string name="no_kdbx">Ingen .kdbx-filer enno.</string>
     <string name="folder">Mappe</string>
     <string name="restore_footer">Ein gjenoppretta versjon blir den gjeldande og blir synkronisert til dei andre einingane dine. Versjonen han erstattar, blir teken vare på her.</string>

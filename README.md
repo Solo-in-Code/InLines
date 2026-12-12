@@ -60,7 +60,13 @@ security-relevant decision.
    KeePassium, Strongbox…). Saved changes are synchronized to your other
    devices within seconds while they can reach each other.
 4. **If two devices edit the same database at the same time**, both versions
-   are kept; merge them with your KeePass app's *Merge database* command.
+   are kept: the other one as `Name (conflict <device> <hash>).kdbx` next to
+   it. In SaveKey (opened with *Open from a synced folder*), choose **Merge**
+   on the *Conflict copy found* notice: SaveKey merges the entries, saves, and
+   deletes the copy, and InLines carries that to your other devices. Other
+   KeePass apps have a *Merge database* command. Merge on one device only:
+   merging the same copy on two devices at the same moment leaves one more
+   conflict copy (nothing is lost, and merging it changes nothing).
 
 Devices must reach each other directly: on the same network, through a
 forwarded port, or over a private network (VPN) that links your devices,

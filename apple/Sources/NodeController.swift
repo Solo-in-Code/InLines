@@ -385,7 +385,7 @@ final class NodeController: ObservableObject {
         case .devicePaired(_, let name):
             notice = trf("Paired with %1$s", name)
         case .conflictCreated(_, let name, let conflictName):
-            notice = trf("Conflict on %1$s: the other version was saved as “%2$s”. Merge it in your KeePass app.", name, conflictName)
+            notice = trf("Conflict on %1$s: the other version was saved as “%2$s”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app.", name, conflictName)
         case .error(_, let message):
             NSLog("InLines: %@", message)
         default:

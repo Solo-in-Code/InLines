@@ -11,8 +11,8 @@
 "%lld vaults are waiting for your approval" = "%1$lld bóvedas esperan tu aprobación";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "Una versión restaurada pasa a ser la actual y se sincroniza con tus otros dispositivos. La versión que reemplaza se conserva aquí.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde KeePassXC o cualquier app de KeePass; los cambios guardados se sincronizan automáticamente.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassDX o Keepass2Android con «Bóvedas de InLines» en el selector de archivos; los cambios guardados se sincronizan automáticamente. En SaveKey, elige «Abrir desde una carpeta sincronizada» para que también vea las copias en conflicto.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Una bóveda es una carpeta de bases de datos de KeePass. Ábrelas desde SaveKey, KeePassium, Strongbox o cualquier app de KeePass con la app Archivos; los cambios guardados se sincronizan automáticamente. En SaveKey, elige «Abrir desde una carpeta sincronizada» para que también vea las copias en conflicto.";
 "About" = "Acerca de";
 "Accept" = "Aceptar";
 "Accept incoming connections" = "Aceptar conexiones entrantes";
@@ -46,7 +46,7 @@
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Elige «Mostrar un código de vinculación» y escanéalo con InLines en tu otro dispositivo.";
 "Close" = "Cerrar";
 "Conflict" = "Conflicto";
-"Conflict on %@: the other version was saved as “%@”. Merge it in your KeePass app." = "Conflicto en %1$@: la otra versión se guardó como «%2$@». Combínala en tu app de KeePass.";
+"Conflict on %@: the other version was saved as “%@”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app." = "Conflicto en %1$@: la otra versión se guardó como «%2$@». Abre la base de datos en SaveKey y elige «Combinar», o combínala en otra app de KeePass.";
 "connected" = "conectado";
 "Continue" = "Continuar";
 "Copy" = "Copiar";

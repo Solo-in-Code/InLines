@@ -135,7 +135,7 @@ public sealed class NodeService : EventListener
                 Post(() => Notice?.Invoke($"Paired with {p.name}"));
                 break;
             case NodeEvent.ConflictCreated c:
-                Post(() => Notice?.Invoke($"Conflict on {c.name}: the other version was saved as “{c.conflictName}”. Merge it in your KeePass app."));
+                Post(() => Notice?.Invoke($"Conflict on {c.name}: the other version was saved as “{c.conflictName}”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app."));
                 break;
         }
         Task.Run(Refresh);

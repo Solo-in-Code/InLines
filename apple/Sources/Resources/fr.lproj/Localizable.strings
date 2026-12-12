@@ -11,8 +11,8 @@
 "%lld vaults are waiting for your approval" = "%1$lld coffres attendent votre accord";
 "A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here." = "Une version restaurée devient la version actuelle et est synchronisée avec vos autres appareils. La version qu'elle remplace est conservée ici.";
 "A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically." = "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis KeePassXC ou toute app KeePass ; les modifications enregistrées sont synchronisées automatiquement.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically." = "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement.";
-"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically." = "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassium, Strongbox ou toute app KeePass via l'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassDX or Keepass2Android via “InLines vaults” in the file picker; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassDX ou Keepass2Android via « Coffres InLines » dans le sélecteur de fichiers ; les modifications enregistrées sont synchronisées automatiquement. Dans SaveKey, choisissez « Ouvrir depuis un dossier synchronisé » pour qu'il voie aussi les copies en conflit.";
+"A vault is a folder of KeePass databases. Open them from SaveKey, KeePassium, Strongbox or any KeePass app through the Files app; saved changes are synchronized automatically. In SaveKey, choose “Open from a synced folder” so it also sees conflict copies." = "Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassium, Strongbox ou toute app KeePass via l'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement. Dans SaveKey, choisissez « Ouvrir depuis un dossier synchronisé » pour qu'il voie aussi les copies en conflit.";
 "About" = "À propos";
 "Accept" = "Accepter";
 "Accept incoming connections" = "Accepter les connexions entrantes";
@@ -46,7 +46,7 @@
 "Choose “Show a pairing code” and scan it with InLines on your other device." = "Choisissez « Afficher un code d'association » et scannez-le avec InLines sur votre autre appareil.";
 "Close" = "Fermer";
 "Conflict" = "Conflit";
-"Conflict on %@: the other version was saved as “%@”. Merge it in your KeePass app." = "Conflit sur %1$@ : l'autre version a été enregistrée sous « %2$@ ». Fusionnez-la dans votre app KeePass.";
+"Conflict on %@: the other version was saved as “%@”. Open the database in SaveKey and choose Merge, or merge it in another KeePass app." = "Conflit sur %1$@ : l'autre version a été enregistrée sous « %2$@ ». Ouvrez la base dans SaveKey et choisissez « Fusionner », ou fusionnez-la dans une autre app KeePass.";
 "connected" = "connecté";
 "Continue" = "Continuer";
 "Copy" = "Copier";
