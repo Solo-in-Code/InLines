@@ -101,7 +101,8 @@ jobs:
           apk=$(ls android/app/build/outputs/apk/$kind/*.apk)
           tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$tools/zipalign" -c -P 16 4 "$apk"
-          "$tools/apksigner" verify --print-certs "$apk" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          "$tools/apksigner" verify "$apk"
+          "$tools/apksigner" verify --print-certs "$apk" | grep -E "certificate (DN|SHA-256 digest)" || true
           echo "APK: $apk ($(du -h "$apk" | cut -f1))"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
