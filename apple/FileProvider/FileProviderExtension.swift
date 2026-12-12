@@ -155,9 +155,16 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
                 return
             }
             if item.isFolder {
-                // Stopping a vault happens in InLines, where its devices are known.
-                completionHandler(NSFileProviderError(.deletionRejected))
-                return
+                // A vault that still synchronizes is stopped in InLines first.
+                if item.isVault {
+                    completionHandler(NSFileProviderError(.deletionRejected))
+                    return
+                }
+                let children = (try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []
+                if !children.isEmpty && !options.contains(.recursive) {
+                    completionHandler(NSFileProviderError(.directoryNotEmpty))
+                    return
+                }
             }
             do {
                 try FileManager.default.removeItem(at: url)

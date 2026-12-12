@@ -11,16 +11,19 @@ final class VaultItem: NSObject, NSFileProviderItem {
     let parentItemIdentifier: NSFileProviderItemIdentifier
     let filename: String
     let isFolder: Bool
+    /// A folder of a vault that InLines synchronizes (not one that was stopped).
+    let isVault: Bool
     let size: Int64
     let created: Date?
     let modified: Date?
 
     init(id: NSFileProviderItemIdentifier, parent: NSFileProviderItemIdentifier, name: String,
-         isFolder: Bool, size: Int64, created: Date?, modified: Date?) {
+         isFolder: Bool, isVault: Bool = false, size: Int64, created: Date?, modified: Date?) {
         itemIdentifier = id
         parentItemIdentifier = parent
         filename = name
         self.isFolder = isFolder
+        self.isVault = isVault
         self.size = size
         self.created = created
         self.modified = modified
@@ -40,15 +43,20 @@ final class VaultItem: NSObject, NSFileProviderItem {
             return [.allowsReading, .allowsContentEnumerating]
         }
         if isFolder {
-            // A vault's folder stays where InLines keeps it; stop synchronizing it in InLines.
-            return [.allowsReading, .allowsContentEnumerating, .allowsAddingSubItems]
+            // A vault's folder stays where InLines keeps it while it synchronizes; once the
+            // vault is stopped in InLines, its folder may be deleted.
+            return isVault
+                ? [.allowsReading, .allowsContentEnumerating, .allowsAddingSubItems]
+                : [.allowsReading, .allowsContentEnumerating, .allowsAddingSubItems, .allowsDeleting]
         }
         return [.allowsReading, .allowsWriting, .allowsRenaming, .allowsReparenting, .allowsDeleting]
     }
 
     /// Changes whenever the file is written: date and size.
+    /// Changes whenever the file is written (date and size), or a vault is stopped, so the
+    /// Files app picks up that its folder may now be deleted.
     var versionKey: String {
-        "\(modified?.timeIntervalSince1970 ?? 0)-\(size)"
+        "\(modified?.timeIntervalSince1970 ?? 0)-\(size)" + (isFolder && !isVault ? "-stopped" : "")
     }
 
     var itemVersion: NSFileProviderItemVersion {
@@ -107,8 +115,9 @@ struct VaultFolders {
         let parent: NSFileProviderItemIdentifier = depth == 1
             ? .rootContainer
             : NSFileProviderItemIdentifier(id.rawValue.components(separatedBy: "/")[0])
+        let isVault = depth == 1 && (AppGroup.vaultFolderNames()?.contains(url.lastPathComponent) ?? true)
         return VaultItem(id: id, parent: parent, name: url.lastPathComponent, isFolder: isFolder,
-                         size: (a[.size] as? NSNumber)?.int64Value ?? 0,
+                         isVault: isVault, size: (a[.size] as? NSNumber)?.int64Value ?? 0,
                          created: a[.creationDate] as? Date, modified: a[.modificationDate] as? Date)
     }
 
