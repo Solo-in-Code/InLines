@@ -211,6 +211,9 @@
     <string name="versions_kept_n">Aufbewahrte Versionen pro Datenbank: %1$d</string>
     <string name="bg_app_refresh">Hintergrundaktualisierung</string>
     <string name="ios_bg_footer">Das iPhone lässt Apps im Hintergrund nicht verbunden bleiben. InLines synchronisiert, solange es geöffnet ist, etwa eine halbe Minute nach dem Verlassen und von Zeit zu Zeit, wenn iOS es aufweckt – öfter nachts beim Laden. Lass die Hintergrundaktualisierung für InLines eingeschaltet und schließe es nicht in der App-Übersicht. Änderungen von deinen anderen Geräten warten dort bis dahin, es geht also nichts verloren.</string>
+    <string name="keep_in_root">In InLines Vaults behalten</string>
+    <string name="change_root">Ordner für InLines Vaults ändern …</string>
+    <string name="choose_root_text">Wähle den Ordner, in dem InLines deine Tresore ablegt, zum Beispiel einen neuen Ordner „InLines Vaults“ in deinem Benutzerordner. Jeder neue Tresor bekommt darin einen eigenen Ordner.</string>
     <plurals name="databases_count">
         <item quantity="one">%d Datenbank</item>
         <item quantity="other">%d Datenbanken</item>

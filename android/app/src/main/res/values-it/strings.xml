@@ -211,6 +211,9 @@
     <string name="versions_kept_n">Versioni conservate per database: %1$d</string>
     <string name="bg_app_refresh">Aggiorna app in background</string>
     <string name="ios_bg_footer">L\'iPhone non consente alle app di restare connesse in background. InLines sincronizza mentre è aperto, per circa mezzo minuto dopo averlo lasciato e di tanto in tanto quando iOS lo risveglia, più spesso di notte durante la ricarica. Tieni attivo «Aggiorna app in background» per InLines e non chiuderlo dal selettore delle app. Le modifiche degli altri dispositivi aspettano lì fino ad allora, quindi non si perde nulla.</string>
+    <string name="keep_in_root">Tieni in InLines Vaults</string>
+    <string name="change_root">Cambia la cartella InLines Vaults…</string>
+    <string name="choose_root_text">Scegli la cartella in cui InLines tiene le tue casseforti, ad esempio una nuova cartella «InLines Vaults» nella tua cartella Inizio. Ogni nuova cassaforte avrà lì la propria cartella.</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d database</item>

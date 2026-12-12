@@ -75,8 +75,12 @@ generated Swift bindings in `apple/Shared/Generated/`.
   You can also pick any other folder ("Use an existing folder…"); access is
   kept with a security-scoped bookmark stored in the Keychain. Such vaults
   sync as before: while InLines runs, not on every save.
-* **Mac:** any folder you choose. The app is sandboxed and only sees folders
-  you pick.
+* **Mac:** like Linux, *Add › New vault* offers **Inside InLines Vaults** (a
+  new folder per vault in your InLines Vaults folder) and **Outside InLines
+  Vaults** (any folder you pick). The app is sandboxed and only sees folders
+  you pick, so it asks once for the InLines Vaults folder (for example
+  `~/InLines Vaults`); *Change InLines Vaults folder…* picks another one for
+  new vaults. Shared vaults can be kept there too (*Keep in InLines Vaults*).
 
 ## Background sync on iOS
 

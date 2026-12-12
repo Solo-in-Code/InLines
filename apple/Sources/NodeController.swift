@@ -30,6 +30,12 @@ final class NodeController: ObservableObject {
     @Published var deviceName = ""
     @Published var devices: [Device] = []
     @Published var vaults: [Vault] = []
+    #if os(macOS)
+    /// The folder chosen for vaults kept "Inside InLines Vaults" (one folder per vault in it),
+    /// like ~/InLines Vaults on Linux. The app is sandboxed, so the user picks it once.
+    @Published private(set) var vaultsRoot: URL? = UserDefaults.standard.string(forKey: "vaultsRoot")
+        .map { URL(fileURLWithPath: $0, isDirectory: true) }
+    #endif
     @Published var files: [String: [VaultFile]] = [:]
     @Published var offers: [VaultOffer] = []
     @Published var settings = NodeSettings(listen: true, listenPort: 22100, discovery: true, versionsToKeep: 10, propagateDeletes: true)
@@ -420,9 +426,54 @@ final class NodeController: ObservableObject {
         perform { _ = try $0.addVault(label: label, path: path) }
     }
 
-    /// iOS: create a vault folder inside InLines (the "InLines" location in the Files app).
+    /// Where vaults kept inside InLines go: on iOS the "InLines" location in the Files app, on
+    /// macOS the InLines Vaults folder the user chose (nil until then).
+    var insideFolder: URL? {
+        #if os(macOS)
+        return vaultsRoot
+        #else
+        return Self.insideDirectory
+        #endif
+    }
+
+    #if os(macOS)
+    func setVaultsRoot(_ url: URL) {
+        _ = FolderAccess.remember(url)
+        UserDefaults.standard.set(url.path, forKey: "vaultsRoot")
+        vaultsRoot = url
+    }
+
+    /// The InLines Vaults folder as people write it (~/InLines Vaults). In the sandbox the
+    /// home folder Foundation reports is the app's container, so ask the system for the real one.
+    var vaultsRootDisplay: String {
+        guard let path = vaultsRoot?.path else { return "" }
+        if let pw = getpwuid(getuid()), let home = pw.pointee.pw_dir.map({ String(cString: $0) }),
+           path == home || path.hasPrefix(home + "/") {
+            return "~" + path.dropFirst(home.count)
+        }
+        return path
+    }
+    #endif
+
+    /// The folder for a new vault in `dir`: named after the vault, reusing a folder left by a
+    /// stopped vault, never one that another vault still uses.
+    func folderForNewVault(in dir: URL, label: String) -> URL {
+        let name = safeFolderName(label: label)
+        let used = Set(vaults.map { Self.realPath($0.path) })
+        var url = dir.appendingPathComponent(name, isDirectory: true)
+        var i = 2
+        while used.contains(Self.realPath(url.path)) {
+            url = dir.appendingPathComponent("\(name) \(i)", isDirectory: true)
+            i += 1
+        }
+        return url
+    }
+
+    /// Creates a vault folder inside InLines: the "InLines" location in the Files app (iOS),
+    /// or the InLines Vaults folder (macOS).
     func addVaultInside(label: String) {
-        let url = Self.insideDirectory.appendingPathComponent(safeFolderName(label: label), isDirectory: true)
+        guard let dir = insideFolder else { return }
+        let url = folderForNewVault(in: dir, label: label)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         addVault(label: label, folder: url, remember: false)
     }
@@ -445,7 +496,8 @@ final class NodeController: ObservableObject {
             url = folder
         } else {
             // The label comes from the other device: never use it as a path.
-            url = Self.insideDirectory.appendingPathComponent(safeFolderName(label: o.label), isDirectory: true)
+            guard let dir = insideFolder else { return }
+            url = folderForNewVault(in: dir, label: o.label)
             try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         }
         let path = url.path

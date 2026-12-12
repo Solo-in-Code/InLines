@@ -6,6 +6,12 @@ struct VaultsView: View {
     @State private var adding = false
     @State private var picking = false
     @State private var newLabel = tr("Passwords")
+    @State private var picker = FolderPicker.existingVault
+    #if os(macOS)
+    @State private var choosingRoot = false
+    /// What to do once the InLines Vaults folder is chosen.
+    @State private var afterRoot: AfterRoot = .nothing
+    #endif
 
     private var footer: String {
         #if os(iOS)
@@ -14,6 +20,18 @@ struct VaultsView: View {
         tr("A vault is a folder of KeePass databases. Open them from KeePassXC or any KeePass app; saved changes are synchronized automatically.")
         #endif
     }
+
+    private func pick(_ kind: FolderPicker) {
+        picker = kind
+        picking = true
+    }
+
+    #if os(macOS)
+    private func askRoot(then next: AfterRoot) {
+        afterRoot = next
+        choosingRoot = true
+    }
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -49,22 +67,60 @@ struct VaultsView: View {
                     Menu {
                         #if os(iOS)
                         Button(tr("New vault in InLines")) { adding = true }
+                        Button(tr("Use an existing folder…")) { pick(.existingVault) }
+                        #else
+                        Section(tr("New vault")) {
+                            Button(tr("Inside InLines Vaults")) {
+                                if c.vaultsRoot == nil { askRoot(then: .newVault) } else { adding = true }
+                            }
+                            Button(tr("Outside InLines Vaults")) { pick(.existingVault) }
+                        }
+                        if c.vaultsRoot != nil {
+                            Divider()
+                            Button(tr("Change InLines Vaults folder…")) { askRoot(then: .nothing) }
+                        }
                         #endif
-                        Button(tr("Use an existing folder…")) { picking = true }
                     } label: { Label(tr("Add"), systemImage: "plus") }
                 }
             }
+            #if os(macOS)
+            .alert(Text(verbatim: "InLines Vaults"), isPresented: $choosingRoot) {
+                Button(tr("Choose folder…")) { pick(.vaultsRoot) }
+                Button(tr("Cancel"), role: .cancel) {}
+            } message: {
+                Text(vaultsRootExplanation)
+            }
+            #endif
             .refreshable { c.rescan() }
             .alert(tr("New vault"), isPresented: $adding) {
                 TextField(tr("Name"), text: $newLabel)
                 Button(tr("Create")) { c.addVaultInside(label: newLabel) }
                 Button(tr("Cancel"), role: .cancel) {}
             } message: {
+                #if os(iOS)
                 Text(tr("Creates a folder in Files › Browse › InLines. Save or move your .kdbx files there."))
+                #else
+                Text(trf("The vault is a new folder in %1$s. Save or move your .kdbx files there.", c.vaultsRootDisplay))
+                #endif
             }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
-                if case .success(let url) = result {
+                guard case .success(let url) = result else { return }
+                switch picker {
+                case .existingVault:
                     c.addVault(label: url.lastPathComponent, folder: url, remember: true)
+                case .vaultsRoot:
+                    #if os(macOS)
+                    c.setVaultsRoot(url)
+                    if afterRoot == .newVault {
+                        // Let the folder window close before the next question opens.
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 400_000_000)
+                            adding = true
+                        }
+                    }
+                    afterRoot = .nothing
+                    #endif
+                    break
                 }
             }
         }
@@ -215,3 +271,19 @@ struct VersionsView: View {
         .task { versions = await c.versions(vault: vaultId, name: name) }
     }
 }
+
+/// What the folder window is choosing.
+enum FolderPicker {
+    case existingVault
+    /// macOS: the InLines Vaults folder.
+    case vaultsRoot
+}
+
+#if os(macOS)
+enum AfterRoot { case nothing, newVault }
+
+/// Shown before choosing the InLines Vaults folder on the Mac.
+var vaultsRootExplanation: String {
+    tr("Choose the folder where InLines keeps your vaults, for example a new folder named “InLines Vaults” in your home folder. Each new vault gets its own folder in it.")
+}
+#endif

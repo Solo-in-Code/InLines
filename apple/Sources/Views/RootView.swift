@@ -76,6 +76,10 @@ struct OfferSheet: View {
     @Environment(\.dismiss) private var dismiss
     let offer: VaultOffer
     @State private var picking = false
+    @State private var picker = FolderPicker.existingVault
+    #if os(macOS)
+    @State private var choosingRoot = false
+    #endif
 
     var body: some View {
         NavigationStack {
@@ -93,7 +97,12 @@ struct OfferSheet: View {
                         c.accept(offer, folder: nil); dismiss()
                     }
                     #endif
-                    Button(tr("Choose folder…")) { picking = true }
+                    #if os(macOS)
+                    Button(tr("Keep in InLines Vaults")) {
+                        if c.vaultsRoot == nil { choosingRoot = true } else { c.accept(offer, folder: nil); dismiss() }
+                    }
+                    #endif
+                    Button(tr("Choose folder…")) { picker = .existingVault; picking = true }
                     Button(tr("Ignore"), role: .destructive) { c.dismiss(offer); dismiss() }
                 }
                 .themedRows()
@@ -103,11 +112,30 @@ struct OfferSheet: View {
             .navigationTitle(tr("Shared vault"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Later")) { dismiss() } } }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
-                if case .success(let url) = result { c.accept(offer, folder: url); dismiss() }
+                guard case .success(let url) = result else { return }
+                switch picker {
+                case .existingVault:
+                    c.accept(offer, folder: url)
+                case .vaultsRoot:
+                    #if os(macOS)
+                    c.setVaultsRoot(url)
+                    c.accept(offer, folder: nil)
+                    #endif
+                    break
+                }
+                dismiss()
             }
+            #if os(macOS)
+            .alert(Text(verbatim: "InLines Vaults"), isPresented: $choosingRoot) {
+                Button(tr("Choose folder…")) { picker = .vaultsRoot; picking = true }
+                Button(tr("Cancel"), role: .cancel) {}
+            } message: {
+                Text(vaultsRootExplanation)
+            }
+            #endif
         }
         #if os(macOS)
-        .frame(width: 460, height: 340)
+        .frame(width: 460, height: 380)
         #endif
     }
 }
