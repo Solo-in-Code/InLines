@@ -382,6 +382,11 @@ RustBuffer uniffi_inlines_ffi_fn_method_inlinesnode_local_addresses(void*_Nonnul
 RustBuffer uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(void*_Nonnull ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_RELOCATE_VAULT
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_RELOCATE_VAULT
+void uniffi_inlines_ffi_fn_method_inlinesnode_relocate_vault(void*_Nonnull ptr, RustBuffer vault_id, RustBuffer path, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_REMOVE_DEVICE
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_FN_METHOD_INLINESNODE_REMOVE_DEVICE
 void uniffi_inlines_ffi_fn_method_inlinesnode_remove_device(void*_Nonnull ptr, RustBuffer device_id, RustCallStatus *_Nonnull out_status
@@ -889,6 +894,12 @@ uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_local_addresses(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_PENDING_OFFERS
 #define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_PENDING_OFFERS
 uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_RELOCATE_VAULT
+#define UNIFFI_FFIDEF_UNIFFI_INLINES_FFI_CHECKSUM_METHOD_INLINESNODE_RELOCATE_VAULT
+uint16_t uniffi_inlines_ffi_checksum_method_inlinesnode_relocate_vault(void
     
 );
 #endif

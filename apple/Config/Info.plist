@@ -43,6 +43,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>InLinesAppGroup</key>
+	<string>$(INLINES_APP_GROUP)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>NSHumanReadableCopyright</key>

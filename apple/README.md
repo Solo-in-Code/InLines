@@ -13,6 +13,16 @@ in signing and distribution settings:
 
 Because the bundle IDs differ, both editions can be installed side by side.
 
+On iPhone and iPad the app embeds a second target, **InLinesFiles** (a File
+Provider extension, `apple/FileProvider/`): the "InLines" location in the Files
+app. The app and the extension share an **App Group** (`group.<bundle ID>`)
+that holds the vaults kept inside InLines, the node's data and, in the
+Keychain, the node's keys. Code used by both is in `apple/Shared/`.
+
+To build with your own bundle ID, change `INLINES_APP_ID` in the xcconfig, not
+the target's settings in Xcode: the extension (`<bundle ID>.files`) and the
+App Group follow it.
+
 ## 1. Build the Rust core (once, and after core changes)
 
 Requirements: macOS with Xcode 16 or later, and [rustup](https://rustup.rs).
@@ -22,7 +32,7 @@ apple/scripts/build-core.sh
 ```
 
 This produces `apple/Frameworks/InLinesCoreFFI.xcframework` and refreshes the
-generated Swift bindings in `apple/Sources/Generated/`.
+generated Swift bindings in `apple/Shared/Generated/`.
 
 ## 2a. Free edition (no App Store)
 
@@ -30,7 +40,8 @@ generated Swift bindings in `apple/Sources/Generated/`.
 2. **Mac:** pick *My Mac* and press Run. The app is signed to run locally;
    no Apple account is needed.
 3. **iPhone/iPad:** in *Signing & Capabilities*, choose your team (a free
-   Apple ID works), connect the device, press Run.
+   Apple ID works) for both targets, *InLines Free* and *InLinesFiles*,
+   connect the device, press Run. Xcode registers the App Group for you.
    With a free Apple ID, iOS requires re-signing every 7 days; a paid
    developer account, [AltStore](https://altstore.io) or
    [SideStore](https://sidestore.io) avoids this. Builds can also be shared as
@@ -51,17 +62,27 @@ generated Swift bindings in `apple/Sources/Generated/`.
 
 ## Where your databases live
 
-* **iPhone/iPad:** by default each vault is a folder in *Files › On My
-  iPhone › InLines*. KeePassium, Strongbox and other KeePass apps can open
-  the `.kdbx` there **in place**, so edits sync back. You can also pick any
-  other folder; access is kept with a security-scoped bookmark stored in the
-  Keychain.
+* **iPhone/iPad:** by default each vault is a folder in the **InLines**
+  location of the Files app (*Files › Browse › InLines*). SaveKey, KeePassium,
+  Strongbox and other KeePass apps open the `.kdbx` there **in place**. Every
+  save goes through InLines' Files extension, which iOS starts even when the
+  InLines app is closed: it writes the database into the vault and sends it to
+  your other devices right away. When a database is opened from there, the
+  extension first gives your other devices a few seconds to hand over a newer
+  version (iOS asks the extension only when its own copy is missing or out of
+  date). Vaults that earlier versions kept in *On My iPhone › InLines* are
+  moved there when the app is first opened.
+  You can also pick any other folder ("Use an existing folder…"); access is
+  kept with a security-scoped bookmark stored in the Keychain. Such vaults
+  sync as before: while InLines runs, not on every save.
 * **Mac:** any folder you choose. The app is sandboxed and only sees folders
   you pick.
 
 ## Background sync on iOS
 
-iOS does not let apps stay connected in the background, so InLines syncs:
+iOS does not let apps stay connected in the background. Vaults in the InLines
+location are sent on every save by the Files extension (above). Besides that,
+InLines syncs:
 
 - while it is open;
 - for about 25 seconds after you leave it (`beginBackgroundTask`), so a change
@@ -76,8 +97,14 @@ Mode pauses it, and closing InLines from the app switcher stops it until you
 open it again. Changes made on other devices meanwhile wait there; nothing is
 lost. The Mac app keeps running from the menu bar.
 
+Only one process runs the node at a time: the app holds a lock file in the App
+Group while its node is open, and closes the node when it leaves the screen,
+so the extension can run one; the app waits for (and asks to stop) an
+extension run when it is opened.
+
 ## Regenerating the Xcode projects
 
 The projects use Xcode 16's synchronized folders, so new files in `Sources/`
-are picked up automatically. If you change project-level structure, edit and
+(app), `FileProvider/` (extension) and `Shared/` (both) are picked up
+automatically. If you change project-level structure, edit and
 run `python3 apple/scripts/gen_xcodeproj.py`.

@@ -51,8 +51,8 @@ security-relevant decision.
 3. **Use your KeePass app as usual.** On phones, use the free and open-source
    KeePass apps from [Solo-in-Code](https://github.com/Solo-in-Code):
    - **[SaveKey for iPhone](https://github.com/Solo-in-Code/SaveKey-for-Iphone)**:
-     choose *Open from a synced folder* and pick the vault's folder under
-     *On My iPhone › InLines*.
+     choose *Open from a synced folder* and pick the vault's folder in the
+     **InLines** location (*Files › Browse › InLines*).
    - **[SaveKey for Android](https://github.com/Solo-in-Code/SaveKey-for-android)**:
      open the database from **InLines vaults** in the file picker.
 

@@ -178,7 +178,8 @@
     <string name="add">Adicionar</string>
     <string name="new_vault_in_app">Novo cofre no InLines</string>
     <string name="use_existing_folder">Usar uma pasta existente…</string>
-    <string name="new_vault_text">Cria uma pasta em Arquivos › No Meu iPhone › InLines. Salve ou mova seus arquivos .kdbx para lá.</string>
+    <string name="new_vault_text">Cria uma pasta em Arquivos › Explorar › InLines. Salve ou mova seus arquivos .kdbx para lá.</string>
+    <string name="files_location_path">Arquivos › InLines › %1$s</string>
     <string name="vaults_footer_ios">Um cofre é uma pasta de bancos de dados do KeePass. Abra-os no SaveKey, KeePassium, Strongbox ou qualquer app do KeePass pelo app Arquivos; as alterações salvas são sincronizadas automaticamente.</string>
     <string name="no_kdbx">Ainda não há arquivos .kdbx.</string>
     <string name="folder">Pasta</string>

@@ -4,6 +4,7 @@
 import Foundation
 import SwiftUI
 #if os(iOS)
+import FileProvider
 import UIKit
 #endif
 
@@ -41,7 +42,13 @@ final class NodeController: ObservableObject {
     @Published var notice: String?
 
     private var node: InLinesNode?
+    /// open() is running: the node is being created.
+    private var opening = false
+    /// close() was asked for while open() was still running.
+    private var closeWhenOpen = false
     private let bridge = EventBridge()
+    /// iOS: held while the node is open, so the Files extension never runs one at the same time.
+    private let nodeLock = NodeLock(directory: AppGroup.container)
     /// All core calls run on this serial queue: they may block briefly.
     private let queue = DispatchQueue(label: "app.inlines.core", qos: .userInitiated)
     private let bonjour = Bonjour()
@@ -54,8 +61,8 @@ final class NodeController: ObservableObject {
         #endif
     }
 
-    /// Only reads the file system, so it may be used from the node's queue.
-    nonisolated static var dataDirectory: URL {
+    /// Where earlier versions kept the node's data (and macOS still does).
+    nonisolated static var appDataDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         var dir = base.appendingPathComponent("InLines", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -65,11 +72,53 @@ final class NodeController: ObservableObject {
         return dir
     }
 
-    /// Default place for vaults on iOS: the app's Documents folder, which is
-    /// visible in the Files app so KeePassium, Strongbox and others can open
-    /// the databases in place.
-    static var documentsDirectory: URL {
+    /// The node's data. On iOS it is in the App Group, shared with the Files extension; data
+    /// left by an earlier version in the app's own folder is moved there first.
+    /// Only uses the file system, so it may be used from the node's queue.
+    nonisolated static var dataDirectory: URL {
+        let old = appDataDirectory
+        guard let group = AppGroup.nodeDirectory else { return old }
+        let fm = FileManager.default
+        if !fm.fileExists(atPath: group.appendingPathComponent("config.bin").path),
+           fm.fileExists(atPath: old.appendingPathComponent("config.bin").path) {
+            for name in (try? fm.contentsOfDirectory(atPath: old.path)) ?? [] {
+                let dst = group.appendingPathComponent(name)
+                try? fm.removeItem(at: dst)
+                try? fm.moveItem(at: old.appendingPathComponent(name), to: dst)
+            }
+        }
+        return group
+    }
+
+    /// The app's Documents folder: where earlier versions kept the vaults on iOS (Files ›
+    /// On My iPhone › InLines), and the fallback when the App Group is missing.
+    nonisolated static var documentsDirectory: URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    }
+
+    /// Where new vaults kept inside InLines go: on iOS the "InLines" location in the Files
+    /// app, where iOS tells InLines about every save.
+    nonisolated static var insideDirectory: URL {
+        AppGroup.vaultsDirectory ?? documentsDirectory
+    }
+
+    /// The vault's folder as the user finds it in the Files app, when it is kept inside InLines.
+    func displayPath(_ v: Vault) -> String {
+        #if os(iOS)
+        if let inside = AppGroup.vaultsDirectory {
+            let folder = URL(fileURLWithPath: Self.realPath(v.path))
+            if folder.deletingLastPathComponent().path == Self.realPath(inside.path) {
+                return trf("Files › InLines › %1$s", folder.lastPathComponent)
+            }
+        }
+        #endif
+        return v.path
+    }
+
+    nonisolated static func realPath(_ path: String) -> String {
+        guard let r = realpath(path, nil) else { return path }
+        defer { free(r) }
+        return String(cString: r)
     }
 
     private init() {
@@ -79,16 +128,35 @@ final class NodeController: ObservableObject {
     // MARK: lifecycle
 
     func open() {
-        guard node == nil else { return }
+        guard node == nil, !opening else { return }
+        opening = true
+        closeWhenOpen = false
+        startupError = nil
         FolderAccess.restoreAll()
         let bridge = self.bridge
         let name = Self.defaultDeviceName()
+        let lock = nodeLock
         queue.async {
+            #if os(iOS)
+            Keychain.moveCoreSecretsToAppGroup()
+            // The Files extension may be running a short sync: wait for it (it ends within
+            // about 30 seconds, and iOS ends it if it is suspended while holding the lock).
+            if let lock, !lock.tryLock() {
+                // Ask it to stop early.
+                if let f = AppGroup.appWaitingFile { FileManager.default.createFile(atPath: f.path, contents: nil) }
+                while !lock.tryLock() { Thread.sleep(forTimeInterval: 0.25) }
+            }
+            if let f = AppGroup.appWaitingFile { try? FileManager.default.removeItem(at: f) }
+            #endif
             do {
+                let dir = Self.dataDirectory
+                // Keys are created only with a new node: a node that has data but whose keys
+                // cannot be read must fail, not get new keys that would hide the old ones.
+                let isNew = !FileManager.default.fileExists(atPath: dir.appendingPathComponent("config.bin").path)
                 let n = try InLinesNode(
-                    dataDir: Self.dataDirectory.path,
+                    dataDir: dir.path,
                     deviceName: name,
-                    secrets: KeychainSecretStore(),
+                    secrets: KeychainSecretStore(readOnly: !isNew),
                     listener: bridge
                 )
                 #if os(iOS)
@@ -96,16 +164,76 @@ final class NodeController: ObservableObject {
                 // peers are found with Bonjour instead.
                 var s = n.settings()
                 if s.discovery { s.discovery = false; try? n.setSettings(s: s) }
+                Self.moveVaultsInside(n)
+                Self.registerFilesLocation()
                 #endif
                 Task { @MainActor in
                     self.node = n
-                    self.start()
+                    self.opening = false
+                    if self.closeWhenOpen { self.close() } else { self.start() }
                 }
             } catch {
-                Task { @MainActor in self.startupError = "\(error)" }
+                lock?.unlock()
+                Task { @MainActor in
+                    self.opening = false
+                    self.startupError = "\(error)"
+                }
             }
         }
     }
+
+    #if os(iOS)
+    /// Moves the vaults that earlier versions kept in Documents (Files › On My iPhone ›
+    /// InLines) into the "InLines" location, and follows the App Group if its path changed.
+    nonisolated static func moveVaultsInside(_ n: InLinesNode) {
+        guard let inside = AppGroup.vaultsDirectory else { return }
+        let fm = FileManager.default
+        let docs = realPath(documentsDirectory.path)
+        for v in n.vaults() {
+            let folder = URL(fileURLWithPath: realPath(v.path))
+            let parent = folder.deletingLastPathComponent().path
+            if parent == docs && fm.fileExists(atPath: folder.path) {
+                let dst = unusedFolder(in: inside, name: folder.lastPathComponent)
+                do {
+                    try fm.moveItem(at: folder, to: dst)
+                } catch {
+                    NSLog("InLines: could not move %@: %@", folder.path, "\(error)")
+                    continue
+                }
+                do {
+                    try n.relocateVault(vaultId: v.id, path: dst.path)
+                } catch {
+                    // Put it back, so the vault keeps working where it was.
+                    try? fm.moveItem(at: dst, to: folder)
+                    NSLog("InLines: could not move vault %@: %@", v.label, "\(error)")
+                }
+            } else if !fm.fileExists(atPath: folder.path),
+                      folder.deletingLastPathComponent().lastPathComponent == "Vaults" {
+                // The App Group's folder can move when the app is reinstalled or restored.
+                let dst = inside.appendingPathComponent(folder.lastPathComponent, isDirectory: true)
+                if fm.fileExists(atPath: dst.path) { try? n.relocateVault(vaultId: v.id, path: dst.path) }
+            }
+        }
+    }
+
+    nonisolated static func unusedFolder(in dir: URL, name: String) -> URL {
+        var url = dir.appendingPathComponent(name, isDirectory: true)
+        var i = 2
+        while FileManager.default.fileExists(atPath: url.path) {
+            url = dir.appendingPathComponent("\(name) \(i)", isDirectory: true)
+            i += 1
+        }
+        return url
+    }
+
+    /// Adds the "InLines" location to the Files app (once; later calls change nothing).
+    nonisolated static func registerFilesLocation() {
+        guard AppGroup.id != nil else { return }
+        NSFileProviderManager.add(FilesLocation.domain) { error in
+            if let error { NSLog("InLines: Files location: %@", "\(error)") }
+        }
+    }
+    #endif
 
     func start() {
         perform { [self] n in
@@ -131,6 +259,30 @@ final class NodeController: ObservableObject {
         }
     }
 
+    /// Back on screen: open the node again if it was closed, or start it.
+    func resume() {
+        closeWhenOpen = false
+        if node == nil { open() } else { start() }
+    }
+
+    /// iOS: stops and closes the node and lets the Files extension run one while the app is
+    /// away. The node is opened again (with what the extension saved) on return.
+    func close() {
+        #if os(iOS)
+        if opening { closeWhenOpen = true }
+        guard let n = node else { return }
+        node = nil
+        running = false
+        bonjour.stop()
+        queue.async { n.stop() }
+        // Once the node is released on the queue, nothing in this process uses its data.
+        let lock = nodeLock
+        queue.async { lock?.unlock() }
+        #else
+        stop()
+        #endif
+    }
+
     /// Waits until open() has created the node (a background launch starts from nothing).
     func waitUntilOpen(timeout: Double) async {
         let end = Date().addingTimeInterval(timeout)
@@ -139,9 +291,9 @@ final class NodeController: ObservableObject {
         }
     }
 
-    /// Stops the node unless the app is on screen.
+    /// Stops (iOS: closes) the node unless the app is on screen.
     func stopIfInBackground() {
-        if !isActive { stop() }
+        if !isActive { close() }
     }
 
     /// For BGAppRefreshTask: start, give peers time to connect, sync, stop.
@@ -219,6 +371,12 @@ final class NodeController: ObservableObject {
     }
 
     func handle(_ event: NodeEvent) {
+        #if os(iOS)
+        switch event {
+        case .fileUpdated, .fileDeleted, .conflictCreated, .stateChanged: signalFiles()
+        default: break
+        }
+        #endif
         switch event {
         case .devicePaired(_, let name):
             notice = trf("Paired with %1$s", name)
@@ -231,6 +389,21 @@ final class NodeController: ObservableObject {
         }
         refresh()
     }
+
+    #if os(iOS)
+    private var signalScheduled = false
+
+    /// Tells the Files app to look again, at most once a second.
+    private func signalFiles() {
+        guard !signalScheduled else { return }
+        signalScheduled = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            self.signalScheduled = false
+            FilesLocation.signalChanges()
+        }
+    }
+    #endif
 
     // MARK: actions
 
@@ -249,9 +422,9 @@ final class NodeController: ObservableObject {
         perform { _ = try $0.addVault(label: label, path: path) }
     }
 
-    /// iOS: create a vault folder inside the app's Documents directory.
-    func addVaultInDocuments(label: String) {
-        let url = Self.documentsDirectory.appendingPathComponent(safeFolderName(label: label), isDirectory: true)
+    /// iOS: create a vault folder inside InLines (the "InLines" location in the Files app).
+    func addVaultInside(label: String) {
+        let url = Self.insideDirectory.appendingPathComponent(safeFolderName(label: label), isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         addVault(label: label, folder: url, remember: false)
     }
@@ -274,7 +447,7 @@ final class NodeController: ObservableObject {
             url = folder
         } else {
             // The label comes from the other device: never use it as a path.
-            url = Self.documentsDirectory.appendingPathComponent(safeFolderName(label: o.label), isDirectory: true)
+            url = Self.insideDirectory.appendingPathComponent(safeFolderName(label: o.label), isDirectory: true)
             try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         }
         let path = url.path

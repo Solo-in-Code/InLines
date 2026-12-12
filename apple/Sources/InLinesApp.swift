@@ -41,7 +41,7 @@ struct InLinesApp: App {
             switch phase {
             case .active:
                 controller.isActive = true
-                controller.start()
+                controller.resume()
             case .background:
                 controller.isActive = false
                 Self.scheduleBackgroundWork()

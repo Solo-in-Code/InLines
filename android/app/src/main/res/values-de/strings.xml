@@ -178,7 +178,8 @@
     <string name="add">Hinzufügen</string>
     <string name="new_vault_in_app">Neuer Tresor in InLines</string>
     <string name="use_existing_folder">Vorhandenen Ordner verwenden …</string>
-    <string name="new_vault_text">Erstellt einen Ordner unter Dateien › Auf meinem iPhone › InLines. Sichere oder bewege deine .kdbx-Dateien dorthin.</string>
+    <string name="new_vault_text">Erstellt einen Ordner unter Dateien › Durchsuchen › InLines. Sichere oder bewege deine .kdbx-Dateien dorthin.</string>
+    <string name="files_location_path">Dateien › InLines › %1$s</string>
     <string name="vaults_footer_ios">Ein Tresor ist ein Ordner mit KeePass-Datenbanken. Öffne sie über die Dateien-App in SaveKey, KeePassium, Strongbox oder einer anderen KeePass-App; gesicherte Änderungen werden automatisch synchronisiert.</string>
     <string name="no_kdbx">Noch keine .kdbx-Dateien.</string>
     <string name="folder">Ordner</string>

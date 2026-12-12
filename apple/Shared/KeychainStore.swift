@@ -5,7 +5,9 @@
 // bookmarks for user-chosen folders live in the Keychain, never in
 // UserDefaults or plain files (Sushitrain audit, observation L5).
 // Items are device-only (not synchronized, not in backups) and available
-// after the first unlock, so background sync works.
+// after the first unlock, so background sync works. On iOS the core's secrets
+// are kept in the App Group's access group, so the Files extension can use
+// them too; the bookmarks stay private to the app.
 
 import Foundation
 import Security
@@ -21,11 +23,20 @@ enum Keychain {
             kSecAttrSynchronizable as String: kCFBooleanFalse as Any,
         ]
         if let account { q[kSecAttrAccount as String] = account }
+        #if os(iOS)
+        if service == coreService, useAppGroup, let group = AppGroup.id { q[kSecAttrAccessGroup as String] = group }
+        #endif
         #if os(macOS)
         if useDataProtection { q[kSecUseDataProtectionKeychain as String] = true }
         #endif
         return q
     }
+
+    #if os(iOS)
+    /// Turned off if the app was signed without its App Group, so the keys already in the
+    /// app's own access group are still found (never silently replaced by new ones).
+    nonisolated(unsafe) static var useAppGroup = true
+    #endif
 
     #if os(macOS)
     /// The data-protection keychain needs a signed app with a team. Ad-hoc
@@ -39,6 +50,12 @@ enum Keychain {
         q[kSecMatchLimit as String] = kSecMatchLimitOne
         var out: CFTypeRef?
         let status = SecItemCopyMatching(q as CFDictionary, &out)
+        #if os(iOS)
+        if status == errSecMissingEntitlement && useAppGroup && service == coreService {
+            useAppGroup = false
+            return read(service: service, account: account)
+        }
+        #endif
         #if os(macOS)
         if status == errSecMissingEntitlement && useDataProtection {
             useDataProtection = false
@@ -61,6 +78,12 @@ enum Keychain {
             add.merge(attrs) { $1 }
             status = SecItemAdd(add as CFDictionary, nil)
         }
+        #if os(iOS)
+        if status == errSecMissingEntitlement && useAppGroup && service == coreService {
+            useAppGroup = false
+            return write(service: service, account: account, data: data)
+        }
+        #endif
         #if os(macOS)
         if status == errSecMissingEntitlement && useDataProtection {
             useDataProtection = false
@@ -75,6 +98,52 @@ enum Keychain {
         let status = SecItemDelete(baseQuery(service: service, account: account) as CFDictionary)
         return status == errSecSuccess || status == errSecItemNotFound
     }
+
+    #if os(iOS)
+    /// Moves the core's secrets, kept in the app's own access group by earlier versions, into the
+    /// App Group's, where the Files extension can read them. Runs before the node is opened.
+    /// The old item is removed only once the new one reads back from the App Group.
+    static func moveCoreSecretsToAppGroup() {
+        guard let group = AppGroup.id else { return }
+        for account in ["identity", "storage-key"] {
+            guard useAppGroup else { return }
+            if read(service: coreService, account: account) != nil { continue }
+            let base: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: coreService,
+                kSecAttrAccount as String: account,
+                kSecAttrSynchronizable as String: kCFBooleanFalse as Any,
+            ]
+            // Without an access group the query searches every group the app may use.
+            var find = base
+            find[kSecReturnData as String] = true
+            find[kSecReturnAttributes as String] = true
+            find[kSecMatchLimit as String] = kSecMatchLimitOne
+            var out: CFTypeRef?
+            guard SecItemCopyMatching(find as CFDictionary, &out) == errSecSuccess,
+                  let item = out as? [String: Any],
+                  let data = item[kSecValueData as String] as? Data,
+                  let oldGroup = item[kSecAttrAccessGroup as String] as? String,
+                  oldGroup != group else { continue }
+            var add = base
+            add[kSecAttrAccessGroup as String] = group
+            add[kSecValueData as String] = data
+            add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            let status = SecItemAdd(add as CFDictionary, nil)
+            guard status == errSecSuccess || status == errSecDuplicateItem else { continue }
+            var check = base
+            check[kSecAttrAccessGroup as String] = group
+            check[kSecReturnData as String] = true
+            check[kSecMatchLimit as String] = kSecMatchLimitOne
+            var copy: CFTypeRef?
+            guard SecItemCopyMatching(check as CFDictionary, &copy) == errSecSuccess,
+                  copy as? Data == data else { continue }
+            var old = base
+            old[kSecAttrAccessGroup as String] = oldGroup
+            _ = SecItemDelete(old as CFDictionary)
+        }
+    }
+    #endif
 
     static func allAccounts(service: String) -> [String: Data] {
         var q = baseQuery(service: service, account: nil)
@@ -96,9 +165,19 @@ enum Keychain {
 
 /// The core's secret store, implemented on the Keychain.
 final class KeychainSecretStore: PlatformSecretStore, @unchecked Sendable {
+    /// The Files extension only uses the app's keys: it must never create new ones.
+    let readOnly: Bool
+    init(readOnly: Bool = false) { self.readOnly = readOnly }
+
     func get(key: String) -> Data? { Keychain.read(service: Keychain.coreService, account: key) }
-    func set(key: String, value: Data) -> Bool { Keychain.write(service: Keychain.coreService, account: key, data: value) }
-    func delete(key: String) -> Bool { Keychain.delete(service: Keychain.coreService, account: key) }
+    func set(key: String, value: Data) -> Bool {
+        if readOnly { return false }
+        return Keychain.write(service: Keychain.coreService, account: key, data: value)
+    }
+    func delete(key: String) -> Bool {
+        if readOnly { return false }
+        return Keychain.delete(service: Keychain.coreService, account: key)
+    }
 }
 
 /// Security-scoped bookmarks for folders the user picked, kept in the Keychain.

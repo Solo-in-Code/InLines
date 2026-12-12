@@ -57,10 +57,10 @@ struct VaultsView: View {
             .refreshable { c.rescan() }
             .alert(tr("New vault"), isPresented: $adding) {
                 TextField(tr("Name"), text: $newLabel)
-                Button(tr("Create")) { c.addVaultInDocuments(label: newLabel) }
+                Button(tr("Create")) { c.addVaultInside(label: newLabel) }
                 Button(tr("Cancel"), role: .cancel) {}
             } message: {
-                Text(tr("Creates a folder in Files › On My iPhone › InLines. Save or move your .kdbx files there."))
+                Text(tr("Creates a folder in Files › Browse › InLines. Save or move your .kdbx files there."))
             }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
                 if case .success(let url) = result {
@@ -138,7 +138,7 @@ struct VaultDetailView: View {
             }
             .themedRows()
             Section {
-                LabeledContent(tr("Folder"), value: vault.path).font(.caption)
+                LabeledContent(tr("Folder"), value: c.displayPath(vault)).font(.caption)
                 Button(tr("Stop synchronizing"), role: .destructive) { confirmRemove = true }
             }
             .themedRows()

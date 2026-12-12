@@ -178,7 +178,8 @@
     <string name="add">Ajouter</string>
     <string name="new_vault_in_app">Nouveau coffre dans InLines</string>
     <string name="use_existing_folder">Utiliser un dossier existant…</string>
-    <string name="new_vault_text">Crée un dossier dans Fichiers › Sur mon iPhone › InLines. Enregistrez-y ou déplacez-y vos fichiers .kdbx.</string>
+    <string name="new_vault_text">Crée un dossier dans Fichiers › Parcourir › InLines. Enregistrez-y ou déplacez-y vos fichiers .kdbx.</string>
+    <string name="files_location_path">Fichiers › InLines › %1$s</string>
     <string name="vaults_footer_ios">Un coffre est un dossier de bases KeePass. Ouvrez-les depuis SaveKey, KeePassium, Strongbox ou toute app KeePass via l\'app Fichiers ; les modifications enregistrées sont synchronisées automatiquement.</string>
     <string name="no_kdbx">Pas encore de fichier .kdbx.</string>
     <string name="folder">Dossier</string>

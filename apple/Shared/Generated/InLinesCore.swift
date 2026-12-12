@@ -579,6 +579,11 @@ public protocol InLinesNodeProtocol : AnyObject {
     
     func pendingOffers()  -> [VaultOffer]
     
+    /**
+     * Point a vault at another folder after its files were moved there.
+     */
+    func relocateVault(vaultId: String, path: String) throws 
+    
     func removeDevice(deviceId: String) throws 
     
     func removeVault(vaultId: String) throws 
@@ -791,6 +796,17 @@ open func pendingOffers() -> [VaultOffer] {
     uniffi_inlines_ffi_fn_method_inlinesnode_pending_offers(self.uniffiClonePointer(),$0
     )
 })
+}
+    
+    /**
+     * Point a vault at another folder after its files were moved there.
+     */
+open func relocateVault(vaultId: String, path: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
+    uniffi_inlines_ffi_fn_method_inlinesnode_relocate_vault(self.uniffiClonePointer(),
+        FfiConverterString.lower(vaultId),
+        FfiConverterString.lower(path),$0
+    )
+}
 }
     
 open func removeDevice(deviceId: String)throws  {try rustCallWithError(FfiConverterTypeInLinesError.lift) {
@@ -2578,6 +2594,9 @@ private var initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_method_inlinesnode_pending_offers() != 32768) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_inlines_ffi_checksum_method_inlinesnode_relocate_vault() != 63718) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_inlines_ffi_checksum_method_inlinesnode_remove_device() != 62014) {

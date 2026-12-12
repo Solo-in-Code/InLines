@@ -26,3 +26,6 @@ DEAD_CODE_STRIPPING = YES
 ENABLE_HARDENED_RUNTIME[sdk=macosx*] = YES
 CODE_SIGN_ENTITLEMENTS[sdk=macosx*] = Config/macOS.entitlements
 SWIFT_EMIT_LOC_STRINGS = YES
+// iOS: the app and its Files extension share the vaults, the node's data and its keys
+// through this App Group.
+INLINES_APP_GROUP = group.$(INLINES_APP_ID)

@@ -8,7 +8,33 @@
 
 /* Begin PBXBuildFile section */
 		767A4DA78C3DD20A017C32E2 /* InLinesCoreFFI.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 60B7FA941BAD0B2F67C0A0EE /* InLinesCoreFFI.xcframework */; };
+		FD4D9042001F8F9770D8F1D6 /* InLinesCoreFFI.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 60B7FA941BAD0B2F67C0A0EE /* InLinesCoreFFI.xcframework */; };
+		69A4E84EA2E0C8ABE5EF439D /* InLinesFiles.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9CCFC75C00290D254117CDBA /* InLinesFiles.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D53AB3FD5ADF0C75283A1210 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2266B0BF8C12E3F72C779D9D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 98D4018E7759800C0CE68888;
+			remoteInfo = InLinesFiles;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E881CF1D3BCE04C657109283 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				69A4E84EA2E0C8ABE5EF439D /* InLinesFiles.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		9126AD51B472A2FA272A4479 /* InLines.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "InLines.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -19,12 +45,26 @@
 		D202FBED8AB54801093FE39E /* macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = macOS.entitlements; sourceTree = "<group>"; };
 		F144ECE7A9A655CBBE511FC8 /* iOS-Free.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iOS-Free.entitlements"; sourceTree = "<group>"; };
 		CACD50BDFCD59B9F95A2ED02 /* iOS-AppStore.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iOS-AppStore.entitlements"; sourceTree = "<group>"; };
+		9CCFC75C00290D254117CDBA /* InLinesFiles.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = InLinesFiles.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B98408006668501948AC7945 /* FileProvider-AppStore.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = FileProvider-AppStore.xcconfig; sourceTree = "<group>"; };
+		7542A7AB5B486779BFD12B34 /* FileProvider-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "FileProvider-Info.plist"; sourceTree = "<group>"; };
+		43EF0AC1795091AABA8B661F /* iOS-FileProvider.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "iOS-FileProvider.entitlements"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		AEEE99554711D104C0BA8760 /* Sources */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Sources;
+			sourceTree = "<group>";
+		};
+		8B12B59FF5204DA87D4E544E /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		010402B23D82A534B0BE1284 /* FileProvider */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FileProvider;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -38,6 +78,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8B76E3B001079E290EE37153 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD4D9042001F8F9770D8F1D6 /* InLinesCoreFFI.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -45,6 +93,8 @@
 			isa = PBXGroup;
 			children = (
 				AEEE99554711D104C0BA8760 /* Sources */,
+				8B12B59FF5204DA87D4E544E /* Shared */,
+				010402B23D82A534B0BE1284 /* FileProvider */,
 				7A90170A6113275ACF065B9C /* Config */,
 				087FE7014369AA4E7DC1C21A /* Frameworks */,
 				9ADD56606AC840951D1FAC26 /* Products */,
@@ -55,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				9126AD51B472A2FA272A4479 /* InLines.app */,
+				9CCFC75C00290D254117CDBA /* InLinesFiles.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -68,6 +119,9 @@
 				D202FBED8AB54801093FE39E /* macOS.entitlements */,
 				F144ECE7A9A655CBBE511FC8 /* iOS-Free.entitlements */,
 				CACD50BDFCD59B9F95A2ED02 /* iOS-AppStore.entitlements */,
+				B98408006668501948AC7945 /* FileProvider-AppStore.xcconfig */,
+				7542A7AB5B486779BFD12B34 /* FileProvider-Info.plist */,
+				43EF0AC1795091AABA8B661F /* iOS-FileProvider.entitlements */,
 			);
 			path = Config;
 			sourceTree = "<group>";
@@ -90,13 +144,16 @@
 				C27AA266B78152AEAAEED0F5 /* Sources */,
 				E1AB481E5BC989826C678B4A /* Frameworks */,
 				D29766EBD24D0031AC23391A /* Resources */,
+				E881CF1D3BCE04C657109283 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				CCB9207D48132528D70A4807 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				AEEE99554711D104C0BA8760 /* Sources */,
+				8B12B59FF5204DA87D4E544E /* Shared */,
 			);
 			name = "InLines";
 			packageProductDependencies = (
@@ -104,6 +161,29 @@
 			productName = "InLines";
 			productReference = 9126AD51B472A2FA272A4479 /* InLines.app */;
 			productType = "com.apple.product-type.application";
+		};
+		98D4018E7759800C0CE68888 /* InLinesFiles */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9594082A0F9847170B9F5B28 /* Build configuration list for PBXNativeTarget "InLinesFiles" */;
+			buildPhases = (
+				62F0646F30AB8A44B85A6491 /* Sources */,
+				8B76E3B001079E290EE37153 /* Frameworks */,
+				642F7AE24BB1B4A50A35C5D5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				010402B23D82A534B0BE1284 /* FileProvider */,
+				8B12B59FF5204DA87D4E544E /* Shared */,
+			);
+			name = InLinesFiles;
+			packageProductDependencies = (
+			);
+			productName = InLinesFiles;
+			productReference = 9CCFC75C00290D254117CDBA /* InLinesFiles.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -116,6 +196,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					11455D063B47ACC8740AF38C = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					98D4018E7759800C0CE68888 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -143,12 +226,20 @@
 			projectRoot = "";
 			targets = (
 				11455D063B47ACC8740AF38C /* InLines */,
+				98D4018E7759800C0CE68888 /* InLinesFiles */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		D29766EBD24D0031AC23391A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		642F7AE24BB1B4A50A35C5D5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -165,7 +256,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		62F0646F30AB8A44B85A6491 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		CCB9207D48132528D70A4807 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = 98D4018E7759800C0CE68888 /* InLinesFiles */;
+			targetProxy = D53AB3FD5ADF0C75283A1210 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		B3F8A4834C00710D3F8E62E7 /* Debug */ = {
@@ -238,6 +345,20 @@
 			};
 			name = Release;
 		};
+		8A98B3B0A0DC24624A29B79F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B98408006668501948AC7945 /* FileProvider-AppStore.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		E0495D8B7BFDC3A9E7AE8D05 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B98408006668501948AC7945 /* FileProvider-AppStore.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -255,6 +376,15 @@
 			buildConfigurations = (
 				1633070A3AF779D13076EBC0 /* Debug */,
 				494F1398CEB362D7231F41C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9594082A0F9847170B9F5B28 /* Build configuration list for PBXNativeTarget "InLinesFiles" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8A98B3B0A0DC24624A29B79F /* Debug */,
+				E0495D8B7BFDC3A9E7AE8D05 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

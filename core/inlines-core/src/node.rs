@@ -687,6 +687,25 @@ impl Node {
         Ok(id)
     }
 
+    /// Point a vault at another folder, after the app moved its files there (for example into a
+    /// folder that a file provider shows). The synchronization state is kept.
+    pub async fn relocate_vault(&self, v: &VaultId, path: &Path) -> Result<()> {
+        let mut st = self.inner.state.lock().await;
+        let current = st.config.vault(v).ok_or_else(|| Error::NotFound("vault".into()))?.path.clone();
+        let canon =
+            std::fs::canonicalize(path).map_err(|_| Error::NotFound(format!("folder {}", path.display())))?;
+        if std::fs::canonicalize(&current).ok().as_ref() == Some(&canon) {
+            return Ok(());
+        }
+        let canon = self.check_vault_path(&st, &canon)?;
+        st.config.vault_mut(v).ok_or_else(|| Error::NotFound("vault".into()))?.path = canon;
+        self.inner.save_config(&st.config)?;
+        drop(st);
+        self.inner.sync_notify.notify_one();
+        self.inner.emit(Event::StateChanged);
+        Ok(())
+    }
+
     /// Stop synchronizing a vault. Files on disk are left untouched.
     pub async fn remove_vault(&self, v: &VaultId) -> Result<()> {
         let mut st = self.inner.state.lock().await;
