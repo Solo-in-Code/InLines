@@ -131,10 +131,15 @@ download.
 
 **Android** also checks every update by itself: it installs one only when it is
 signed with the same key as the app already there. The SHA-256 fingerprint of
-InLines' Android signing certificate is in
-[`android/signing-certificate-sha256.txt`](android/signing-certificate-sha256.txt)
-(from the first release on); `apksigner verify --print-certs` shows it for an
-APK.
+InLines' Android signing certificate is:
+
+```
+f7a71f506132767c5dde5d1faf1566fcc43b4518534397703221e0f560a13c87
+```
+
+(also in [`android/signing-certificate-sha256.txt`](android/signing-certificate-sha256.txt)).
+`apksigner verify --print-certs InLines-…-android.apk` shows it for a download;
+apps such as AppVerifier and Obtainium can check it on the phone.
 
 ## Building
 
