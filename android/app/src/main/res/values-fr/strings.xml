@@ -214,6 +214,10 @@
     <string name="keep_in_root">Garder dans InLines Vaults</string>
     <string name="change_root">Changer le dossier InLines Vaults…</string>
     <string name="choose_root_text">Choisissez le dossier où InLines range vos coffres, par exemple un nouveau dossier « InLines Vaults » dans votre dossier de départ. Chaque nouveau coffre y aura son propre dossier.</string>
+    <string name="bg_footer_windows">InLines continue de fonctionner dans la zone de notification après la fermeture de sa fenêtre et démarre à l\'ouverture de session : les modifications de vos autres appareils arrivent à tout moment. Pour l\'arrêter, choisissez « Quitter InLines » depuis son icône.</string>
+    <string name="open_inlines">Ouvrir InLines</string>
+    <string name="language_footer_windows">Change uniquement la langue d\'InLines.</string>
+    <string name="windows_keys_note">InLines conserve ses clés chiffrées pour votre compte Windows (DPAPI).</string>
     <plurals name="databases_count">
         <item quantity="one">%d base de données</item>
         <item quantity="other">%d bases de données</item>

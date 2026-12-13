@@ -47,11 +47,16 @@ to the one that asked (for example an engine change for Desktop is an issue in S
 - **Look:** Android `ui/Theme.kt` and `ui/Grouped.kt`, Apple `Sources/Theme.swift`, Linux
   `linux/inlines-gtk/src/prefs.rs` (CSS for libadwaita 1.5 and 1.6+).
 - **Vault folders:** Android keeps one folder per vault in its "InLines vaults" provider, Linux in
-  `~/InLines Vaults`; both mark them with a hidden `.inlines-vault` file so a vault that is stopped
+  `~/InLines Vaults`, Windows in `%USERPROFILE%\InLines Vaults`; they mark them with a hidden `.inlines-vault` file so a vault that is stopped
   and shared again reuses its folder.
 - **Background:** Android runs a `connectedDevice` foreground service (starts at boot); Linux keeps
   running after its window closes and starts at login; iOS syncs while open, ~25 s after leaving,
-  and in `BGAppRefreshTask` / `BGProcessingTask` runs; the Mac app stays in the menu bar.
+  and in `BGAppRefreshTask` / `BGProcessingTask` runs; the Mac app stays in the menu bar; Windows
+  stays in the notification area (`Services/Tray.cs`) and starts at sign-in (Run key).
+- **Windows:** WinUI 3, .NET 10, Windows App SDK 2, unpackaged and self-contained; pages built in
+  code like the Linux app's (`windows/InLines/Pages/`); texts via `L.Tr` from
+  `Generated/Strings.cs`; C# bindings committed in `Generated/InLinesCore.cs`
+  (`windows/build-core.ps1 -Bindings`; CI fails if stale).
 
 ## Working agreements
 
@@ -63,7 +68,7 @@ to the one that asked (for example an engine change for Desktop is an issue in S
   (`…/actions/runs/<run>/artifacts/<id>`), since a re-run attempt hides the first attempt's
   downloads. Android: `inlines-android-test-apk`; Linux: `inlines-linux-x86_64` (universal package
   for every distribution, Arch included) and `inlines-linux-flatpak`; Apple: `inlines-mac-app` and
-  `inlines-ios-unsigned-ipa`.
+  `inlines-ios-unsigned-ipa`; Windows: `inlines-windows-x64` and `inlines-windows-arm64` (zips).
 - **Releases**: `python3 scripts/version.py set <version>` and a `CHANGELOG.md` section, then a
   `v<version>` tag; the Release workflow builds a draft GitHub release (APK unsigned). The owner
   signs it on their own computer with `scripts/sign-release.sh` (Android key; `SHA256SUMS` with the

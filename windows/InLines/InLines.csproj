@@ -1,55 +1,56 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    InLines for Windows (WinUI 3, .NET 8).
-    * Default build: MSIX package (Microsoft Store / sideloading).
-    * Free, unpackaged build: dotnet build -p:InLinesFree=true
-    Run ..\build-core.ps1 first: it builds inlines_ffi.dll and generates
-    Generated\InLinesCore.cs.
+    InLines for Windows: WinUI 3 on .NET 10 and the Windows App SDK, unpackaged and
+    self-contained (no MSIX, no installer needed: unzip and run).
+    Run ..\build-core.ps1 first: it builds inlines_ffi.dll (the Rust core) for x64 and ARM64.
+    The C# bindings (Generated\InLinesCore.cs) and texts (Generated\Strings.cs) are committed.
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <RootNamespace>InLines</RootNamespace>
     <AssemblyName>InLines</AssemblyName>
+    <Product>InLines</Product>
+    <Company>Solo-in-Code</Company>
+    <Copyright>© 2026 the InLines contributors</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\InLines.ico</ApplicationIcon>
     <Platforms>x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <UseWinUI>true</UseWinUI>
-    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
+    <!-- Program.cs starts the app itself (one instance only). -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- UniFFI's generated C# uses pointers for the FFI layer. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Version>0.1.0</Version>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(InLinesFree)' == 'true'">
-    <WindowsPackageType>None</WindowsPackageType>
-    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
-    <DefineConstants>$(DefineConstants);INLINES_FREE</DefineConstants>
-  </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.7.250606001" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4188" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageReference Include="QRCoder" Version="1.6.0" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Assets\*.png" />
-    <Content Include="Assets\InLines.ico" />
+    <Content Include="Assets\InLines.ico" CopyToOutputDirectory="PreserveNewest" />
     <Manifest Include="$(ApplicationManifest)" />
-    <!-- Rust core, built by build-core.ps1 into native\<arch>\ -->
+    <!-- The Rust core, built by build-core.ps1 into native\<arch>\ -->
     <None Include="native\$(Platform)\inlines_ffi.dll" Condition="Exists('native\$(Platform)\inlines_ffi.dll')">
       <Link>inlines_ffi.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+    <!-- The Store package's manifest; unused by this unpackaged build. -->
+    <None Remove="Package.appxmanifest" />
   </ItemGroup>
 
   <Target Name="CheckCore" BeforeTargets="Build">
-    <Error Condition="!Exists('Generated\InLinesCore.cs')" Text="Run windows\build-core.ps1 first (builds the Rust core and generates the C# bindings)." />
+    <Error Condition="!Exists('native\$(Platform)\inlines_ffi.dll')" Text="Run windows\build-core.ps1 first (builds the Rust core)." />
   </Target>
 </Project>

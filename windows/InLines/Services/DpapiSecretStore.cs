@@ -16,10 +16,16 @@ namespace InLines.Services;
 public sealed class DpapiSecretStore : PlatformSecretStore
 {
     private readonly string _dir;
+    /// <summary>
+    /// When the node already has data, its keys exist: the store must never make new ones (if
+    /// the old ones cannot be read, starting must fail instead of hiding them behind new keys).
+    /// </summary>
+    private readonly bool _readOnly;
 
-    public DpapiSecretStore(string dir)
+    public DpapiSecretStore(string dir, bool readOnly)
     {
         _dir = dir;
+        _readOnly = readOnly;
         Directory.CreateDirectory(dir);
     }
 
@@ -44,6 +50,7 @@ public sealed class DpapiSecretStore : PlatformSecretStore
 
     public bool Set(string key, byte[] value)
     {
+        if (_readOnly) return false;
         try
         {
             var p = PathOf(key);
@@ -62,6 +69,7 @@ public sealed class DpapiSecretStore : PlatformSecretStore
 
     public bool Delete(string key)
     {
+        if (_readOnly) return false;
         try { File.Delete(PathOf(key)); return true; }
         catch (Exception) { return false; }
     }
