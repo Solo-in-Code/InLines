@@ -18,6 +18,8 @@ own devices, directly between them, with no server or account.
   replaces anything; earlier versions are kept and can be restored.
 - When two devices change the same database, both versions are kept as a
   conflict copy; SaveKey merges it with one tap (**Merge**).
+- Every download can be checked: `SHA256SUMS` is signed with the Solo-in-Code
+  release key, on the maintainer's own computer (README, Checking a download).
 - SaveKey's look (dark and light), its Settings layout, and its nine languages:
   English, German, Spanish, French, Italian, Norwegian Bokmål and Nynorsk,
   Portuguese (Brazil and Portugal).

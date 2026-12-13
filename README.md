@@ -95,6 +95,47 @@ mutually authenticated, so the VPN only has to let your devices reach each
 other; it never sees your databases in clear. Always-on sync is easiest with
 one machine running the desktop app or the CLI.
 
+## Checking a download
+
+InLines handles your password databases, so check that a download really comes
+from its maintainer before you install it. Every release has a list of
+checksums, `SHA256SUMS`, signed with the **Solo-in-Code release key**, the
+OpenPGP key that signs all of Solo-in-Code's projects (SeedLock's releases
+too). Its fingerprint is:
+
+```
+E435 21D9 44AE 9BAA 9FB2  D11D 08B6 5FB6 5CB1 D806
+```
+
+It is also on [keys.openpgp.org](https://keys.openpgp.org/search?q=E43521D944AE9BAA9FB2D11D08B65FB65CB1D806).
+No key is ever on GitHub: the maintainer signs each release on their own
+computer, so even someone who took over this GitHub page could not sign a
+download.
+
+1. Install GnuPG: usually there on Linux (`gpg`; Arch: `sudo pacman -S gnupg`),
+   `brew install gnupg` on a Mac, [Gpg4win](https://gpg4win.org) on Windows.
+2. Download the release's files, `SHA256SUMS`, `SHA256SUMS.asc`, and the key
+   [`docs/release-key.asc`](docs/release-key.asc), into one folder.
+3. In a terminal in that folder:
+
+   ```sh
+   gpg --import release-key.asc
+   gpg --verify SHA256SUMS.asc SHA256SUMS
+   sha256sum -c --ignore-missing SHA256SUMS     # Mac: shasum -a 256 -c --ignore-missing SHA256SUMS
+   ```
+
+4. `gpg` must say **Good signature** and show the fingerprint above (a warning
+   that the key "is not certified with a trusted signature" is normal: the
+   fingerprint is what counts). Each file you downloaded must say **OK**. If
+   not, do not install it.
+
+**Android** also checks every update by itself: it installs one only when it is
+signed with the same key as the app already there. The SHA-256 fingerprint of
+InLines' Android signing certificate is in
+[`android/signing-certificate-sha256.txt`](android/signing-certificate-sha256.txt)
+(from the first release on); `apksigner verify --print-certs` shows it for an
+APK.
+
 ## Building
 
 ```sh

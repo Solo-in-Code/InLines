@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Builds a release from a version tag (v1.2.3, or v1.2.3-beta.1 for a pre-release)
 # and puts every download on a *draft* GitHub release, with SHA256SUMS and the
-# CHANGELOG.md section as its notes. The owner reviews the draft and publishes it.
+# CHANGELOG.md section as its notes. The Android APK is unsigned: on their own
+# computer the owner signs it, signs SHA256SUMS with the Solo-in-Code OpenPGP key
+# (scripts/sign-release.sh), and publishes the draft. No key is ever on GitHub.
 # Windows is not part of releases yet.
 #
 # Actions › Release › Run workflow does a trial run on any branch: everything is
@@ -47,11 +49,6 @@ jobs:
     with:
       release: true
       trial: ${{ github.ref_type != 'tag' }}
-    secrets:
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
   linux:
     needs: version
@@ -79,12 +76,17 @@ jobs:
           V: ${{ needs.version.outputs.version }}
         run: |
           mkdir dist
-          cp artifacts/inlines-android-apk/*.apk "dist/InLines-$V-android.apk"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            # Signed later by the owner (scripts/sign-release.sh), who adds InLines-$V-android.apk.
+            cp artifacts/inlines-android-apk/*.apk "dist/InLines-$V-android-unsigned.apk"
+          else
+            cp artifacts/inlines-android-apk/*.apk "dist/InLines-$V-android-trial.apk"
+          fi
           cp artifacts/inlines-linux-x86_64/InLines-linux-x86_64.tar.gz "dist/InLines-$V-linux-x86_64.tar.gz"
           cp artifacts/inlines-linux-flatpak/InLines.flatpak "dist/InLines-$V-x86_64.flatpak"
           cp artifacts/inlines-mac-app/InLines-mac.zip "dist/InLines-$V-mac.zip"
           cp artifacts/inlines-ios-unsigned-ipa/InLines-unsigned.ipa "dist/InLines-$V-iphone-unsigned.ipa"
-          (cd dist && sha256sum * > SHA256SUMS && cat SHA256SUMS)
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.ref_type != 'tag'
         with:
@@ -100,12 +102,21 @@ jobs:
           cat >> notes.md <<'NOTES'
 
           ### Downloads
-          - **Android:** `InLines-…-android.apk`
+          - **Android:** `InLines-…-android.apk` (`…-android-unsigned.apk` is the same app before its signature, for checking reproducible builds)
           - **Linux:** `InLines-…-linux-x86_64.tar.gz` (any distribution: unpack and run `install.sh`) or `InLines-…-x86_64.flatpak` (`flatpak install --user`)
           - **Mac:** `InLines-…-mac.zip` (macOS 14+; right-click › Open the first time)
           - **iPhone and iPad:** `InLines-…-iphone-unsigned.ipa`, to sign yourself, or build it with Xcode (see `apple/README.md`)
 
-          Check a download with `sha256sum -c SHA256SUMS`.
+          ### Checking a download
+          `SHA256SUMS` is signed with the Solo-in-Code release key (the key of SeedLock's releases too), fingerprint `E435 21D9 44AE 9BAA 9FB2  D11D 08B6 5FB6 5CB1 D806`, also on keys.openpgp.org:
+
+          ```sh
+          gpg --import release-key.asc        # docs/release-key.asc in the repository
+          gpg --verify SHA256SUMS.asc SHA256SUMS
+          sha256sum -c --ignore-missing SHA256SUMS
+          ```
+
+          The README (Checking a download) explains each step and gives the Android signing certificate's fingerprint.
           NOTES
           pre=""
           case "$V" in *-*) pre="--prerelease" ;; esac
