@@ -37,6 +37,7 @@
 "changed here" = "alterado aqui";
 "Changes apply after restarting InLines." = "As alterações valem após reiniciar o InLines.";
 "Changes the language of InLines only, after restarting it." = "Altera apenas o idioma do InLines, depois de reiniciá-lo.";
+"Changes the language of InLines only." = "Altera apenas o idioma do InLines.";
 "Changes the language of InLines only. You can also change it in Android Settings › Apps › InLines › Language." = "Altera apenas o idioma do InLines. Você também pode alterá-lo em Configurações do Android › Apps › InLines › Idioma.";
 "Changes the language of InLines only. You can also change it in iPhone Settings › Apps › InLines › Language." = "Altera apenas o idioma do InLines. Você também pode alterá-lo em Ajustes do iPhone › Apps › InLines › Idioma.";
 "Check that the other device shows the same ID." = "Confira se o outro dispositivo mostra o mesmo ID.";
@@ -87,8 +88,10 @@
 "InLines cannot start" = "O InLines não consegue iniciar";
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "O InLines é software livre: você pode redistribuí-lo e modificá-lo nos termos da GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior, com uma permissão adicional para lojas de apps. Ele é fornecido sem nenhuma garantia.";
 "InLines is synchronizing" = "O InLines está sincronizando";
+"InLines keeps its keys encrypted for your Windows account (DPAPI)." = "O InLines guarda as suas chaves criptografadas para a sua conta do Windows (DPAPI).";
 "InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one." = "O InLines guarda as chaves no Secret Service (GNOME Keyring ou KWallet). Instale ou desbloqueie um deles.";
 "InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it." = "O InLines continua rodando depois que você fecha a janela e inicia quando você entra na sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Escolha “Sair do InLines” no menu para pará-lo.";
+"InLines keeps running in the notification area after you close its window, and starts when you sign in, so changes from your other devices arrive at any time. To stop it, choose Quit InLines from its icon there." = "O InLines continua rodando na área de notificação depois que você fecha a janela e inicia quando você entra na sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Para pará-lo, escolha “Sair do InLines” no ícone dele.";
 "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it." = "O InLines continua rodando com uma pequena notificação, para que as alterações dos seus outros dispositivos cheguem com o app fechado e depois de reiniciar o celular. Defina o uso da bateria como “Sem restrições” para que o Android não o interrompa.";
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "O InLines nunca vê sua senha mestra do KeePass. Ele move seus bancos de dados criptografados diretamente entre seus próprios dispositivos, sem nenhum servidor.";
 "InLines vaults" = "Cofres do InLines";
@@ -125,6 +128,7 @@
 "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it." = "Aceite apenas cofres dos seus próprios dispositivos. Os bancos de dados continuam criptografados com sua senha mestra do KeePass; o InLines nunca a vê.";
 "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it." = "Só dispositivos pareados com um código de uso único podem se conectar. Cada conexão é autenticada com Ed25519 + ML-DSA-65 e criptografada com uma troca de chaves pós-quântica. Desative um dispositivo para pausá-lo; toque nele para removê-lo.";
 "Open folder" = "Abrir pasta";
+"Open InLines" = "Abrir o InLines";
 "Optimized" = "Otimizado";
 "Or paste the pairing code" = "Ou cole o código de pareamento";
 "Outside InLines Vaults" = "Fora de InLines Vaults";

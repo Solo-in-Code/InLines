@@ -1,13 +1,21 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Builds the Windows app (unpackaged). Manual for now (Actions tab › Windows ›
-# Run workflow) until the Windows app is first verified.
+# Builds the Windows app (WinUI 3, unpackaged and self-contained) for x64 and ARM64, and keeps
+# each as a zip to unpack and run: the artifacts "inlines-windows-x64" and "inlines-windows-arm64".
 name: Windows
 
 on:
+  push:
+    branches: ["**"]
+  pull_request:
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-windows-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -16,8 +24,50 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build Rust core and C# bindings
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Rust core (x64 and ARM64) and C# bindings
         shell: pwsh
-        run: windows/build-core.ps1
-      - name: Build (unpackaged)
-        run: dotnet build windows/InLines/InLines.csproj -c Release -p:Platform=x64 -p:InLinesFree=true
+        run: windows/build-core.ps1 -Bindings
+
+      - name: C# bindings and texts are up to date
+        shell: bash
+        run: |
+          git diff --exit-code -- windows/InLines/Generated/InLinesCore.cs \
+            || { echo "::error::C# bindings are out of date: run windows/build-core.ps1 -Bindings and commit."; exit 1; }
+          python3 i18n/make_strings.py --check
+
+      - name: Build the app (x64 and ARM64)
+        shell: pwsh
+        run: |
+          foreach ($a in "x64", "ARM64") {
+            $rid = if ($a -eq "x64") { "win-x64" } else { "win-arm64" }
+            dotnet publish windows/InLines/InLines.csproj -c Release -p:Platform=$a -r $rid -o "dist/InLines-windows-$a" -warnaserror
+            if ($LASTEXITCODE -ne 0) { throw "build failed for $a" }
+          }
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          foreach ($a in "x64", "ARM64") {
+            $dir = "dist/InLines-windows-$a"
+            if (-not (Test-Path "$dir/InLines.exe")) { throw "no InLines.exe in $dir" }
+            if (-not (Test-Path "$dir/inlines_ffi.dll")) { throw "no inlines_ffi.dll in $dir" }
+            Compress-Archive -Path "$dir/*" -DestinationPath "dist/InLines-windows-$($a.ToLower()).zip"
+            Get-Item "dist/InLines-windows-$($a.ToLower()).zip" | Select-Object Name, Length
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inlines-windows-x64
+          path: dist/InLines-windows-x64.zip
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inlines-windows-arm64
+          path: dist/InLines-windows-arm64.zip
+          if-no-files-found: error

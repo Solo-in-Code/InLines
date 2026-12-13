@@ -214,6 +214,10 @@
     <string name="keep_in_root">Tieni in InLines Vaults</string>
     <string name="change_root">Cambia la cartella InLines Vaults…</string>
     <string name="choose_root_text">Scegli la cartella in cui InLines tiene le tue casseforti, ad esempio una nuova cartella «InLines Vaults» nella tua cartella Inizio. Ogni nuova cassaforte avrà lì la propria cartella.</string>
+    <string name="bg_footer_windows">InLines continua a funzionare nell\'area di notifica dopo la chiusura della finestra e si avvia all\'accesso, così le modifiche dagli altri dispositivi arrivano in qualsiasi momento. Per fermarlo, scegli «Esci da InLines» dalla sua icona.</string>
+    <string name="open_inlines">Apri InLines</string>
+    <string name="language_footer_windows">Cambia solo la lingua di InLines.</string>
+    <string name="windows_keys_note">InLines conserva le sue chiavi cifrate per il tuo account Windows (DPAPI).</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d database</item>

@@ -37,6 +37,7 @@
 "changed here" = "endret her";
 "Changes apply after restarting InLines." = "Endringene gjelder etter at InLines er startet på nytt.";
 "Changes the language of InLines only, after restarting it." = "Endrer bare språket i InLines, etter at den er startet på nytt.";
+"Changes the language of InLines only." = "Endrer bare språket i InLines.";
 "Changes the language of InLines only. You can also change it in Android Settings › Apps › InLines › Language." = "Endrer bare språket i InLines. Du kan også endre det under Android-innstillinger › Apper › InLines › Språk.";
 "Changes the language of InLines only. You can also change it in iPhone Settings › Apps › InLines › Language." = "Endrer bare språket i InLines. Du kan også endre det under iPhone-innstillinger › Apper › InLines › Språk.";
 "Check that the other device shows the same ID." = "Kontroller at den andre enheten viser samme ID.";
@@ -87,8 +88,10 @@
 "InLines cannot start" = "InLines kan ikke starte";
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "InLines er fri programvare: Du kan dele og endre den på vilkårene i GNU General Public License, versjon 3 eller (etter ditt valg) en senere versjon, med en tilleggstillatelse for appbutikker. Den kommer helt uten garanti.";
 "InLines is synchronizing" = "InLines synkroniserer";
+"InLines keeps its keys encrypted for your Windows account (DPAPI)." = "InLines lagrer nøklene sine kryptert for Windows-kontoen din (DPAPI).";
 "InLines keeps its keys in the Secret Service (GNOME Keyring or KWallet). Please install or unlock one." = "InLines lagrer nøklene sine i Secret Service (GNOME Keyring eller KWallet). Installer eller lås opp en av dem.";
 "InLines keeps running after you close its window, and starts when you log in, so changes from your other devices arrive at any time. Choose Quit InLines in the menu to stop it." = "InLines fortsetter å kjøre etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. Velg «Avslutt InLines» i menyen for å stoppe den.";
+"InLines keeps running in the notification area after you close its window, and starts when you sign in, so changes from your other devices arrive at any time. To stop it, choose Quit InLines from its icon there." = "InLines fortsetter å kjøre i varslingsområdet etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. For å stoppe den, velg «Avslutt InLines» fra ikonet der.";
 "InLines keeps running with a small notification, so changes from your other devices arrive while the app is closed and after the phone restarts. Set battery use to Not restricted so Android does not stop it." = "InLines fortsetter å kjøre med et lite varsel, slik at endringer fra de andre enhetene dine kommer frem mens appen er lukket og etter at telefonen er startet på nytt. Sett batteribruk til «Ikke begrenset» så Android ikke stopper den.";
 "InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server." = "InLines ser aldri hovedpassordet ditt for KeePass. Den flytter de krypterte databasene dine direkte mellom dine egne enheter, uten noen server.";
 "InLines vaults" = "InLines-hvelv";
@@ -125,6 +128,7 @@
 "Only accept vaults from your own devices. The databases stay encrypted with your KeePass master password; InLines never sees it." = "Godta bare hvelv fra dine egne enheter. Databasene forblir kryptert med hovedpassordet ditt for KeePass; InLines ser det aldri.";
 "Only devices paired with a one-time code can connect. Every connection is authenticated with Ed25519 + ML-DSA-65 and encrypted with a post-quantum key exchange. Switch a device off to pause it; tap it to remove it." = "Bare enheter som er koblet sammen med en engangskode, kan koble til. Hver tilkobling autentiseres med Ed25519 + ML-DSA-65 og krypteres med en postkvante-nøkkelutveksling. Slå av en enhet for å sette den på pause; trykk på den for å fjerne den.";
 "Open folder" = "Åpne mappen";
+"Open InLines" = "Åpne InLines";
 "Optimized" = "Optimalisert";
 "Or paste the pairing code" = "Eller lim inn sammenkoblingskoden";
 "Outside InLines Vaults" = "Utenfor InLines Vaults";

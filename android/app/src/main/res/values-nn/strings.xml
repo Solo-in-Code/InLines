@@ -214,6 +214,10 @@
     <string name="keep_in_root">Behald i InLines Vaults</string>
     <string name="change_root">Endre mappa for InLines Vaults …</string>
     <string name="choose_root_text">Vel mappa der InLines oppbevarer kvelva dine, til dømes ei ny mappe kalla «InLines Vaults» i heimemappa di. Kvart nytt kvelv får si eiga mappe der.</string>
+    <string name="bg_footer_windows">InLines held fram med å køyre i varslingsområdet etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. For å stoppe han, vel «Avslutt InLines» frå ikonet der.</string>
+    <string name="open_inlines">Opne InLines</string>
+    <string name="language_footer_windows">Endrar berre språket i InLines.</string>
+    <string name="windows_keys_note">InLines lagrar nøklane sine krypterte for Windows-kontoen din (DPAPI).</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d databasar</item>

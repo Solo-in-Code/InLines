@@ -214,6 +214,10 @@
     <string name="keep_in_root">Manter em InLines Vaults</string>
     <string name="change_root">Alterar a pasta InLines Vaults…</string>
     <string name="choose_root_text">Escolha a pasta onde o InLines guarda seus cofres, por exemplo uma nova pasta chamada “InLines Vaults” na sua pasta de início. Cada novo cofre ganha sua própria pasta nela.</string>
+    <string name="bg_footer_windows">O InLines continua rodando na área de notificação depois que você fecha a janela e inicia quando você entra na sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Para pará-lo, escolha “Sair do InLines” no ícone dele.</string>
+    <string name="open_inlines">Abrir o InLines</string>
+    <string name="language_footer_windows">Altera apenas o idioma do InLines.</string>
+    <string name="windows_keys_note">O InLines guarda as suas chaves criptografadas para a sua conta do Windows (DPAPI).</string>
     <plurals name="databases_count">
         <item quantity="one">%d banco de dados</item>
         <item quantity="other">%d bancos de dados</item>
