@@ -7,9 +7,9 @@ release page. The keys never go to GitHub: on your own computer,
 uploads them to the draft. Then you publish it. Nothing is published by itself.
 
 The draft has the Android APK (unsigned until you sign it), the Linux package
-and Flatpak, the Mac app, the unsigned iPhone app, `SHA256SUMS`, and the
-version's notes from [CHANGELOG.md](../CHANGELOG.md). Windows is not part of
-releases yet.
+and Flatpak, the Mac app, the unsigned iPhone app, the Windows app (x64 and
+ARM64 zips), `SHA256SUMS`, and the version's notes from
+[CHANGELOG.md](../CHANGELOG.md).
 
 Two keys, both kept only by you:
 

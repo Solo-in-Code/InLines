@@ -23,7 +23,7 @@ The logo is not under the GPL: see [Branding/README.md](Branding/README.md).
 | iPhone, iPad, Mac | SwiftUI, one multiplatform target | [`apple/`](apple/README.md) | `free.xcodeproj` (direct install) and `InLines.xcodeproj` (App Store) |
 | Android | Kotlin, Jetpack Compose | [`android/`](android/README.md) | |
 | Linux (Arch, Debian, Ubuntu, Fedora, openSUSE…) | GTK 4 + libadwaita (Rust) | [`linux/`](linux/README.md) | Universal package and Flatpak, built on GitHub |
-| Windows | WinUI 3, .NET 8 | [`windows/`](windows/README.md) | MSIX or unpackaged |
+| Windows 10 and 11 (x64, ARM64) | WinUI 3, .NET 10 | [`windows/`](windows/README.md) | Zip to unpack and run, built on GitHub |
 | Servers / NAS | CLI daemon (Rust), static Linux binary | `core/inlines-cli` | In the Linux package |
 
 All of them share one Rust core ([`core/`](core/)) that contains every

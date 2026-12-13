@@ -49,6 +49,10 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "build failed for $a" }
           }
 
+      - name: Package versions
+        shell: pwsh
+        run: dotnet list windows/InLines/InLines.csproj package --include-transitive | Select-String -Pattern "WindowsAppSDK|QRCoder|ProtectedData"
+
       - name: Zip
         shell: pwsh
         run: |

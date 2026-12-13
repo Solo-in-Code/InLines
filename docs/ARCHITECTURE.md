@@ -87,4 +87,4 @@ security-relevant logic lives once, in Rust, and is tested once.
 | macOS | Any picked folder (sandbox bookmark) | The file itself | Menu-bar app, always on |
 | Android | App-private folders | InLines' Documents provider (system picker) | Foreground service with a notification (always on, starts at boot); or WorkManager every 15 min |
 | Linux | `~/InLines Vaults/<vault>`, or any folder | The file itself | Keeps running after the window closes; starts at login |
-| Windows | Any folder | The file itself | Runs while open |
+| Windows | `%USERPROFILE%\InLines Vaults\<vault>`, or any folder | The file itself | Notification-area icon after the window closes; starts at sign-in |
