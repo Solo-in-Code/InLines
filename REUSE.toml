@@ -17,6 +17,12 @@ SPDX-FileCopyrightText = "2026 the InLines project"
 SPDX-License-Identifier = "LicenseRef-InLines-Logo"
 
 [[annotations]]
+path = "docs/release-key.asc"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Solo-in-Code"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
 path = ["Branding/README.md", "Branding/Kit/README.md"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 the InLines contributors"

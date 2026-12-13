@@ -19,3 +19,7 @@ DerivedData/
 
 # Python
 __pycache__/
+
+# Release signing (scripts/sign-release.sh): downloads and keys never belong here.
+/release-signing/
+*.jks

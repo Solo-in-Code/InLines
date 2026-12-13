@@ -65,8 +65,10 @@ to the one that asked (for example an engine change for Desktop is an issue in S
   for every distribution, Arch included) and `inlines-linux-flatpak`; Apple: `inlines-mac-app` and
   `inlines-ios-unsigned-ipa`.
 - **Releases**: `python3 scripts/version.py set <version>` and a `CHANGELOG.md` section, then a
-  `v<version>` tag; the Release workflow builds a draft GitHub release that the owner publishes
-  (`docs/RELEASING.md`). The Android release key lives only in the owner's GitHub secrets.
+  `v<version>` tag; the Release workflow builds a draft GitHub release (APK unsigned). The owner
+  signs it on their own computer with `scripts/sign-release.sh` (Android key; `SHA256SUMS` with the
+  Solo-in-Code OpenPGP key `E435 21D9 … 5CB1 D806`, shared with SeedLock) and publishes it
+  (`docs/RELEASING.md`). No key is ever on GitHub.
 - A job that failed on a mirror or runner hiccup (an apt 404, a queued macOS runner) is re-run once.
 - **Keys and secrets:** never ask for or handle private keys or their passwords.
 - **Licence:** GPL-3.0-or-later with an app-store permission (`APP_STORE_EXCEPTION.md`); the InLines
