@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The SHA-256 fingerprint of the certificate of InLines' Android release key.
 # scripts/sign-release.sh refuses to upload an APK signed with any other key.
-# Fill it in once, from `sh scripts/sign-release.sh fingerprint /path/to/inlines-android.jks`,
-# and put the same value in the README (Checking a download).
+# Filled in from `sh scripts/sign-release.sh fingerprint /path/to/inlines-android.jks`;
+# the same value is in the README (Checking a download).
+f7a71f506132767c5dde5d1faf1566fcc43b4518534397703221e0f560a13c87
