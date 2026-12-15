@@ -17,6 +17,9 @@ struct RootView: View {
                     Button(tr("Try again")) { c.open() }
                 }
             } else {
+                #if os(macOS)
+                MacRootView()
+                #else
                 TabView {
                     VaultsView()
                         .tabItem { Label(tr("Vaults"), systemImage: "lock.doc") }
@@ -25,6 +28,7 @@ struct RootView: View {
                     SettingsView()
                         .tabItem { Label(tr("Settings"), systemImage: "gearshape") }
                 }
+                #endif
             }
         }
         .safeAreaInset(edge: .top) {

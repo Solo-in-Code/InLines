@@ -69,7 +69,7 @@ struct InLinesApp: App {
             MenuBarView().environmentObject(controller)
         }
         Settings {
-            SettingsView().environmentObject(controller).frame(width: 520, height: 620)
+            MacSettingsView().environmentObject(controller).frame(width: 600, height: 640)
         }
         #endif
     }
