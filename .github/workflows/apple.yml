@@ -50,11 +50,13 @@ jobs:
           (cd ipa && zip -qry ../dist/InLines-unsigned.ipa Payload)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: inlines-mac-app
+          # Already a zip: kept as it is (no zip inside GitHub's zip); named after the file.
+          archive: false
           path: dist/InLines-mac.zip
           if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: inlines-ios-unsigned-ipa
+          # Already a zip: kept as it is (no zip inside GitHub's zip); named after the file.
+          archive: false
           path: dist/InLines-unsigned.ipa
           if-no-files-found: error
