@@ -73,7 +73,15 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          pattern: inlines-*
           path: artifacts
+      # The Mac, iPhone and Windows downloads are uploaded as they are (archive: false); without
+      # skip-decompress the zips among them would be unpacked here.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: InLines-*
+          path: raw
+          skip-decompress: true
       - name: Name the downloads
         env:
           V: ${{ needs.version.outputs.version }}
@@ -87,8 +95,8 @@ jobs:
           fi
           cp artifacts/inlines-linux-x86_64/InLines-linux-x86_64.tar.gz "dist/InLines-$V-linux-x86_64.tar.gz"
           cp artifacts/inlines-linux-flatpak/InLines.flatpak "dist/InLines-$V-x86_64.flatpak"
-          # Downloads that are zips already are kept unzipped by GitHub: find them by file name.
-          one() { f=$(find artifacts -type f -name "$1" | head -n 1); [ -n "$f" ] || { echo "::error::$1 is missing"; exit 1; }; cp "$f" "$2"; }
+          # Each file uploaded as it is lies alone in raw/<its name>/.
+          one() { f=$(find "raw/$1" -type f | head -n 1); [ -n "$f" ] || { echo "::error::$1 is missing"; exit 1; }; cp "$f" "$2"; }
           one InLines-mac.zip "dist/InLines-$V-mac.zip"
           one InLines-unsigned.ipa "dist/InLines-$V-iphone-unsigned.ipa"
           one InLines-windows-x64.zip "dist/InLines-$V-windows-x64.zip"
