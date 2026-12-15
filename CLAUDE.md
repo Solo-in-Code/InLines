@@ -67,8 +67,9 @@ to the one that asked (for example an engine change for Desktop is an issue in S
 - **Test builds** come from GitHub Actions; send the owner direct artifact links
   (`…/actions/runs/<run>/artifacts/<id>`), since a re-run attempt hides the first attempt's
   downloads. Android: `inlines-android-test-apk`; Linux: `inlines-linux-x86_64` (universal package
-  for every distribution, Arch included) and `inlines-linux-flatpak`; Apple: `inlines-mac-app` and
-  `inlines-ios-unsigned-ipa`; Windows: `inlines-windows-x64` and `inlines-windows-arm64` (zips).
+  for every distribution, Arch included) and `inlines-linux-flatpak`; Apple: `InLines-mac.zip` and
+  `InLines-unsigned.ipa`; Windows: `InLines-windows-x64.zip` and `InLines-windows-arm64.zip` (these
+  four are uploaded as they are, `archive: false`, so they download without an extra zip around them).
 - **Releases**: `python3 scripts/version.py set <version>` and a `CHANGELOG.md` section, then a
   `v<version>` tag; the Release workflow builds a draft GitHub release (APK unsigned). The owner
   signs it on their own computer with `scripts/sign-release.sh` (Android key; `SHA256SUMS` with the

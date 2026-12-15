@@ -87,10 +87,12 @@ jobs:
           fi
           cp artifacts/inlines-linux-x86_64/InLines-linux-x86_64.tar.gz "dist/InLines-$V-linux-x86_64.tar.gz"
           cp artifacts/inlines-linux-flatpak/InLines.flatpak "dist/InLines-$V-x86_64.flatpak"
-          cp artifacts/inlines-mac-app/InLines-mac.zip "dist/InLines-$V-mac.zip"
-          cp artifacts/inlines-ios-unsigned-ipa/InLines-unsigned.ipa "dist/InLines-$V-iphone-unsigned.ipa"
-          cp artifacts/inlines-windows-x64/InLines-windows-x64.zip "dist/InLines-$V-windows-x64.zip"
-          cp artifacts/inlines-windows-arm64/InLines-windows-arm64.zip "dist/InLines-$V-windows-arm64.zip"
+          # Downloads that are zips already are kept unzipped by GitHub: find them by file name.
+          one() { f=$(find artifacts -type f -name "$1" | head -n 1); [ -n "$f" ] || { echo "::error::$1 is missing"; exit 1; }; cp "$f" "$2"; }
+          one InLines-mac.zip "dist/InLines-$V-mac.zip"
+          one InLines-unsigned.ipa "dist/InLines-$V-iphone-unsigned.ipa"
+          one InLines-windows-x64.zip "dist/InLines-$V-windows-x64.zip"
+          one InLines-windows-arm64.zip "dist/InLines-$V-windows-arm64.zip"
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.ref_type != 'tag'
