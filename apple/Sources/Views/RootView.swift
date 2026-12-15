@@ -13,6 +13,8 @@ struct RootView: View {
                     Label(tr("InLines cannot start"), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(err)
+                } actions: {
+                    Button(tr("Try again")) { c.open() }
                 }
             } else {
                 TabView {

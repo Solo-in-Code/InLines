@@ -214,6 +214,8 @@
     <string name="keep_in_root">Guardar en InLines Vaults</string>
     <string name="change_root">Cambiar la carpeta de InLines Vaults…</string>
     <string name="choose_root_text">Elige la carpeta donde InLines guarda tus bóvedas, por ejemplo una carpeta nueva llamada «InLines Vaults» en tu carpeta de inicio. Cada bóveda nueva tendrá su propia carpeta dentro.</string>
+    <string name="keychain_refused">InLines no puede leer sus claves del llavero. Tus emparejamientos y bóvedas están a salvo. Si tu Mac pregunta si InLines puede usarlas, elige «Permitir siempre» y vuelve a intentarlo.</string>
+    <string name="try_again">Reintentar</string>
     <string name="bg_footer_windows">InLines sigue funcionando en el área de notificación después de cerrar su ventana y se inicia al iniciar sesión, así los cambios de tus otros dispositivos llegan en cualquier momento. Para detenerlo, elige «Salir de InLines» en su icono allí.</string>
     <string name="open_inlines">Abrir InLines</string>
     <string name="language_footer_windows">Cambia solo el idioma de InLines.</string>

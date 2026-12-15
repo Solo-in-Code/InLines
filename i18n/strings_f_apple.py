@@ -169,3 +169,17 @@ K("choose_root_text",
   "Vel mappa der InLines oppbevarer kvelva dine, til dømes ei ny mappe kalla «InLines Vaults» i heimemappa di. Kvart nytt kvelv får si eiga mappe der.",
   "Escolha a pasta onde o InLines guarda seus cofres, por exemplo uma nova pasta chamada “InLines Vaults” na sua pasta de início. Cada novo cofre ganha sua própria pasta nela.",
   "Escolha a pasta onde o InLines guarda os seus cofres, por exemplo uma nova pasta chamada “InLines Vaults” na sua pasta pessoal. Cada novo cofre fica com a sua própria pasta lá dentro.")
+
+# The node has data but the Keychain did not give its keys (macOS: a new copy of the app, or a denied prompt).
+K("keychain_refused",
+  "InLines cannot read its keys from the Keychain. Your pairings and vaults are safe. If your Mac asks whether InLines may use them, choose “Always Allow”, then try again.",
+  "InLines kann seine Schlüssel nicht aus dem Schlüsselbund lesen. Deine Kopplungen und Tresore sind sicher. Wenn dein Mac fragt, ob InLines sie verwenden darf, wähle „Immer erlauben“ und versuche es dann erneut.",
+  "InLines no puede leer sus claves del llavero. Tus emparejamientos y bóvedas están a salvo. Si tu Mac pregunta si InLines puede usarlas, elige «Permitir siempre» y vuelve a intentarlo.",
+  "InLines ne peut pas lire ses clés dans le trousseau. Vos associations et vos coffres sont en sécurité. Si votre Mac demande si InLines peut les utiliser, choisissez « Toujours autoriser », puis réessayez.",
+  "InLines non riesce a leggere le sue chiavi dal portachiavi. Le associazioni e le casseforti sono al sicuro. Se il Mac chiede se InLines può usarle, scegli «Consenti sempre», poi riprova.",
+  "InLines kan ikke lese nøklene sine fra nøkkelringen. Paringene og hvelvene dine er trygge. Hvis Macen spør om InLines kan bruke dem, velg «Tillat alltid», og prøv igjen.",
+  "InLines kan ikkje lese nøklane sine frå nøkkelringen. Paringane og kvelva dine er trygge. Viss Mac-en spør om InLines kan bruke dei, vel «Tillat alltid», og prøv igjen.",
+  "O InLines não consegue ler as suas chaves nas Chaves. Seus pareamentos e cofres estão seguros. Se o Mac perguntar se o InLines pode usá-las, escolha “Permitir Sempre” e tente novamente.",
+  "O InLines não consegue ler as suas chaves no Porta-chaves. Os seus emparelhamentos e cofres estão seguros. Se o Mac perguntar se o InLines as pode usar, escolha “Permitir sempre” e tente novamente.")
+K("try_again", "Try again", "Erneut versuchen", "Reintentar", "Réessayer", "Riprova", "Prøv igjen", "Prøv igjen",
+  "Tentar novamente", "Tentar novamente")

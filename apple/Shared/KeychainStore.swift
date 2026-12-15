@@ -44,6 +44,9 @@ enum Keychain {
     nonisolated(unsafe) static var useDataProtection = true
     #endif
 
+    /// The result of the last read (errSecSuccess, errSecItemNotFound, or why macOS refused).
+    nonisolated(unsafe) static var lastReadStatus: OSStatus = errSecSuccess
+
     static func read(service: String, account: String) -> Data? {
         var q = baseQuery(service: service, account: account)
         q[kSecReturnData as String] = true
@@ -61,7 +64,19 @@ enum Keychain {
             useDataProtection = false
             return read(service: service, account: account)
         }
+        if status != errSecSuccess && useDataProtection {
+            // Not in the data-protection keychain: free builds keep their keys in the login
+            // keychain, so look there too before calling a key missing.
+            q.removeValue(forKey: kSecUseDataProtectionKeychain as String)
+            var legacy: CFTypeRef?
+            let s = SecItemCopyMatching(q as CFDictionary, &legacy)
+            if s == errSecSuccess || status == errSecItemNotFound {
+                lastReadStatus = s
+                return s == errSecSuccess ? legacy as? Data : nil
+            }
+        }
         #endif
+        lastReadStatus = status
         return status == errSecSuccess ? out as? Data : nil
     }
 
