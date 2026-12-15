@@ -25,25 +25,35 @@ enum Theme {
     static let green = dynamic(light: rgb(0x34C759), dark: rgb(0x30D158))
     static let yellow = dynamic(light: rgb(0xFF9500), dark: rgb(0xFF9F0A))
     static let red = dynamic(light: rgb(0xFF3B30), dark: rgb(0xFF453A))
+    /// Second lines and notes: 60 % of the text colour, as on Linux.
+    static let secondary = dynamic(light: rgb(0x3C3C43, alpha: 0.6), dark: rgb(0xFFFFF0, alpha: 0.6))
+    /// The blue accent, given here so the Mac does not take the accent colour from System Settings.
+    static let accent = dynamic(light: rgb(0x336BC7), dark: rgb(0x669EF5))
     /// Icon tiles: an orange symbol on slate, or a slate symbol on orange in dark mode.
     static let iconTile = dynamic(light: slate, dark: orange)
     static let iconSymbol = dynamic(light: orange, dark: slate)
 
     #if os(iOS)
-    private static func rgb(_ v: UInt32) -> UIColor {
-        UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+    private static func rgb(_ v: UInt32, alpha: CGFloat = 1) -> UIColor {
+        UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: alpha)
     }
     private static func dynamic(light: UIColor, dark: UIColor) -> Color {
         Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
     }
     #else
-    private static func rgb(_ v: UInt32) -> NSColor {
-        NSColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+    /// The window background as an AppKit colour, for the title bar.
+    static let windowBackground = dynamicNS(light: rgb(0xF2F2F7), dark: slate)
+
+    private static func rgb(_ v: UInt32, alpha: CGFloat = 1) -> NSColor {
+        NSColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: alpha)
+    }
+    private static func dynamicNS(light: NSColor, dark: NSColor) -> NSColor {
+        NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
+        }
     }
     private static func dynamic(light: NSColor, dark: NSColor) -> Color {
-        Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light
-        })
+        Color(nsColor: dynamicNS(light: light, dark: dark))
     }
     #endif
 }
@@ -96,8 +106,48 @@ extension View {
         listRowBackground(Theme.row)
     }
 
-    /// Green switches, as in SaveKey (buttons and links keep the blue accent).
+    /// SaveKey row colour on the Mac only (sheets the iPhone keeps in the system colours).
+    @ViewBuilder
+    func macThemedRows() -> some View {
+        #if os(macOS)
+        listRowBackground(Theme.row)
+        #else
+        self
+        #endif
+    }
+
+    /// Green switches, as in SaveKey (buttons and links keep the blue accent). The Mac draws its
+    /// own, since its system switches take the accent colour from System Settings.
     func greenSwitch() -> some View {
+        #if os(macOS)
+        toggleStyle(GreenSwitchStyle())
+        #else
         toggleStyle(.switch).tint(Theme.green)
+        #endif
     }
 }
+
+#if os(macOS)
+/// A switch in SaveKey's colours: green when on, grey when off, a white knob.
+struct GreenSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            Capsule()
+                .fill(configuration.isOn ? Theme.green : Theme.text.opacity(0.18))
+                .frame(width: 40, height: 24)
+                .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                    Circle()
+                        .fill(Color.white)
+                        .shadow(color: .black.opacity(0.25), radius: 1, y: 0.5)
+                        .padding(2)
+                }
+                .animation(.easeOut(duration: 0.12), value: configuration.isOn)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+        }
+    }
+}
+#endif

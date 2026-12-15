@@ -27,7 +27,7 @@ struct MacVaultsView: View {
                     } trailing: { EmptyView() }
                 }
                 ForEach(Array(c.vaults.enumerated()), id: \.element.id) { i, v in
-                    if i > 0 { Divider() }
+                    if i > 0 { MacLine() }
                     vaultRow(v)
                 }
             }
@@ -48,12 +48,13 @@ struct MacVaultsView: View {
                     HStack(spacing: 6) {
                         Text(verbatim: "InLines Vaults: \(c.vaultsRootDisplay)")
                         Button(tr("Change InLines Vaults folder…")) { askRoot(then: .nothing) }
-                            .buttonStyle(.link)
+                            .buttonStyle(.plain)
+                            .foregroundStyle(Theme.accent)
                     }
                 }
             }
             .font(.caption)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Theme.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
         }
@@ -133,7 +134,7 @@ struct MacVaultsView: View {
             } trailing: {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondary)
                     .rotationEffect(.degrees(open ? 0 : -90))
             }
         }
@@ -158,7 +159,7 @@ struct MacVaultsView: View {
                 ForEach(c.devices, id: \.id) { d in
                     MacDivider()
                     MacRow(title: trf("Share with %1$s", d.name), subtitle: d.shortId, monospaced: true) {
-                        Image(systemName: "laptopcomputer.and.iphone").foregroundStyle(.secondary)
+                        Image(systemName: "laptopcomputer.and.iphone").foregroundStyle(Theme.secondary)
                     } trailing: {
                         Toggle(trf("Share with %1$s", d.name), isOn: Binding(
                             get: { v.deviceIds.contains(d.id) },
@@ -181,7 +182,7 @@ struct MacVaultsView: View {
                     removing = v
                 }
             }
-            .background(Theme.background.opacity(0.35))
+            .background(Theme.text.opacity(0.03))
         }
     }
 
@@ -206,11 +207,11 @@ struct MacVaultsView: View {
             if f.name.contains(" (conflict ") {
                 Image(systemName: "exclamationmark.2").foregroundStyle(Theme.yellow).help(tr("Conflict"))
             } else {
-                Image(systemName: "doc").foregroundStyle(.secondary)
+                Image(systemName: "doc").foregroundStyle(Theme.secondary)
             }
         } trailing: {
             Button { history = HistoryTarget(vaultId: v.id, name: f.name) } label: {
-                Image(systemName: "clock.arrow.circlepath")
+                Image(systemName: "clock.arrow.circlepath").foregroundStyle(Theme.accent)
             }
             .buttonStyle(.borderless)
             .help(tr("Version history"))
@@ -236,18 +237,18 @@ struct MacVersionsSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(tr("Version history")).font(.title3.weight(.semibold))
             Text(trf("Earlier versions of %1$s, kept when a newer one arrived.", name))
-                .font(.callout).foregroundStyle(.secondary)
+                .font(.callout).foregroundStyle(Theme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 MacGroup(note: tr("A restored version becomes the current one and is synchronized to your other devices. The version it replaces is kept here.")) {
                     if let versions {
                         if versions.isEmpty { MacRow(tr("No earlier versions yet.")) }
                         ForEach(Array(versions.enumerated()), id: \.element.file) { i, v in
-                            if i > 0 { Divider() }
+                            if i > 0 { MacLine() }
                             MacRow(title: Date(timeIntervalSince1970: Double(v.savedMs) / 1000).formatted(date: .numeric, time: .shortened),
                                    subtitle: "sha256 \(v.sha256Prefix)… · " + ByteCountFormatter.string(fromByteCount: Int64(v.size), countStyle: .file),
                                    monospaced: true) {
-                                Image(systemName: "clock").foregroundStyle(.secondary)
+                                Image(systemName: "clock").foregroundStyle(Theme.secondary)
                             } trailing: {
                                 Button(tr("Restore")) {
                                     c.restore(vault: vaultId, file: v.file)
@@ -267,8 +268,10 @@ struct MacVersionsSheet: View {
             }
         }
         .padding(20)
+        .foregroundStyle(Theme.text)
         .frame(width: 520, height: 460)
-        .background(Theme.background)
+        .background(Theme.row)
+        .tint(Theme.accent)
         .task { versions = await c.versions(vault: vaultId, name: name) }
     }
 }

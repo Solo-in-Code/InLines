@@ -43,21 +43,36 @@ struct MacRootView: View {
         .navigationTitle(Text(verbatim: "InLines"))
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Picker(selection: $page) {
+                // The view switcher, drawn like libadwaita's: icon and title, the page shown
+                // on a light tint of the text colour.
+                HStack(spacing: 4) {
                     ForEach(MacPageKind.allCases) { p in
-                        Label(p.title, systemImage: p.icon).labelStyle(.titleAndIcon).tag(p)
+                        Button { page = p } label: {
+                            Label(p.title, systemImage: p.icon)
+                                .labelStyle(.titleAndIcon)
+                                .font(.system(size: 13, weight: page == p ? .semibold : .regular))
+                                .foregroundStyle(Theme.text)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 5)
+                                .background(page == p ? Theme.text.opacity(0.1) : Color.clear,
+                                            in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(page == p ? .isSelected : [])
                     }
-                } label: {
-                    Text(verbatim: "InLines")
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
             }
         }
         .toolbarBackground(Theme.background, for: .windowToolbar)
-        .onAppear { Mac.applyScreenshotBlocking() }
+        .toolbarBackground(.visible, for: .windowToolbar)
+        .tint(Theme.accent)
+        .onAppear {
+            Mac.styleWindows()
+            Mac.applyScreenshotBlocking()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
+            Mac.styleWindows()
             Mac.applyScreenshotBlocking()
         }
         // ⌘1, ⌘2 and ⌘3 switch pages.

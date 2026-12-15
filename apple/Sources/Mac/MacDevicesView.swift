@@ -16,7 +16,7 @@ struct MacDevicesView: View {
         MacPage {
             MacGroup(title: tr("This device")) {
                 MacRow(title: tr("Device name")) {
-                    Image(systemName: "laptopcomputer").foregroundStyle(.secondary)
+                    Image(systemName: "laptopcomputer").foregroundStyle(Theme.secondary)
                 } trailing: {
                     TextField(tr("Device name"), text: $name)
                         .textFieldStyle(.roundedBorder)
@@ -29,7 +29,7 @@ struct MacDevicesView: View {
                 }
                 MacDivider()
                 MacRow(title: tr("Device ID"), subtitle: c.deviceId, monospaced: true) {
-                    Image(systemName: "number").foregroundStyle(.secondary)
+                    Image(systemName: "number").foregroundStyle(Theme.secondary)
                 } trailing: {
                     Button {
                         Mac.copy(c.deviceId)
@@ -39,7 +39,7 @@ struct MacDevicesView: View {
                             copied = false
                         }
                     } label: {
-                        Image(systemName: copied ? "checkmark" : "doc.on.doc")
+                        Image(systemName: copied ? "checkmark" : "doc.on.doc").foregroundStyle(Theme.accent)
                     }
                     .buttonStyle(.borderless)
                     .help(copied ? tr("Device ID copied") : tr("Copy"))
@@ -48,7 +48,7 @@ struct MacDevicesView: View {
                 MacRow(title: tr("Reachable at"),
                        subtitle: c.addresses.isEmpty ? tr("Not listening") : c.addresses.joined(separator: "\n"),
                        monospaced: !c.addresses.isEmpty) {
-                    Image(systemName: "network").foregroundStyle(.secondary)
+                    Image(systemName: "network").foregroundStyle(Theme.secondary)
                 } trailing: { EmptyView() }
             }
 
@@ -103,7 +103,7 @@ struct MacDevicesView: View {
             lines.append(trf("Trying: %1$s", d.addresses.joined(separator: ", ")))
         }
         return MacRow(title: d.name, subtitle: lines.joined(separator: "\n")) {
-            StatusDot(color: d.paused ? Color.secondary : (d.connected ? Theme.green : Theme.yellow))
+            StatusDot(color: d.paused ? Theme.secondary : (d.connected ? Theme.green : Theme.yellow))
         } trailing: {
             Toggle(tr("Synchronize with this device"), isOn: Binding(
                 get: { !d.paused },

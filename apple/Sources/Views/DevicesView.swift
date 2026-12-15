@@ -150,6 +150,12 @@ struct InviteSheet: View {
                 }
             }
             .padding()
+            #if os(macOS)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(Theme.text)
+            .background(Theme.row)
+            .tint(Theme.accent)
+            #endif
             .navigationTitle(tr("Pair a device"))
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(tr("Done")) { dismiss() } } }
             .task { uri = await c.createInvite() }
@@ -181,6 +187,7 @@ struct JoinSheet: View {
                         .font(.caption.monospaced())
                         .onChange(of: text) { _, t in check(t) }
                 }
+                .macThemedRows()
                 if let p = preview {
                     Section {
                         LabeledContent(tr("Device"), value: p.name)
@@ -190,10 +197,16 @@ struct JoinSheet: View {
                     } footer: {
                         Text(tr("Check that the other device shows the same ID."))
                     }
+                    .macThemedRows()
                 } else if let error {
                     Section { Text(error).foregroundStyle(.red) }
                 }
             }
+            #if os(macOS)
+            .formStyle(.grouped)
+            .themedBackground()
+            .tint(Theme.accent)
+            #endif
             .navigationTitle(tr("Pairing code"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Cancel")) { dismiss() } } }
             #if os(iOS)
