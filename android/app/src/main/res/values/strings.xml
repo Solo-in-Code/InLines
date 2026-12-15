@@ -215,6 +215,8 @@
     <string name="keep_in_root">Keep in InLines Vaults</string>
     <string name="change_root">Change InLines Vaults folder…</string>
     <string name="choose_root_text">Choose the folder where InLines keeps your vaults, for example a new folder named “InLines Vaults” in your home folder. Each new vault gets its own folder in it.</string>
+    <string name="keychain_refused">InLines cannot read its keys from the Keychain. Your pairings and vaults are safe. If your Mac asks whether InLines may use them, choose “Always Allow”, then try again.</string>
+    <string name="try_again">Try again</string>
     <string name="bg_footer_windows">InLines keeps running in the notification area after you close its window, and starts when you sign in, so changes from your other devices arrive at any time. To stop it, choose Quit InLines from its icon there.</string>
     <string name="open_inlines">Open InLines</string>
     <string name="language_footer_windows">Changes the language of InLines only.</string>

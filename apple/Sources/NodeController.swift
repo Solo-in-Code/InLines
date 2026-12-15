@@ -155,6 +155,18 @@ final class NodeController: ObservableObject {
                 // Keys are created only with a new node: a node that has data but whose keys
                 // cannot be read must fail, not get new keys that would hide the old ones.
                 let isNew = !FileManager.default.fileExists(atPath: dir.appendingPathComponent("config.bin").path)
+                if !isNew && Keychain.read(service: Keychain.coreService, account: "identity") == nil {
+                    // The node has data, so its keys exist: macOS did not hand them over (a new
+                    // copy of the app that the Keychain does not trust yet, or a denied prompt).
+                    let status = Keychain.lastReadStatus
+                    lock?.unlock()
+                    Task { @MainActor in
+                        self.opening = false
+                        self.startupError = tr("InLines cannot read its keys from the Keychain. Your pairings and vaults are safe. If your Mac asks whether InLines may use them, choose “Always Allow”, then try again.")
+                            + "\n\n(Keychain \(status))"
+                    }
+                    return
+                }
                 let n = try InLinesNode(
                     dataDir: dir.path,
                     deviceName: name,

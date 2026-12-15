@@ -214,6 +214,8 @@
     <string name="keep_in_root">In InLines Vaults behalten</string>
     <string name="change_root">Ordner für InLines Vaults ändern …</string>
     <string name="choose_root_text">Wähle den Ordner, in dem InLines deine Tresore ablegt, zum Beispiel einen neuen Ordner „InLines Vaults“ in deinem Benutzerordner. Jeder neue Tresor bekommt darin einen eigenen Ordner.</string>
+    <string name="keychain_refused">InLines kann seine Schlüssel nicht aus dem Schlüsselbund lesen. Deine Kopplungen und Tresore sind sicher. Wenn dein Mac fragt, ob InLines sie verwenden darf, wähle „Immer erlauben“ und versuche es dann erneut.</string>
+    <string name="try_again">Erneut versuchen</string>
     <string name="bg_footer_windows">InLines läuft im Infobereich weiter, nachdem du das Fenster geschlossen hast, und startet bei der Anmeldung, damit Änderungen von deinen anderen Geräten jederzeit ankommen. Zum Beenden wähle „InLines beenden“ über das Symbol dort.</string>
     <string name="open_inlines">InLines öffnen</string>
     <string name="language_footer_windows">Ändert nur die Sprache von InLines.</string>

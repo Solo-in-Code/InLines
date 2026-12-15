@@ -85,6 +85,7 @@
 "Ignore" = "Ignorar";
 "Import a .kdbx file…" = "Importar um arquivo .kdbx…";
 "in sync" = "sincronizado";
+"InLines cannot read its keys from the Keychain. Your pairings and vaults are safe. If your Mac asks whether InLines may use them, choose “Always Allow”, then try again." = "O InLines não consegue ler as suas chaves nas Chaves. Seus pareamentos e cofres estão seguros. Se o Mac perguntar se o InLines pode usá-las, escolha “Permitir Sempre” e tente novamente.";
 "InLines cannot start" = "O InLines não consegue iniciar";
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "O InLines é software livre: você pode redistribuí-lo e modificá-lo nos termos da GNU General Public License, versão 3 ou (a seu critério) qualquer versão posterior, com uma permissão adicional para lojas de apps. Ele é fornecido sem nenhuma garantia.";
 "InLines is synchronizing" = "O InLines está sincronizando";
@@ -204,6 +205,7 @@
 "This file name cannot be used." = "Este nome de arquivo não pode ser usado.";
 "This is not a valid InLines pairing code." = "Este não é um código de pareamento do InLines válido.";
 "To see InLines in the new language, close it and open it again." = "Para ver o InLines no novo idioma, feche-o e abra-o de novo.";
+"Try again" = "Tentar novamente";
 "Trying: %@" = "Tentando: %1$@";
 "Use an existing folder…" = "Usar uma pasta existente…";
 "Vault" = "Cofre";
