@@ -12,6 +12,7 @@ struct MacPage<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) { content }
+                .foregroundStyle(Theme.text)
                 .frame(maxWidth: 680)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 20)
@@ -29,27 +30,35 @@ struct MacGroup<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let title {
-                Text(title.uppercased())
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.leading, 12)
+                Text(title)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .padding(.leading, 4)
+                    .padding(.bottom, 2)
             }
             VStack(spacing: 0) { content }
-                .background(Theme.row, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.separator.opacity(0.5)))
+                .background(Theme.row)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             if let note {
                 Text(note)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(.callout)
+                    .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 12)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 2)
             }
         }
     }
 }
 
+/// A line between rows, the full width of the group.
+struct MacLine: View {
+    var body: some View { Rectangle().fill(Theme.text.opacity(0.1)).frame(height: 1) }
+}
+
+/// A line between rows, from the text on.
 struct MacDivider: View {
-    var body: some View { Divider().padding(.leading, 52) }
+    var body: some View { Rectangle().fill(Theme.text.opacity(0.1)).frame(height: 1).padding(.leading, 52) }
 }
 
 /// A row: something on the left, a title and a subtitle, something on the right.
@@ -57,6 +66,7 @@ struct MacRow<Leading: View, Trailing: View>: View {
     let title: String
     var subtitle: String?
     var titleColor: Color?
+    var subtitleColor: Color?
     var monospaced = false
     @ViewBuilder var leading: Leading
     @ViewBuilder var trailing: Trailing
@@ -68,8 +78,8 @@ struct MacRow<Leading: View, Trailing: View>: View {
                 Text(title).foregroundStyle(titleColor ?? Theme.text)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(monospaced ? .caption.monospaced() : .caption)
-                        .foregroundStyle(.secondary)
+                        .font(monospaced ? .callout.monospaced() : .callout)
+                        .foregroundStyle(subtitleColor ?? Theme.secondary)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -77,9 +87,9 @@ struct MacRow<Leading: View, Trailing: View>: View {
             Spacer(minLength: 8)
             trailing
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .frame(minHeight: 44)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(minHeight: 50)
         .contentShape(Rectangle())
     }
 }
@@ -99,9 +109,9 @@ struct MacActionRow: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            MacRow(title: title, subtitle: subtitle, titleColor: destructive ? Theme.red : .accentColor) {
+            MacRow(title: title, subtitle: subtitle, titleColor: destructive ? Theme.red : Theme.accent) {
                 if let systemImage {
-                    Image(systemName: systemImage).foregroundStyle(destructive ? Theme.red : .accentColor)
+                    Image(systemName: systemImage).foregroundStyle(destructive ? Theme.red : Theme.accent)
                 }
             } trailing: { EmptyView() }
         }
@@ -119,13 +129,14 @@ struct MacTwoLineButton: View {
         Button(action: action) {
             VStack(spacing: 2) {
                 Text(title).fontWeight(.semibold)
-                Text(subtitle).font(.caption).opacity(suggested ? 0.9 : 0.7)
+                Text(subtitle).font(.callout).opacity(0.8)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 10)
-            .foregroundStyle(suggested ? Color.white : Color.accentColor)
-            .background(suggested ? Color.accentColor : Theme.row, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal, 18)
+            .foregroundStyle(suggested ? Color.white : Theme.text)
+            .background(suggested ? Theme.accent : Theme.text.opacity(0.1), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 18))
         }
         .buttonStyle(.plain)
     }
@@ -156,6 +167,14 @@ enum Mac {
     static func copy(_ text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    /// Gives the title bar the window's colour (slate in dark mode), as the Linux header bar.
+    static func styleWindows() {
+        for w in NSApplication.shared.windows where w.styleMask.contains(.titled) {
+            w.titlebarAppearsTransparent = true
+            w.backgroundColor = Theme.windowBackground
+        }
     }
 
     /// Settings › Display › Block screenshots: leaves InLines' windows out of screenshots and

@@ -22,9 +22,9 @@ struct MacSettingsView: View {
                 } trailing: {
                     Toggle(tr("Accept incoming connections"), isOn: setting(\.listen)).labelsHidden().greenSwitch()
                 }
-                Divider()
+                MacLine()
                 value(tr("Port"), c.port.map { String($0) } ?? tr("Not listening"))
-                Divider()
+                MacLine()
                 MacRow(title: tr("Find paired devices on this network"),
                        subtitle: tr("Rotating tags only your paired devices recognise")) {
                     EmptyView()
@@ -44,7 +44,7 @@ struct MacSettingsView: View {
                     ), in: 1...100)
                     .labelsHidden()
                 }
-                Divider()
+                MacLine()
                 MacRow(title: tr("Apply deletions from other devices"),
                        subtitle: tr("Deleted databases are always kept in the history")) {
                     EmptyView()
@@ -64,7 +64,7 @@ struct MacSettingsView: View {
                     .labelsHidden()
                     .fixedSize()
                 }
-                Divider()
+                MacLine()
                 MacRow(title: tr("Block screenshots")) {
                     EmptyView()
                 } trailing: {
@@ -90,19 +90,19 @@ struct MacSettingsView: View {
             MacGroup(title: tr("Security"),
                      note: tr("InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server.")) {
                 MacRow(tr("Key exchange"), subtitle: info.keyExchange)
-                Divider()
+                MacLine()
                 MacRow(tr("Device identity"), subtitle: info.signatures)
-                Divider()
+                MacLine()
                 MacRow(tr("Encryption"), subtitle: info.ciphers)
-                Divider()
+                MacLine()
                 MacRow(tr("Local state"), subtitle: "\(info.atRest) (Keychain)")
             }
 
             MacGroup(title: tr("About")) {
                 value(tr("Version"), Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
-                Divider()
+                MacLine()
                 value(tr("Core"), info.coreVersion)
-                Divider()
+                MacLine()
                 value(tr("Edition"), NodeController.isFreeBuild ? tr("Free (direct install)") : "App Store")
             }
 
@@ -129,16 +129,16 @@ struct MacSettingsView: View {
 
     private func value(_ title: String, _ value: String) -> some View {
         MacRow(title: title) { EmptyView() } trailing: {
-            Text(value).foregroundStyle(.secondary).textSelection(.enabled)
+            Text(value).foregroundStyle(Theme.secondary).textSelection(.enabled)
         }
     }
 
     private func link(_ title: String, _ icon: String, _ url: String) -> some View {
         Link(destination: URL(string: url)!) {
-            MacRow(title: title, titleColor: .accentColor) {
-                Image(systemName: icon).foregroundStyle(Color.accentColor)
+            MacRow(title: title, titleColor: Theme.accent) {
+                Image(systemName: icon).foregroundStyle(Theme.accent)
             } trailing: {
-                Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(Theme.secondary)
             }
         }
         .buttonStyle(.plain)

@@ -115,6 +115,9 @@ struct OfferSheet: View {
             }
             .formStyle(.grouped)
             .themedBackground()
+            #if os(macOS)
+            .tint(Theme.accent)
+            #endif
             .navigationTitle(tr("Shared vault"))
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(tr("Later")) { dismiss() } } }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
