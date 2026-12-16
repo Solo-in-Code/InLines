@@ -266,10 +266,12 @@ enum Mac {
         NSPasteboard.general.setString(text, forType: .string)
     }
 
-    /// Gives the title bar the window's colour (slate in dark mode), as the Linux header bar.
+    /// Gives the title bar the window's colour (slate in dark mode) and, as the Linux header bar,
+    /// shows only the view switcher there, without the window title.
     static func styleWindows() {
         for w in NSApplication.shared.windows where w.styleMask.contains(.titled) {
             w.titlebarAppearsTransparent = true
+            w.titleVisibility = .hidden
             w.backgroundColor = Theme.windowBackground
         }
     }

@@ -41,8 +41,6 @@ struct MacRootView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background)
         .navigationTitle(Text(verbatim: "InLines"))
-        // As the Linux header bar: only the view switcher, no title beside it.
-        .toolbar(removing: .title)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 // The view switcher, drawn like libadwaita's: icon and title, the page shown
