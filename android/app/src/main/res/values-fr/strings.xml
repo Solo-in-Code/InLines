@@ -216,6 +216,7 @@
     <string name="choose_root_text">Choisissez le dossier où InLines range vos coffres, par exemple un nouveau dossier « InLines Vaults » dans votre dossier de départ. Chaque nouveau coffre y aura son propre dossier.</string>
     <string name="keychain_refused">InLines ne peut pas lire ses clés dans le trousseau. Vos associations et vos coffres sont en sécurité. Si votre Mac demande si InLines peut les utiliser, choisissez « Toujours autoriser », puis réessayez.</string>
     <string name="try_again">Réessayer</string>
+    <string name="bg_footer_mac">InLines continue de fonctionner dans la barre des menus après la fermeture de sa fenêtre et démarre à l\'ouverture de session : les modifications de vos autres appareils arrivent à tout moment. Pour l\'arrêter, choisissez « Quitter InLines » depuis son icône.</string>
     <string name="bg_footer_windows">InLines continue de fonctionner dans la zone de notification après la fermeture de sa fenêtre et démarre à l\'ouverture de session : les modifications de vos autres appareils arrivent à tout moment. Pour l\'arrêter, choisissez « Quitter InLines » depuis son icône.</string>
     <string name="open_inlines">Ouvrir InLines</string>
     <string name="language_footer_windows">Change uniquement la langue d\'InLines.</string>

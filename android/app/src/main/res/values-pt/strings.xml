@@ -216,6 +216,7 @@
     <string name="choose_root_text">Escolha a pasta onde o InLines guarda os seus cofres, por exemplo uma nova pasta chamada “InLines Vaults” na sua pasta pessoal. Cada novo cofre fica com a sua própria pasta lá dentro.</string>
     <string name="keychain_refused">O InLines não consegue ler as suas chaves no Porta-chaves. Os seus emparelhamentos e cofres estão seguros. Se o Mac perguntar se o InLines as pode usar, escolha “Permitir sempre” e tente novamente.</string>
     <string name="try_again">Tentar novamente</string>
+    <string name="bg_footer_mac">O InLines continua a funcionar na barra de menus depois de fechar a janela e inicia quando inicia sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Para o parar, escolha “Sair do InLines” no respetivo ícone.</string>
     <string name="bg_footer_windows">O InLines continua a funcionar na área de notificação depois de fechar a janela e inicia quando inicia sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Para o parar, escolha “Sair do InLines” no respetivo ícone.</string>
     <string name="open_inlines">Abrir o InLines</string>
     <string name="language_footer_windows">Altera apenas o idioma do InLines.</string>

@@ -183,3 +183,15 @@ K("keychain_refused",
   "O InLines não consegue ler as suas chaves no Porta-chaves. Os seus emparelhamentos e cofres estão seguros. Se o Mac perguntar se o InLines as pode usar, escolha “Permitir sempre” e tente novamente.")
 K("try_again", "Try again", "Erneut versuchen", "Reintentar", "Réessayer", "Riprova", "Prøv igjen", "Prøv igjen",
   "Tentar novamente", "Tentar novamente")
+
+# Mac: Settings › Background (the Windows text, with the menu bar for the notification area).
+K("bg_footer_mac",
+  "InLines keeps running in the menu bar after you close its window, and starts when you log in, so changes from your other devices arrive at any time. To stop it, choose Quit InLines from its icon there.",
+  "InLines läuft in der Menüleiste weiter, nachdem du das Fenster geschlossen hast, und startet bei der Anmeldung, damit Änderungen von deinen anderen Geräten jederzeit ankommen. Zum Beenden wähle „InLines beenden“ über das Symbol dort.",
+  "InLines sigue funcionando en la barra de menús después de cerrar su ventana y se inicia al iniciar sesión, así los cambios de tus otros dispositivos llegan en cualquier momento. Para detenerlo, elige «Salir de InLines» en su icono allí.",
+  "InLines continue de fonctionner dans la barre des menus après la fermeture de sa fenêtre et démarre à l'ouverture de session : les modifications de vos autres appareils arrivent à tout moment. Pour l'arrêter, choisissez « Quitter InLines » depuis son icône.",
+  "InLines continua a funzionare nella barra dei menu dopo la chiusura della finestra e si avvia all'accesso, così le modifiche dagli altri dispositivi arrivano in qualsiasi momento. Per fermarlo, scegli «Esci da InLines» dalla sua icona.",
+  "InLines fortsetter å kjøre i menylinjen etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. For å stoppe den, velg «Avslutt InLines» fra ikonet der.",
+  "InLines held fram med å køyre i menylinja etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. For å stoppe han, vel «Avslutt InLines» frå ikonet der.",
+  "O InLines continua rodando na barra de menus depois que você fecha a janela e inicia quando você entra na sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Para pará-lo, escolha “Sair do InLines” no ícone dele.",
+  "O InLines continua a funcionar na barra de menus depois de fechar a janela e inicia quando inicia sessão, para que as alterações dos seus outros dispositivos cheguem a qualquer momento. Para o parar, escolha “Sair do InLines” no respetivo ícone.")

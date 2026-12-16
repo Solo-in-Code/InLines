@@ -20,9 +20,9 @@ enum MacPageKind: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .vaults: return "lock.doc"
-        case .devices: return "laptopcomputer.and.iphone"
-        case .settings: return "gearshape"
+        case .vaults: return "lock.fill"
+        case .devices: return "display"
+        case .settings: return "line.3.horizontal"
         }
     }
 }
@@ -50,6 +50,8 @@ struct MacRootView: View {
                         Button { page = p } label: {
                             Label(p.title, systemImage: p.icon)
                                 .labelStyle(.titleAndIcon)
+                                .lineLimit(1)
+                                .fixedSize()
                                 .font(.system(size: 13, weight: page == p ? .semibold : .regular))
                                 .foregroundStyle(Theme.text)
                                 .padding(.horizontal, 12)

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Mac layout, like the Linux app's: pages of rounded groups centred in the window, each
-// with a small heading and a note under it; rows with an icon tile, a title and a subtitle.
+// with a heading and a note under it; rows with an icon, a title and a subtitle.
 
 #if os(macOS)
 import AppKit
@@ -22,7 +22,7 @@ struct MacPage<Content: View>: View {
     }
 }
 
-/// One group: a heading, a rounded list of rows (separated by `MacDivider`), a note under it.
+/// One group: a heading, a note under it, then a rounded list of rows, as libadwaita draws them.
 struct MacGroup<Content: View>: View {
     var title: String?
     var note: String?
@@ -36,17 +36,17 @@ struct MacGroup<Content: View>: View {
                     .padding(.leading, 4)
                     .padding(.bottom, 2)
             }
-            VStack(spacing: 0) { content }
-                .background(Theme.row)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             if let note {
                 Text(note)
                     .font(.callout)
                     .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
-                    .padding(.top, 2)
+                    .padding(.bottom, 6)
             }
+            VStack(spacing: 0) { content }
+                .background(Theme.row)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
     }
 }
@@ -100,6 +100,101 @@ extension MacRow where Leading == EmptyView, Trailing == EmptyView {
     }
 }
 
+/// A row that shows a value under a small title (libadwaita's "property" rows).
+struct MacPropertyRow<Trailing: View>: View {
+    let title: String
+    let value: String
+    var monospaced = false
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.caption).foregroundStyle(Theme.secondary)
+                Text(value)
+                    .font(monospaced ? .body.monospaced() : .body)
+                    .foregroundStyle(Theme.text)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            trailing
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .frame(minHeight: 50)
+    }
+}
+
+extension MacPropertyRow where Trailing == EmptyView {
+    init(title: String, value: String, monospaced: Bool = false) {
+        self.init(title: title, value: value, monospaced: monospaced, trailing: { EmptyView() })
+    }
+}
+
+/// A small round button with a symbol, as the − and + of libadwaita's number rows.
+struct MacRoundButton: View {
+    let systemName: String
+    let help: String
+    var enabled = true
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 11, weight: .bold))
+                .frame(width: 28, height: 28)
+                .foregroundStyle(Theme.text.opacity(enabled ? 1 : 0.35))
+                .background(Theme.text.opacity(0.1), in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .buttonRepeatBehavior(.enabled)
+        .disabled(!enabled)
+        .help(help)
+    }
+}
+
+/// A number with − and + (Versions kept per database).
+struct MacNumberField: View {
+    let title: String
+    let range: ClosedRange<Int>
+    @Binding var value: Int
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(verbatim: "\(value)").monospacedDigit().foregroundStyle(Theme.text)
+            MacRoundButton(systemName: "minus", help: title, enabled: value > range.lowerBound) {
+                value = max(range.lowerBound, value - 1)
+            }
+            MacRoundButton(systemName: "plus", help: title, enabled: value < range.upperBound) {
+                value = min(range.upperBound, value + 1)
+            }
+        }
+    }
+}
+
+/// A choice shown as its current value and a small arrow, opening a menu (libadwaita's combo rows).
+struct MacChoice<Value: Hashable>: View {
+    let title: String
+    @Binding var selection: Value
+    let options: [(Value, String)]
+    var body: some View {
+        Menu {
+            Picker(title, selection: $selection) {
+                ForEach(options, id: \.0) { Text($0.1).tag($0.0) }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            Text(options.first { $0.0 == selection }?.1 ?? "")
+        }
+        .menuStyle(.button)
+        .buttonStyle(.borderless)
+        .menuIndicator(.visible)
+        .foregroundStyle(Theme.text)
+        .fixedSize()
+    }
+}
+
 /// A row that works as a button: accent text, or red for destructive actions.
 struct MacActionRow: View {
     let title: String
@@ -111,7 +206,9 @@ struct MacActionRow: View {
         Button(action: action) {
             MacRow(title: title, subtitle: subtitle, titleColor: destructive ? Theme.red : Theme.accent) {
                 if let systemImage {
-                    Image(systemName: systemImage).foregroundStyle(destructive ? Theme.red : Theme.accent)
+                    Image(systemName: systemImage)
+                        .font(.system(size: 14))
+                        .foregroundStyle(destructive ? Theme.red : Theme.accent)
                 }
             } trailing: { EmptyView() }
         }
@@ -169,10 +266,12 @@ enum Mac {
         NSPasteboard.general.setString(text, forType: .string)
     }
 
-    /// Gives the title bar the window's colour (slate in dark mode), as the Linux header bar.
+    /// Gives the title bar the window's colour (slate in dark mode) and, as the Linux header bar,
+    /// shows only the view switcher there, without the window title.
     static func styleWindows() {
         for w in NSApplication.shared.windows where w.styleMask.contains(.titled) {
             w.titlebarAppearsTransparent = true
+            w.titleVisibility = .hidden
             w.backgroundColor = Theme.windowBackground
         }
     }
