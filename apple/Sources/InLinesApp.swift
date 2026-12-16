@@ -10,6 +10,10 @@ import BackgroundTasks
 struct InLinesApp: App {
     @StateObject private var controller = NodeController.shared
     @Environment(\.scenePhase) private var scenePhase
+    #if os(macOS)
+    @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
+    @AppStorage(MacBackground.key) private var background = true
+    #endif
 
     /// Short wake-ups that iOS grants from time to time (about 30 seconds each).
     static let refreshTaskId = "app.inlines.sync"
@@ -65,7 +69,7 @@ struct InLinesApp: App {
             #endif
         }
         #if os(macOS)
-        MenuBarExtra("InLines", systemImage: "lock.rotation") {
+        MenuBarExtra("InLines", systemImage: "lock.rotation", isInserted: $background) {
             MenuBarView().environmentObject(controller)
         }
         Settings {

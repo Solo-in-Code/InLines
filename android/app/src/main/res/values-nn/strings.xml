@@ -216,6 +216,7 @@
     <string name="choose_root_text">Vel mappa der InLines oppbevarer kvelva dine, til dømes ei ny mappe kalla «InLines Vaults» i heimemappa di. Kvart nytt kvelv får si eiga mappe der.</string>
     <string name="keychain_refused">InLines kan ikkje lese nøklane sine frå nøkkelringen. Paringane og kvelva dine er trygge. Viss Mac-en spør om InLines kan bruke dei, vel «Tillat alltid», og prøv igjen.</string>
     <string name="try_again">Prøv igjen</string>
+    <string name="bg_footer_mac">InLines held fram med å køyre i menylinja etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. For å stoppe han, vel «Avslutt InLines» frå ikonet der.</string>
     <string name="bg_footer_windows">InLines held fram med å køyre i varslingsområdet etter at du lukkar vindauget, og startar når du loggar på, så endringar frå dei andre einingane dine kjem fram når som helst. For å stoppe han, vel «Avslutt InLines» frå ikonet der.</string>
     <string name="open_inlines">Opne InLines</string>
     <string name="language_footer_windows">Endrar berre språket i InLines.</string>

@@ -7,6 +7,8 @@ import SwiftUI
 struct MacDevicesView: View {
     @EnvironmentObject var c: NodeController
     @State private var name = ""
+    @State private var editingName = false
+    @FocusState private var nameFocused: Bool
     @State private var copied = false
     @State private var showInvite = false
     @State private var showJoin = false
@@ -15,22 +17,37 @@ struct MacDevicesView: View {
     var body: some View {
         MacPage {
             MacGroup(title: tr("This device")) {
-                MacRow(title: tr("Device name")) {
-                    Image(systemName: "laptopcomputer").foregroundStyle(Theme.secondary)
-                } trailing: {
-                    TextField(tr("Device name"), text: $name)
-                        .textFieldStyle(.roundedBorder)
-                        .multilineTextAlignment(.trailing)
-                        .frame(maxWidth: 260)
-                        .onSubmit(saveName)
-                    if name != c.deviceName && !name.trimmingCharacters(in: .whitespaces).isEmpty {
-                        Button(tr("Save"), action: saveName)
+                if editingName {
+                    MacRow(title: tr("Device name")) {
+                        EmptyView()
+                    } trailing: {
+                        TextField(tr("Device name"), text: $name)
+                            .textFieldStyle(.roundedBorder)
+                            .frame(maxWidth: 300)
+                            .focused($nameFocused)
+                            .onSubmit(saveName)
+                            .onExitCommand { name = c.deviceName; editingName = false }
+                        Button(action: saveName) {
+                            Image(systemName: "checkmark").foregroundStyle(Theme.accent)
+                        }
+                        .buttonStyle(.borderless)
+                        .help(tr("Save"))
+                    }
+                } else {
+                    MacPropertyRow(title: tr("Device name"), value: c.deviceName) {
+                        Button {
+                            name = c.deviceName
+                            editingName = true
+                            nameFocused = true
+                        } label: {
+                            Image(systemName: "pencil").foregroundStyle(Theme.text)
+                        }
+                        .buttonStyle(.borderless)
+                        .help(tr("Device name"))
                     }
                 }
-                MacDivider()
-                MacRow(title: tr("Device ID"), subtitle: c.deviceId, monospaced: true) {
-                    Image(systemName: "number").foregroundStyle(Theme.secondary)
-                } trailing: {
+                MacLine()
+                MacPropertyRow(title: tr("Device ID"), value: c.deviceId, monospaced: true) {
                     Button {
                         Mac.copy(c.deviceId)
                         copied = true
@@ -44,12 +61,10 @@ struct MacDevicesView: View {
                     .buttonStyle(.borderless)
                     .help(copied ? tr("Device ID copied") : tr("Copy"))
                 }
-                MacDivider()
-                MacRow(title: tr("Reachable at"),
-                       subtitle: c.addresses.isEmpty ? tr("Not listening") : c.addresses.joined(separator: "\n"),
-                       monospaced: !c.addresses.isEmpty) {
-                    Image(systemName: "network").foregroundStyle(Theme.secondary)
-                } trailing: { EmptyView() }
+                MacLine()
+                MacPropertyRow(title: tr("Reachable at"),
+                               value: c.addresses.isEmpty ? tr("Not listening") : c.addresses.joined(separator: "\n"),
+                               monospaced: !c.addresses.isEmpty)
             }
 
             MacGroup(title: tr("Pair a device"),
@@ -91,7 +106,8 @@ struct MacDevicesView: View {
 
     private func saveName() {
         let n = name.trimmingCharacters(in: .whitespaces)
-        guard !n.isEmpty, n != c.deviceName else { return }
+        editingName = false
+        guard !n.isEmpty, n != c.deviceName else { name = c.deviceName; return }
         c.deviceName = n
         c.rename(n)
     }

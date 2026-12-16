@@ -216,6 +216,7 @@
     <string name="choose_root_text">Velg mappen der InLines oppbevarer hvelvene dine, for eksempel en ny mappe kalt «InLines Vaults» i hjemmemappen din. Hvert nye hvelv får sin egen mappe der.</string>
     <string name="keychain_refused">InLines kan ikke lese nøklene sine fra nøkkelringen. Paringene og hvelvene dine er trygge. Hvis Macen spør om InLines kan bruke dem, velg «Tillat alltid», og prøv igjen.</string>
     <string name="try_again">Prøv igjen</string>
+    <string name="bg_footer_mac">InLines fortsetter å kjøre i menylinjen etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. For å stoppe den, velg «Avslutt InLines» fra ikonet der.</string>
     <string name="bg_footer_windows">InLines fortsetter å kjøre i varslingsområdet etter at du lukker vinduet, og starter når du logger på, så endringer fra de andre enhetene dine kommer frem når som helst. For å stoppe den, velg «Avslutt InLines» fra ikonet der.</string>
     <string name="open_inlines">Åpne InLines</string>
     <string name="language_footer_windows">Endrer bare språket i InLines.</string>
