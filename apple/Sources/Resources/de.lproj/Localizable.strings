@@ -87,6 +87,7 @@
 "in sync" = "synchron";
 "InLines cannot read its keys from the Keychain. Your pairings and vaults are safe. If your Mac asks whether InLines may use them, choose “Always Allow”, then try again." = "InLines kann seine Schlüssel nicht aus dem Schlüsselbund lesen. Deine Kopplungen und Tresore sind sicher. Wenn dein Mac fragt, ob InLines sie verwenden darf, wähle „Immer erlauben“ und versuche es dann erneut.";
 "InLines cannot start" = "InLines kann nicht starten";
+"InLines could not start." = "InLines konnte nicht starten.";
 "InLines is free software: you can share and change it under the terms of the GNU General Public License, version 3 or (at your option) any later version, with an additional permission for app stores. It comes with absolutely no warranty." = "InLines ist freie Software: Du kannst sie unter den Bedingungen der GNU General Public License, Version 3 oder (nach deiner Wahl) jeder späteren Version, mit einer zusätzlichen Erlaubnis für App-Stores weitergeben und verändern. Sie wird ohne jede Gewährleistung bereitgestellt.";
 "InLines is synchronizing" = "InLines synchronisiert";
 "InLines keeps its keys encrypted for your Windows account (DPAPI)." = "InLines speichert seine Schlüssel verschlüsselt für dein Windows-Konto (DPAPI).";

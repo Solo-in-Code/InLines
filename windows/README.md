@@ -8,7 +8,9 @@ Windows 10 (1809 or later) and Windows 11, on x64 and ARM64 PCs.
 
 Unpack `InLines-…-windows-x64.zip` (or `…-arm64.zip` on an ARM PC) into a folder
 of your choice, for example `C:\Users\you\Apps\InLines`, and run
-`InLines.exe`. Nothing is installed: .NET and the Windows App SDK come with it.
+`InLines.exe`. Nothing is installed: .NET, the Windows App SDK and the Visual
+C++ runtime come with it. If InLines cannot start, it says why and writes the
+details to `%LOCALAPPDATA%\InLines\startup-error.txt`.
 The app is not signed with a code-signing certificate, so the first time
 SmartScreen may say *Windows protected your PC*: choose *More info › Run
 anyway*. Check the download first (README, *Checking a download*).

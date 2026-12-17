@@ -57,6 +57,12 @@ internal static partial class Native
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
     public static extern uint RegisterWindowMessageW(string name);
 
+    // A message box that needs nothing but Windows itself, for when the app cannot start.
+    public const uint MB_ICONERROR = 0x10;
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int MessageBoxW(IntPtr hwnd, string text, string caption, uint type);
+
     // Icon
     public const uint IMAGE_ICON = 1, LR_LOADFROMFILE = 0x10;
     public const int SM_CXSMICON = 49, SM_CYSMICON = 50;
