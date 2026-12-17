@@ -227,6 +227,12 @@ async fn strangers_and_reused_invites_are_rejected() {
         .await
         .unwrap();
     assert!(connected(&b.node, a.node.device_id()).await, "existing session unaffected");
+
+    // B reaches A at more than one address here (127.0.0.1 and the invitation's own), but it
+    // opened one session only, which nobody closed: no connect-disconnect churn.
+    let churn =
+        b.events.0.lock().unwrap().iter().filter(|e| matches!(e, Event::DeviceDisconnected { .. })).count();
+    assert_eq!(churn, 0, "B's session with A was never dropped");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
