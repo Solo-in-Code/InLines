@@ -14,6 +14,8 @@ own devices, directly between them, with no server or account.
   and choose where the other device keeps it.
 - Post-quantum connections: TLS 1.3 with X25519MLKEM768 only; device identities
   with Ed25519 and ML-DSA-65.
+- A device reachable at several addresses (Wi-Fi, IPv6, found on the network)
+  is connected once, at the first address that answers.
 - Every received database is checked (SHA-256 and KeePass structure) before it
   replaces anything; earlier versions are kept and can be restored.
 - When two devices change the same database, both versions are kept as a

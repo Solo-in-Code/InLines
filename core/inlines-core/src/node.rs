@@ -195,6 +195,9 @@ struct State {
     discovered: HashMap<DeviceId, SocketAddr>,
     hints: Vec<String>,
     connecting: HashSet<String>,
+    /// Devices with a connection attempt in flight: one at a time per device, so a device never
+    /// opens two sessions to the same peer at once (see `connector_task`).
+    dialing: HashSet<DeviceId>,
     /// Failed connection attempts per device: address -> (time, reason).
     attempts: HashMap<DeviceId, BTreeMap<String, (i64, String)>>,
     run: Option<RunState>,
@@ -352,6 +355,7 @@ impl Node {
                 discovered: HashMap::new(),
                 hints: Vec::new(),
                 connecting: HashSet::new(),
+                dialing: HashSet::new(),
                 attempts: HashMap::new(),
                 run: None,
             }),
@@ -435,6 +439,7 @@ impl Node {
         }
         st.sessions.clear();
         st.connecting.clear();
+        st.dialing.clear();
         drop(st);
         if let Ok(mut r) = self.inner.remote.lock() {
             r.clear();
@@ -1067,24 +1072,70 @@ async fn handle_incoming(
     run_session(inner, stream, peer, initiator, addr).await
 }
 
-async fn connect_to(inner: Arc<Inner>, address: String, expected: Option<DeviceId>) -> Result<()> {
-    let to = inner.opts.io_timeout;
-    let addrs: Vec<SocketAddr> =
-        timeout(to, tokio::net::lookup_host(address.as_str())).await??.take(4).collect();
-    let mut tcp = None;
+/// Delay before trying a device's next address while the previous one has not answered yet
+/// (RFC 8305, "Happy Eyeballs").
+const NEXT_ADDRESS_DELAY: Duration = Duration::from_millis(250);
+
+/// Opens a TCP connection to the first of `addresses` that answers. The addresses are tried in
+/// order, each `NEXT_ADDRESS_DELAY` after the one before; once one connects the others are
+/// dropped, before any TLS, so the other device only ever sees one session from this attempt.
+/// On failure, the reason for each address.
+async fn open_tcp(
+    addresses: &[String],
+    to: Duration,
+) -> std::result::Result<(TcpStream, SocketAddr, String), Vec<(String, Error)>> {
+    let mut set = tokio::task::JoinSet::new();
+    for (i, address) in addresses.iter().enumerate() {
+        let address = address.clone();
+        let delay = NEXT_ADDRESS_DELAY * u32::try_from(i).unwrap_or(u32::MAX);
+        set.spawn(async move {
+            tokio::time::sleep(delay).await;
+            let r = tcp_to(&address, to).await;
+            (address, r)
+        });
+    }
+    let mut failures = Vec::new();
+    while let Some(joined) = set.join_next().await {
+        let Ok((address, r)) = joined else { continue };
+        match r {
+            Ok((tcp, sa)) => return Ok((tcp, sa, address)),
+            Err(e) => failures.push((address, e)),
+        }
+    }
+    Err(failures)
+}
+
+async fn tcp_to(address: &str, to: Duration) -> Result<(TcpStream, SocketAddr)> {
+    let addrs: Vec<SocketAddr> = timeout(to, tokio::net::lookup_host(address)).await??.take(4).collect();
     let mut last = None;
     for sa in addrs {
         match timeout(Duration::from_secs(5), TcpStream::connect(sa)).await {
-            Ok(Ok(s)) => {
-                tcp = Some((s, sa));
-                break;
-            }
+            Ok(Ok(s)) => return Ok((s, sa)),
             Ok(Err(e)) => last = Some(io_reason(&e)),
             Err(_) => last = Some("no answer: another network, or a firewall drops the connection".into()),
         }
     }
-    let (tcp, addr) =
-        tcp.ok_or_else(|| Error::Unreachable(last.unwrap_or_else(|| "address not found".into())))?;
+    Err(Error::Unreachable(last.unwrap_or_else(|| "address not found".into())))
+}
+
+/// Connects to a device (or, for a hint, to whoever answers) at the first of `addresses` that
+/// answers, and runs the session. On failure, the reason for each address that was tried.
+async fn connect_to(
+    inner: Arc<Inner>,
+    addresses: Vec<String>,
+    expected: Option<DeviceId>,
+) -> std::result::Result<(), Vec<(String, Error)>> {
+    let (tcp, addr, address) = open_tcp(&addresses, inner.opts.io_timeout).await?;
+    session_over(inner, tcp, addr, expected).await.map_err(|e| vec![(address, e)])
+}
+
+async fn session_over(
+    inner: Arc<Inner>,
+    tcp: TcpStream,
+    addr: SocketAddr,
+    expected: Option<DeviceId>,
+) -> Result<()> {
+    let to = inner.opts.io_timeout;
     tcp.set_nodelay(true)?;
     let tls =
         timeout(to, TlsConnector::from(inner.client_cfg.clone()).connect(tls::server_name(), tcp)).await??;
@@ -1132,44 +1183,67 @@ async fn connect_to(inner: Arc<Inner>, address: String, expected: Option<DeviceI
 
 async fn connector_task(inner: Arc<Inner>, mut shutdown: watch::Receiver<bool>) {
     loop {
-        let targets: Vec<(String, Option<DeviceId>)> = {
+        // One attempt per device with all its addresses (the one just found on the network
+        // first): two attempts at once could each open a session, and the two devices could
+        // then keep different ones and close each other's, again and again.
+        let targets: Vec<(Vec<String>, Option<DeviceId>)> = {
             let mut st = inner.state.lock().await;
             let mut t = Vec::new();
             for d in &st.config.devices {
-                if d.paused || st.sessions.contains_key(&d.id) {
+                if d.paused || st.sessions.contains_key(&d.id) || st.dialing.contains(&d.id) {
                     continue;
                 }
-                let mut addrs = d.addresses.clone();
-                if let Some(a) = st.discovered.get(&d.id) {
-                    addrs.push(a.to_string());
+                let mut addrs: Vec<String> = Vec::new();
+                for a in st
+                    .discovered
+                    .get(&d.id)
+                    .map(|a| a.to_string())
+                    .into_iter()
+                    .chain(d.addresses.iter().cloned())
+                {
+                    if !addrs.contains(&a) {
+                        addrs.push(a);
+                    }
                 }
-                for a in addrs {
-                    t.push((a, Some(d.id)));
+                if !addrs.is_empty() {
+                    t.push((addrs, Some(d.id)));
+                }
+            }
+            for (_, id) in &t {
+                if let Some(id) = id {
+                    st.dialing.insert(*id);
                 }
             }
             let hints: Vec<String> = std::mem::take(&mut st.hints);
             for h in hints {
-                t.push((h, None));
-            }
-            t.retain(|(a, _)| !st.connecting.contains(a));
-            for (a, _) in &t {
-                st.connecting.insert(a.clone());
+                if st.connecting.insert(h.clone()) {
+                    t.push((vec![h], None));
+                }
             }
             t
         };
-        for (addr, expected) in targets {
+        for (addrs, expected) in targets {
             let inner = inner.clone();
             tokio::spawn(async move {
-                let result = connect_to(inner.clone(), addr.clone(), expected).await;
+                let result = connect_to(inner.clone(), addrs.clone(), expected).await;
                 let mut st = inner.state.lock().await;
-                st.connecting.remove(&addr);
-                if let (Err(e), Some(id)) = (&result, expected) {
-                    tracing::debug!("connect {addr}: {e}");
+                match expected {
+                    Some(id) => {
+                        st.dialing.remove(&id);
+                    }
+                    None => {
+                        for a in &addrs {
+                            st.connecting.remove(a);
+                        }
+                    }
+                }
+                if let (Err(failures), Some(id)) = (&result, expected) {
                     if !st.sessions.contains_key(&id) && st.config.device(&id).is_some() {
-                        st.attempts
-                            .entry(id)
-                            .or_default()
-                            .insert(addr.clone(), (vault::now_ms(), connect_reason(e)));
+                        let attempts = st.attempts.entry(id).or_default();
+                        for (addr, e) in failures {
+                            tracing::debug!("connect {addr}: {e}");
+                            attempts.insert(addr.clone(), (vault::now_ms(), connect_reason(e)));
+                        }
                         drop(st);
                         inner.emit(Event::StateChanged);
                     }
