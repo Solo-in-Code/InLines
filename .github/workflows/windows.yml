@@ -49,6 +49,22 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "build failed for $a" }
           }
 
+      - name: Visual C++ runtime next to the app
+        # The Windows App SDK (Microsoft.UI.Xaml) and the Rust core link the Visual C++ runtime,
+        # which a fresh Windows does not have. Its DLLs go next to InLines.exe (app-local
+        # deployment, which Microsoft allows), so nothing has to be installed first.
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -property installationPath
+          foreach ($a in "x64", "ARM64") {
+            $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\$($a.ToLower())\Microsoft.VC*.CRT" -Directory |
+              Sort-Object { [version]$_.Parent.Parent.Name } -Descending | Select-Object -First 1
+            if (-not $crt) { throw "no Visual C++ runtime for $a under $vs" }
+            Write-Host "$a : $($crt.FullName)"
+            Copy-Item "$($crt.FullName)\*.dll" "dist/InLines-windows-$a" -Force
+            Get-ChildItem "dist/InLines-windows-$a" -Filter "*140*.dll" | Select-Object Name, Length
+          }
+
       - name: Package versions
         shell: pwsh
         run: dotnet list windows/InLines/InLines.csproj package --include-transitive | Select-String -Pattern "WindowsAppSDK|QRCoder|ProtectedData"
@@ -60,6 +76,7 @@ jobs:
             $dir = "dist/InLines-windows-$a"
             if (-not (Test-Path "$dir/InLines.exe")) { throw "no InLines.exe in $dir" }
             if (-not (Test-Path "$dir/inlines_ffi.dll")) { throw "no inlines_ffi.dll in $dir" }
+            if (-not (Test-Path "$dir/vcruntime140.dll")) { throw "no Visual C++ runtime in $dir" }
             Compress-Archive -Path "$dir/*" -DestinationPath "dist/InLines-windows-$($a.ToLower()).zip"
             Get-Item "dist/InLines-windows-$($a.ToLower()).zip" | Select-Object Name, Length
           }

@@ -221,6 +221,7 @@
     <string name="open_inlines">Åpne InLines</string>
     <string name="language_footer_windows">Endrer bare språket i InLines.</string>
     <string name="windows_keys_note">InLines lagrer nøklene sine kryptert for Windows-kontoen din (DPAPI).</string>
+    <string name="could_not_start">InLines kunne ikke starte.</string>
     <plurals name="databases_count">
         <item quantity="one">%d database</item>
         <item quantity="other">%d databaser</item>

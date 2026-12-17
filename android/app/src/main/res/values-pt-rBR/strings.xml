@@ -221,6 +221,7 @@
     <string name="open_inlines">Abrir o InLines</string>
     <string name="language_footer_windows">Altera apenas o idioma do InLines.</string>
     <string name="windows_keys_note">O InLines guarda as suas chaves criptografadas para a sua conta do Windows (DPAPI).</string>
+    <string name="could_not_start">Não foi possível iniciar o InLines.</string>
     <plurals name="databases_count">
         <item quantity="one">%d banco de dados</item>
         <item quantity="other">%d bancos de dados</item>

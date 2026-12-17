@@ -25,3 +25,6 @@ K("windows_keys_note", "InLines keeps its keys encrypted for your Windows accoun
   "InLines lagrar nøklane sine krypterte for Windows-kontoen din (DPAPI).",
   "O InLines guarda as suas chaves criptografadas para a sua conta do Windows (DPAPI).",
   "O InLines guarda as suas chaves cifradas para a sua conta do Windows (DPAPI).")
+K("could_not_start", "InLines could not start.", "InLines konnte nicht starten.", "InLines no pudo iniciarse.",
+  "InLines n'a pas pu démarrer.", "Impossibile avviare InLines.", "InLines kunne ikke starte.",
+  "InLines kunne ikkje starte.", "Não foi possível iniciar o InLines.", "Não foi possível iniciar o InLines.")
