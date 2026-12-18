@@ -2,16 +2,19 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  IgnorableNamespaces="uap uap5 rescap">
 
-  <!-- Replace Name/Publisher with the values from Partner Center before
-       submitting to the Microsoft Store. -->
+  <!-- Name, Publisher and PublisherDisplayName are the values Partner Center shows under
+       Product management > Product identity once the name is reserved (docs/APP_STORE.md); they
+       are public. Version: scripts/version.py keeps the first three numbers in step, the
+       fourth must stay 0 for the Store. -->
   <Identity Name="InLines.App" Publisher="CN=InLines" Version="0.1.0.0" />
 
   <Properties>
     <DisplayName>InLines</DisplayName>
-    <PublisherDisplayName>InLines contributors</PublisherDisplayName>
+    <PublisherDisplayName>Solo-in-Code</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
@@ -35,6 +38,10 @@
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
       </uap:VisualElements>
       <Extensions>
+        <!-- Synchronize in the background: started at sign-in, in the notification area. -->
+        <uap5:Extension Category="windows.startupTask">
+          <uap5:StartupTask TaskId="InLinesStartup" Enabled="false" DisplayName="InLines" />
+        </uap5:Extension>
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="inlines">
             <uap:DisplayName>InLines pairing</uap:DisplayName>

@@ -23,8 +23,15 @@ The logo is not under the GPL: see [Branding/README.md](Branding/README.md).
 | iPhone, iPad, Mac | SwiftUI, one multiplatform target | [`apple/`](apple/README.md) | `free.xcodeproj` (direct install) and `InLines.xcodeproj` (App Store) |
 | Android | Kotlin, Jetpack Compose | [`android/`](android/README.md) | |
 | Linux (Arch, Debian, Ubuntu, Fedora, openSUSE…) | GTK 4 + libadwaita (Rust) | [`linux/`](linux/README.md) | Universal package and Flatpak, built on GitHub |
-| Windows 10 and 11 (x64, ARM64) | WinUI 3, .NET 10 | [`windows/`](windows/README.md) | Zip to unpack and run, built on GitHub |
+| Windows 10 and 11 (x64, ARM64) | WinUI 3, .NET 10 | [`windows/`](windows/README.md) | Microsoft Store (signed by Microsoft), or a zip to unpack and run, built on GitHub (see below) |
 | Servers / NAS | CLI daemon (Rust), static Linux binary | `core/inlines-cli` | In the Linux package |
+
+**Windows:** the zip from GitHub is not signed with a code-signing
+certificate. Windows blocks it while **Smart App Control** is on (*Windows
+Security › App & browser control › Smart App Control*), with no way to open it
+anyway: turn Smart App Control off to run it, or get InLines from the
+**Microsoft Store**, where Microsoft signs it. Without Smart App Control,
+SmartScreen may ask the first time (*More info › Run anyway*).
 
 All of them share one Rust core ([`core/`](core/)) that contains every
 security-relevant decision.

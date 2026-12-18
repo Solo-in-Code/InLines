@@ -38,8 +38,7 @@ public partial class App : Application
             // Started at sign-in: stay in the notification area (only while synchronizing in the background).
             if (!(Program.StartHidden && Prefs.Current.Background)) _window.Activate();
             Program.Trace(Program.StartHidden ? "started in the notification area" : "window shown");
-            var code = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("inlines://pair?", StringComparison.Ordinal));
-            if (code is not null) _window.Join(code);
+            if (Program.PairingCode is string code) _window.Join(code);
         }
         catch (Exception e)
         {
@@ -50,4 +49,7 @@ public partial class App : Application
 
     /// <summary>InLines was started again: bring the window forward.</summary>
     public void ShowWindowFromAnyThread() => _window?.DispatcherQueue.TryEnqueue(() => _window.ShowFromTray());
+
+    /// <summary>A pairing link opened while InLines was already running.</summary>
+    public void JoinFromAnyThread(string code) => _window?.DispatcherQueue.TryEnqueue(() => _window.Join(code));
 }

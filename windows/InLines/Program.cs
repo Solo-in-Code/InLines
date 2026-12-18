@@ -67,16 +67,23 @@ public static class Program
     private static int Run(string[] args)
     {
         WinRT.ComWrappersSupport.InitializeComWrappers();
-        StartHidden = Array.Exists(args, a => a == "--background");
+        var activated = AppInstance.GetCurrent().GetActivatedEventArgs();
+        // Started at sign-in: by the Run key (--background) or the Store app's startup task.
+        StartHidden = Array.Exists(args, a => a == "--background")
+            || activated.Kind == ExtendedActivationKind.StartupTask;
+        PairingCode = CodeIn(activated) ?? Array.Find(args, a => a.StartsWith("inlines://pair?", StringComparison.Ordinal));
         var main = AppInstance.FindOrRegisterForKey("InLines");
         if (!main.IsCurrent)
         {
             Trace("already running: bringing that one forward");
-            var activation = AppInstance.GetCurrent().GetActivatedEventArgs();
-            Task.Run(() => main.RedirectActivationToAsync(activation).AsTask()).Wait();
+            Task.Run(() => main.RedirectActivationToAsync(activated).AsTask()).Wait();
             return 0;
         }
-        main.Activated += (_, _) => App.Instance?.ShowWindowFromAnyThread();
+        main.Activated += (_, e) =>
+        {
+            App.Instance?.ShowWindowFromAnyThread();
+            if (CodeIn(e) is string code) App.Instance?.JoinFromAnyThread(code);
+        };
         Trace("starting WinUI");
         Application.Start(_ =>
         {
@@ -95,6 +102,32 @@ public static class Program
         });
         Trace("WinUI ended");
         return 0;
+    }
+
+    /// <summary>A pairing code InLines was opened with (an inlines://pair?… link), if any.</summary>
+    public static string? PairingCode { get; private set; }
+
+    /// <summary>The pairing code in an activation: a link opened (the Store app) or a command line.</summary>
+    private static string? CodeIn(AppActivationArguments a)
+    {
+        try
+        {
+            if (a.Kind == ExtendedActivationKind.Protocol && a.Data is Windows.ApplicationModel.Activation.IProtocolActivatedEventArgs p)
+            {
+                var uri = p.Uri.AbsoluteUri;
+                return uri.StartsWith("inlines://pair?", StringComparison.Ordinal) ? uri : null;
+            }
+            if (a.Kind == ExtendedActivationKind.Launch && a.Data is Windows.ApplicationModel.Activation.ILaunchActivatedEventArgs l)
+            {
+                foreach (var part in l.Arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var t = part.Trim('"');
+                    if (t.StartsWith("inlines://pair?", StringComparison.Ordinal)) return t;
+                }
+            }
+        }
+        catch (Exception) { }
+        return null;
     }
 
     /// <summary>
