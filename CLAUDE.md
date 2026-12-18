@@ -15,16 +15,16 @@ attached to the session with push access).
 | Project | Repository | What it is | Status |
 |---|---|---|---|
 | SaveKey for iPhone | [SaveKey-for-Iphone](https://github.com/Solo-in-Code/SaveKey-for-Iphone) | SwiftUI app. **The reference**: complete in every feature. | Released (v1.0.0, v1.1.0) |
-| SaveKey for Android | [SaveKey-for-Android](https://github.com/Solo-in-Code/SaveKey-for-Android) | Kotlin, Jetpack Compose. Owns the shared engine (`core/`). | Released (v1.0.0; v1.1.0 next) |
-| SaveKey for Desktop | [SaveKey-for-Desktop](https://github.com/Solo-in-Code/SaveKey-for-Desktop) | KeePass password manager for Linux, then Windows and macOS (Kotlin, Compose for Desktop), with SaveKey for Android's engine. | Not released yet |
+| SaveKey for Android | [SaveKey-for-Android](https://github.com/Solo-in-Code/SaveKey-for-Android) | Kotlin, Jetpack Compose. Owns the shared engine (`core/`). | Released (v1.0.0, v1.1.0) |
+| SaveKey for Desktop | [SaveKey-for-Desktop](https://github.com/Solo-in-Code/SaveKey-for-Desktop) | KeePass password manager for Linux, Windows and macOS (Kotlin, Compose for Desktop), with SaveKey for Android's engine. | Released (v1.0.0) |
 | InLines | [InLines](https://github.com/Solo-in-Code/InLines) | This repository. The SaveKey apps open the files it keeps in step. | Not finished yet |
 
 **Parity rule.** SaveKey for iPhone is the reference. Android and Desktop follow it: same features,
 same behaviour, same words, same database files. Anything one of them is missing, can't have on its
 platform, or has that is unique to it is recorded in
-[FEATURES.md](https://github.com/Solo-in-Code/SaveKey-for-Desktop/blob/main/FEATURES.md), the shared
-feature list (it moves to the iPhone repository once added there). When in doubt about how something
-should work, read the iPhone code (`Shared/`, `App/`, `Packages/KeePassCore/`), then Android's.
+[FEATURES.md](https://github.com/Solo-in-Code/SaveKey-for-Iphone/blob/main/FEATURES.md), the shared
+feature list, kept in the SaveKey for iPhone repository. When in doubt about how something should
+work, read the iPhone code (`Shared/`, `App/`, `Packages/KeePassCore/`), then Android's.
 
 InLines is the family's sync tool, not a password manager, so it has no column in FEATURES.md. Its
 apps follow the family's look instead: SaveKey's colours (slate `#283438` and ivory in dark mode,
