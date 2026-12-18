@@ -34,7 +34,7 @@
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!-- UniFFI's generated C# uses pointers for the FFI layer. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
   </PropertyGroup>
 
   <!-- The Microsoft Store package: MSIX with Package.appxmanifest, the Windows App SDK as a

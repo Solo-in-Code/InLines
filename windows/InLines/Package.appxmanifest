@@ -10,7 +10,7 @@
        Product management > Product identity once the name is reserved (docs/APP_STORE.md); they
        are public. Version: scripts/version.py keeps the first three numbers in step, the
        fourth must stay 0 for the Store. -->
-  <Identity Name="InLines.App" Publisher="CN=InLines" Version="0.1.0.0" />
+  <Identity Name="InLines.App" Publisher="CN=InLines" Version="1.0.0.0" />
 
   <Properties>
     <DisplayName>InLines</DisplayName>
