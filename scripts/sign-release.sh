@@ -107,6 +107,10 @@ expected=$(grep -v '^#' android/signing-certificate-sha256.txt | tr -d ': \n\r' 
 command -v gh >/dev/null 2>&1 || die "Install GitHub's gh and sign in (gh auth login)."
 command -v gpg >/dev/null 2>&1 || die "Install GnuPG."
 gpg --list-secret-keys "$PGP_KEY" >/dev/null 2>&1 || die "The release key $PGP_KEY is not in this computer's GnuPG."
+# Let GnuPG ask for the passphrase in this terminal: without GPG_TTY its prompt may never show,
+# and signing stops with "Operation cancelled".
+if [ -z "${GPG_TTY:-}" ] && tty -s; then GPG_TTY=$(tty); export GPG_TTY; fi
+gpg-connect-agent updatestartuptty /bye >/dev/null 2>&1 || true
 if command -v sha256sum >/dev/null 2>&1; then sha() { sha256sum "$@"; }; else sha() { shasum -a 256 "$@"; }; fi
 
 work="$PWD/release-signing/$version"
@@ -130,9 +134,11 @@ fi
 echo "   Signed with InLines' key: $got"
 
 echo
-echo "3. Signing the checksum list with the Solo-in-Code release key (gpg asks for its passphrase) ..."
+echo "3. Signing the checksum list with the Solo-in-Code release key (gpg asks for its passphrase:"
+echo "   SeedLock's release key, $PGP_KEY, not SaveKey for Desktop's) ..."
 (cd "$work" && rm -f SHA256SUMS && sha InLines-* > SHA256SUMS && cat SHA256SUMS)
-gpg --local-user "$PGP_KEY" --armor --detach-sign --output "$work/SHA256SUMS.asc" "$work/SHA256SUMS"
+gpg --local-user "$PGP_KEY" --armor --detach-sign --output "$work/SHA256SUMS.asc" "$work/SHA256SUMS" ||
+    die "GnuPG did not sign (wrong passphrase, or its prompt was closed): nothing uploaded. Move $work away and run this again."
 gpg --verify "$work/SHA256SUMS.asc" "$work/SHA256SUMS"
 
 echo

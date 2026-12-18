@@ -106,7 +106,8 @@ of a container: set `APKSIGNER` to its `apksigner` and `KEYTOOL` to `keytool`.
 
    It downloads the draft and checks it, signs the APK (`apksigner` asks for the
    Android key's password), signs `SHA256SUMS` (`gpg` asks for the release
-   key's passphrase), and uploads `InLines-1.2.0-android.apk`, `SHA256SUMS` and
+   key's passphrase: SeedLock's release key, which also has the Solo-in-Code
+   name; not SaveKey for Desktop's key, which is a different one), and uploads `InLines-1.2.0-android.apk`, `SHA256SUMS` and
    `SHA256SUMS.asc` to the draft. Its working folder, `release-signing/`, is
    never committed; delete it afterwards.
 8. Open the draft on the *Releases* page, check it, and press **Publish**. A
