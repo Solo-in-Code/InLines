@@ -14,8 +14,9 @@ public sealed class DevicesPage
 {
     private readonly MainWindow _w;
     /// <summary>Kept between refreshes, so typing a name is never interrupted.</summary>
-    private readonly TextBox _name = new() { MinWidth = 220 };
-    private bool _nameLoaded;
+    private readonly TextBox _name = new() { MinWidth = 240 };
+    /// <summary>The name is shown as text with a pencil; the pencil opens the box (as on Linux).</summary>
+    private bool _editing;
 
     public DevicesPage(MainWindow w)
     {
@@ -23,6 +24,11 @@ public sealed class DevicesPage
         _name.KeyDown += (_, e) =>
         {
             if (e.Key == Windows.System.VirtualKey.Enter) SaveName();
+            if (e.Key == Windows.System.VirtualKey.Escape)
+            {
+                _editing = false;
+                _w.Rebuild();
+            }
         };
     }
 
@@ -31,33 +37,46 @@ public sealed class DevicesPage
     private void SaveName()
     {
         var t = _name.Text.Trim();
+        _editing = false;
         if (t.Length > 0) _ = Node.Do(n => n.SetDeviceName(t));
+        _w.Rebuild();
     }
 
     public UIElement Build(Snapshot s)
     {
         var page = new StackPanel();
-        if (!_nameLoaded || _name.FocusState == FocusState.Unfocused)
+        UIElement nameRow;
+        if (_editing)
         {
-            _name.Text = s.DeviceName;
-            _nameLoaded = true;
+            if (_name.Parent is Panel old) old.Children.Remove(_name);
+            Ui.Flat(_name);
+            var box = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
+            box.Children.Add(_name);
+            box.Children.Add(Ui.IconButton(Ui.IconCheck, L.Tr("Save"), SaveName));
+            nameRow = Ui.Row(L.Tr("Device name"), null, null, box);
         }
-        if (_name.Parent is Panel old) old.Children.Remove(_name);
-        var apply = new Button { Content = L.Tr("Save") };
-        apply.Click += (_, _) => SaveName();
-        var nameBox = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        nameBox.Children.Add(_name);
-        nameBox.Children.Add(apply);
+        else
+        {
+            nameRow = Ui.Property(L.Tr("Device name"), s.DeviceName,
+                Ui.IconButton(Ui.IconEdit, L.Tr("Device name"), () =>
+                {
+                    _name.Text = s.DeviceName;
+                    _editing = true;
+                    _w.Rebuild();
+                    _name.Focus(FocusState.Programmatic);
+                    _name.SelectAll();
+                }));
+        }
         page.Children.Add(Ui.Group(L.Tr("This device"), null,
-            Ui.Row(L.Tr("Device name"), null, null, nameBox),
-            Ui.Row(L.Tr("Device ID"), s.DeviceId, null,
+            nameRow,
+            Ui.Property(L.Tr("Device ID"), s.DeviceId,
                 Ui.IconButton(Ui.IconCopy, L.Tr("Copy"), () =>
                 {
                     Ui.Copy(s.DeviceId);
                     _w.ShowNotice(L.Tr("Device ID copied"));
-                }), selectable: true, mono: true),
-            Ui.Row(L.Tr("Reachable at"), s.Addresses.Count == 0 ? L.Tr("Not listening") : string.Join("\n", s.Addresses),
-                null, null, selectable: true, mono: true)));
+                }), mono: true),
+            Ui.Property(L.Tr("Reachable at"), s.Addresses.Count == 0 ? L.Tr("Not listening") : string.Join("\n", s.Addresses),
+                null, mono: s.Addresses.Count > 0)));
 
         page.Children.Add(Ui.Group(L.Tr("Pair a device"),
             L.Tr("Show the code on one device and scan it with the other. A code works once and expires in 15 minutes."),

@@ -18,7 +18,24 @@ public sealed class SettingsPage
     private const string Repo = "https://github.com/Solo-in-Code/InLines";
     private readonly MainWindow _w;
 
-    public SettingsPage(MainWindow w) => _w = w;
+    /// <summary>Kept between refreshes, so typing a port is never interrupted.</summary>
+    private readonly TextBox _port = new() { Width = 84, TextAlignment = TextAlignment.Right };
+    private Action<int>? _savePort;
+
+    public SettingsPage(MainWindow w)
+    {
+        _w = w;
+        _port.KeyDown += (_, e) =>
+        {
+            if (e.Key == Windows.System.VirtualKey.Enter) CommitPort();
+        };
+        _port.LostFocus += (_, _) => CommitPort();
+    }
+
+    private void CommitPort()
+    {
+        if (int.TryParse(_port.Text.Trim(), out var p)) _savePort?.Invoke(Math.Clamp(p, 1024, 65535));
+    }
 
     private static NodeService Node => NodeService.Instance;
 
@@ -49,47 +66,33 @@ public sealed class SettingsPage
             current = changed;
             _ = Node.Do(n => n.SetSettings(changed));
         }
-        var port = new NumberBox
+        var port = Math.Max((int)s.listenPort, 1024);
+        _savePort = p =>
         {
-            Value = Math.Max((int)s.listenPort, 1024),
-            Minimum = 1024,
-            Maximum = 65535,
-            SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact,
-            MinWidth = 120,
+            _port.Text = p.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if ((ushort)p != current.listenPort) Save(current with { listenPort = (ushort)p });
         };
-        port.ValueChanged += (_, e) =>
-        {
-            if (!double.IsNaN(e.NewValue) && (ushort)e.NewValue != current.listenPort)
-                Save(current with { listenPort = (ushort)e.NewValue });
-        };
+        if (_port.FocusState == FocusState.Unfocused)
+            _port.Text = port.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Ui.Flat(_port);
         page.Children.Add(Ui.Group(L.Tr("Network"), L.Tr("Changes apply after restarting InLines."),
             Ui.Row(L.Tr("Accept incoming connections"),
                 snap.Port is ushort p ? L.Trf("Port %1$d", p) : L.Tr("Not listening"), null,
                 Ui.Switch(s.listen, on => Save(current with { listen = on }))),
             Ui.Row(L.Tr("Find paired devices on this network"), L.Tr("Rotating tags only your paired devices recognise"), null,
                 Ui.Switch(s.discovery, on => Save(current with { discovery = on }))),
-            Ui.Row(L.Tr("Port"), null, null, port)));
+            Ui.Row(L.Tr("Port"), null, null, Ui.Stepper(L.Tr("Port"), port, 1024, 65535, p => _savePort(p), _port))));
 
-        var keep = new NumberBox
-        {
-            Value = s.versionsToKeep,
-            Minimum = 1,
-            Maximum = 100,
-            SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact,
-            MinWidth = 120,
-        };
-        keep.ValueChanged += (_, e) =>
-        {
-            if (!double.IsNaN(e.NewValue) && (uint)e.NewValue != current.versionsToKeep)
-                Save(current with { versionsToKeep = (uint)e.NewValue });
-        };
         page.Children.Add(Ui.Group(L.Tr("Files"), null,
-            Ui.Row(L.Tr("Versions kept per database"), null, null, keep),
+            Ui.Row(L.Tr("Versions kept per database"), null, null,
+                Ui.Stepper(L.Tr("Versions kept per database"), (int)s.versionsToKeep, 1, 100,
+                    v => Save(current with { versionsToKeep = (uint)v }))),
             Ui.Row(L.Tr("Apply deletions from other devices"), L.Tr("Deleted databases are always kept in the history"), null,
                 Ui.Switch(s.propagateDeletes, on => Save(current with { propagateDeletes = on })))));
 
         // Display
-        var looks = new ComboBox { MinWidth = 160 };
+        var looks = new ComboBox();
+        Ui.Flat(looks);
         foreach (var t in new[] { L.Tr("Automatic"), L.Tr("Light"), L.Tr("Dark") }) looks.Items.Add(t);
         looks.SelectedIndex = (int)prefs.Appearance;
         looks.SelectionChanged += (_, _) =>
@@ -112,7 +115,8 @@ public sealed class SettingsPage
 
         // Language: applies at once (every text is looked up when a page is built).
         var codes = new string?[] { null }.Concat(L.Supported).ToArray();
-        var langs = new ComboBox { MinWidth = 200 };
+        var langs = new ComboBox();
+        Ui.Flat(langs);
         foreach (var c in codes) langs.Items.Add(c is null ? L.Tr("Same as system") : L.DisplayName(c));
         langs.SelectedIndex = Math.Max(0, Array.IndexOf(codes, prefs.Language));
         langs.SelectionChanged += (_, _) =>
@@ -133,10 +137,10 @@ public sealed class SettingsPage
         page.Children.Add(Ui.Group(L.Tr("Security"),
             L.Tr("InLines never sees your KeePass master password. It moves your encrypted databases directly between your own devices, without any server.")
             + "\n\n" + L.Tr("InLines keeps its keys encrypted for your Windows account (DPAPI)."),
-            Ui.Row(L.Tr("Key exchange"), sec.keyExchange),
-            Ui.Row(L.Tr("Device identity"), sec.signatures),
-            Ui.Row(L.Tr("Encryption"), sec.ciphers),
-            Ui.Row(L.Tr("Local state"), $"{sec.atRest} (DPAPI)")));
+            Ui.Property(L.Tr("Key exchange"), sec.keyExchange),
+            Ui.Property(L.Tr("Device identity"), sec.signatures),
+            Ui.Property(L.Tr("Encryption"), sec.ciphers),
+            Ui.Property(L.Tr("Local state"), $"{sec.atRest} (DPAPI)")));
 
         // About
         page.Children.Add(Ui.Group(L.Tr("About"), null,

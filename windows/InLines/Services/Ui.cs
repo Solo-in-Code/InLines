@@ -19,8 +19,9 @@ using Windows.Storage.Streams;
 namespace InLines.Services;
 
 /// <summary>
-/// The SaveKey look in WinUI: grouped rounded lists with a small heading and a note under them,
-/// orange icon tiles, accent-coloured action rows (built in code, like the Linux app's pages).
+/// The SaveKey look in WinUI, as the Linux app draws it: groups with a heading and a note under it,
+/// then a rounded list; orange icon tiles, accent-coloured action rows, green switches, − and +
+/// buttons for numbers (built in code, like the Linux app's pages).
 /// </summary>
 public static class Ui
 {
@@ -30,7 +31,8 @@ public static class Ui
     public const string IconLock = "", IconDevices = "", IconSettings = "",
         IconFolder = "", IconHistory = "", IconWarning = "", IconCopy = "",
         IconPaste = "", IconQr = "", IconChevronDown = "", IconChevronUp = "",
-        IconDocument = "", IconCode = "", IconShield = "", IconAdd = "";
+        IconDocument = "", IconCode = "", IconShield = "", IconAdd = "",
+        IconRemove = "\uE738", IconEdit = "\uE70F", IconCheck = "\uE73E";
 
     public static FontIcon Icon(string glyph, double size = 16, Brush? brush = null)
     {
@@ -81,57 +83,55 @@ public static class Ui
         return t;
     }
 
-    /// <summary>One group: a heading, a rounded list of rows, a note under it.</summary>
+    /// <summary>One group, as libadwaita draws it: a heading, a note under it, then a rounded list.</summary>
     public static StackPanel Group(string? title, string? note, params UIElement[] rows)
     {
-        var outer = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 22) };
+        var outer = new StackPanel { Spacing = 6, Margin = new Thickness(0, 0, 0, 24) };
         if (title is not null)
         {
-            var h = Text(title.ToUpper(System.Globalization.CultureInfo.CurrentCulture), secondary: true, size: 12);
-            h.Margin = new Thickness(14, 0, 0, 0);
-            h.CharacterSpacing = 40;
+            var h = Text(title, size: 15, bold: true);
+            h.Margin = new Thickness(4, 0, 0, 0);
             outer.Children.Add(h);
+        }
+        if (note is not null)
+        {
+            var n = Text(note, secondary: true, size: 13);
+            n.Margin = new Thickness(4, 0, 4, 6);
+            outer.Children.Add(n);
         }
         if (rows.Length > 0)
         {
             var list = new StackPanel();
             for (var i = 0; i < rows.Length; i++)
             {
-                if (i > 0)
-                    list.Children.Add(new Rectangle { Height = 1, Fill = Theme.Brush(Theme.P.Line), Margin = new Thickness(54, 0, 0, 0) });
+                if (i > 0) list.Children.Add(new Rectangle { Height = 1, Fill = Theme.Brush(Theme.P.Line) });
                 list.Children.Add(rows[i]);
             }
             outer.Children.Add(new Border
             {
-                CornerRadius = new CornerRadius(10),
+                CornerRadius = new CornerRadius(18),
                 Background = Theme.Brush(Theme.P.Row),
                 Child = list,
             });
         }
-        if (note is not null)
-        {
-            var n = Text(note, secondary: true, size: 12);
-            n.Margin = new Thickness(14, 0, 14, 0);
-            outer.Children.Add(n);
-        }
         return outer;
     }
 
-    /// <summary>A row: something on the left, title and subtitle, something on the right.</summary>
+    /// <summary>A row: something on the left (if any), title and subtitle, something on the right.</summary>
     public static Grid Row(string title, string? subtitle = null, UIElement? prefix = null, UIElement? suffix = null,
         Windows.UI.Color? titleColor = null, bool selectable = false, bool mono = false)
     {
-        var g = new Grid { Padding = new Thickness(12, 9, 12, 9), MinHeight = 48, ColumnSpacing = 10 };
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(32) });
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var g = new Grid { Padding = new Thickness(14, 10, 14, 10), MinHeight = 52, ColumnSpacing = 12 };
+        var col = 0;
         if (prefix is FrameworkElement pf)
         {
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(32) });
             pf.HorizontalAlignment = HorizontalAlignment.Center;
             pf.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(pf, 0);
+            Grid.SetColumn(pf, col++);
             g.Children.Add(pf);
         }
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 2 };
         var t = Text(title);
         if (titleColor is Windows.UI.Color c) t.Foreground = Theme.Brush(c);
@@ -143,15 +143,115 @@ public static class Ui
             if (mono) s.FontFamily = new FontFamily("Cascadia Mono,Consolas");
             texts.Children.Add(s);
         }
-        Grid.SetColumn(texts, 1);
+        Grid.SetColumn(texts, col++);
         g.Children.Add(texts);
         if (suffix is FrameworkElement sf)
         {
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             sf.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(sf, 2);
+            Grid.SetColumn(sf, col);
             g.Children.Add(sf);
         }
         return g;
+    }
+
+    /// <summary>A value under a small title (libadwaita's "property" rows): Device ID, Security…</summary>
+    public static Grid Property(string title, string value, UIElement? suffix = null, bool mono = false)
+    {
+        var g = new Grid { Padding = new Thickness(14, 10, 14, 10), MinHeight = 52, ColumnSpacing = 12 };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Spacing = 3 };
+        texts.Children.Add(Text(title, secondary: true, size: 12));
+        var v = Text(value);
+        v.IsTextSelectionEnabled = true;
+        if (mono) v.FontFamily = new FontFamily("Cascadia Mono,Consolas");
+        texts.Children.Add(v);
+        g.Children.Add(texts);
+        if (suffix is FrameworkElement sf)
+        {
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            sf.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(sf, 1);
+            g.Children.Add(sf);
+        }
+        return g;
+    }
+
+    /// <summary>A small round button with a symbol, as the − and + of libadwaita's number rows.</summary>
+    public static Button RoundButton(string glyph, string tooltip, bool enabled, Action click)
+    {
+        var b = new Button
+        {
+            Content = Icon(glyph, 12, Theme.Brush(Theme.P.Text)),
+            Width = 34,
+            Height = 34,
+            Padding = new Thickness(0),
+            CornerRadius = new CornerRadius(17),
+            BorderThickness = new Thickness(0),
+            Background = Theme.Brush(Tint(0x1A)),
+            IsEnabled = enabled,
+        };
+        ToolTipService.SetToolTip(b, tooltip);
+        b.Click += (_, _) => click();
+        return b;
+    }
+
+    /// <summary>
+    /// A number with − and + (Versions kept per database). With <paramref name="field"/>, the
+    /// number can also be typed (Port), as in the Linux app.
+    /// </summary>
+    public static StackPanel Stepper(string title, int value, int min, int max, Action<int> changed, TextBox? field = null)
+    {
+        var p = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
+        if (field is not null)
+        {
+            if (field.Parent is Panel old) old.Children.Remove(field);
+            p.Children.Add(field);
+        }
+        else
+        {
+            var t = Text(value.ToString(System.Globalization.CultureInfo.InvariantCulture), wrap: false);
+            t.VerticalAlignment = VerticalAlignment.Center;
+            t.Margin = new Thickness(0, 0, 4, 0);
+            p.Children.Add(t);
+        }
+        p.Children.Add(RoundButton(IconRemove, title, value > min, () => changed(Math.Max(min, value - 1))));
+        p.Children.Add(RoundButton(IconAdd, title, value < max, () => changed(Math.Min(max, value + 1))));
+        return p;
+    }
+
+    /// <summary>A text box in the row's colours (device name, port), without Windows' box look.</summary>
+    public static void Flat(TextBox box)
+    {
+        box.Background = Theme.Brush(Tint(0x14));
+        box.Foreground = Theme.Brush(Theme.P.Text);
+        box.BorderThickness = new Thickness(0);
+        box.CornerRadius = new CornerRadius(8);
+        box.Resources["TextControlBackgroundPointerOver"] = Theme.Brush(Tint(0x1F));
+        box.Resources["TextControlBackgroundFocused"] = Theme.Brush(Tint(0x1F));
+        box.Resources["TextControlForegroundFocused"] = Theme.Brush(Theme.P.Text);
+        box.Resources["TextControlForegroundPointerOver"] = Theme.Brush(Theme.P.Text);
+        box.Resources["TextControlBorderBrushFocused"] = Theme.Brush(Theme.P.Accent);
+    }
+
+    /// <summary>A drop-down shown as its value and a small arrow (Appearance, Language), as on Linux.</summary>
+    public static void Flat(ComboBox box)
+    {
+        box.Background = Theme.Transparent;
+        box.BorderThickness = new Thickness(0);
+        box.Foreground = Theme.Brush(Theme.P.Text);
+        box.Resources["ComboBoxBackgroundPointerOver"] = Theme.Brush(Tint(0x14));
+        box.Resources["ComboBoxBackgroundPressed"] = Theme.Brush(Tint(0x1F));
+        box.Resources["ComboBoxBorderBrushPointerOver"] = Theme.Transparent;
+        box.Resources["ComboBoxBorderBrushPressed"] = Theme.Transparent;
+        box.Resources["ComboBoxForegroundPointerOver"] = Theme.Brush(Theme.P.Text);
+    }
+
+    /// <summary>The text colour at a given opacity: the light tints libadwaita uses for buttons.</summary>
+    private static Windows.UI.Color Tint(byte alpha)
+    {
+        var t = Theme.P.Text;
+        return Windows.UI.Color.FromArgb(alpha, t.R, t.G, t.B);
     }
 
     /// <summary>A row that works as a button: accent text, or red for destructive actions.</summary>
@@ -194,39 +294,69 @@ public static class Ui
         return b;
     }
 
+    /// <summary>
+    /// A switch in SaveKey's colours: green with a white knob when on, grey with a white knob
+    /// when off, as on Linux, the Mac and the phones. Set on the switch itself: WinUI's own
+    /// switch takes the accent colour otherwise.
+    /// </summary>
     public static ToggleSwitch Switch(bool on, Action<bool> changed)
     {
         var s = new ToggleSwitch { IsOn = on, OnContent = "", OffContent = "", MinWidth = 0 };
+        var green = Theme.P.Green;
+        var white = Microsoft.UI.Colors.White;
+        void Set(string key, Windows.UI.Color c) => s.Resources[key] = Theme.Brush(c);
+        foreach (var state in new[] { "", "PointerOver", "Pressed" })
+        {
+            Set("ToggleSwitchFillOn" + state, green);
+            Set("ToggleSwitchStrokeOn" + state, green);
+            Set("ToggleSwitchKnobFillOn" + state, white);
+            Set("ToggleSwitchFillOff" + state, Tint(state == "" ? (byte)0x33 : (byte)0x40));
+            Set("ToggleSwitchStrokeOff" + state, Microsoft.UI.Colors.Transparent);
+            Set("ToggleSwitchKnobFillOff" + state, white);
+        }
         s.Toggled += (_, _) => changed(s.IsOn);
         return s;
     }
 
-    /// <summary>A wide rounded button with a bold title and a small line under it.</summary>
+    /// <summary>A wide rounded button with a bold title and a small line under it (New vault).</summary>
     public static Button TwoLineButton(string title, string subtitle, bool suggested, Action click)
     {
-        var text = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Center };
-        var t = Text(title, bold: true);
-        var s = Text(subtitle, size: 12);
-        t.HorizontalAlignment = s.HorizontalAlignment = HorizontalAlignment.Center;
-        t.TextAlignment = s.TextAlignment = TextAlignment.Center;
-        if (suggested)
+        var fg = suggested ? Microsoft.UI.Colors.White : Theme.P.Text;
+        var t = new TextBlock
         {
-            t.Foreground = s.Foreground = Theme.Brush(Microsoft.UI.Colors.White);
-        }
-        else
+            Text = title, FontSize = 14, FontWeight = FontWeights.SemiBold,
+            Foreground = Theme.Brush(fg), TextAlignment = TextAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        var st = new TextBlock
         {
-            t.Foreground = Theme.Brush(Theme.P.Accent);
-            s.Foreground = Theme.Brush(Theme.P.Secondary);
-        }
+            Text = subtitle, FontSize = 12, Opacity = 0.85,
+            Foreground = Theme.Brush(fg), TextAlignment = TextAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        var text = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(t);
+        text.Children.Add(st);
+        var bg = suggested ? Theme.P.Accent : Tint(0x1A);
         var b = new Button
         {
             Content = text,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            Padding = new Thickness(12, 10, 12, 10),
-            CornerRadius = new CornerRadius(10),
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            MinHeight = 58,
+            Padding = new Thickness(18, 10, 18, 10),
+            CornerRadius = new CornerRadius(18),
             BorderThickness = new Thickness(0),
-            Background = Theme.Brush(suggested ? Theme.P.Accent : Theme.P.Row),
+            Background = Theme.Brush(bg),
+            Foreground = Theme.Brush(fg),
         };
+        // Keep the colours when the pointer is over it or it is pressed.
+        var hover = suggested ? Windows.UI.Color.FromArgb(0xFF, (byte)(bg.R * 0.9), (byte)(bg.G * 0.9), (byte)(bg.B * 0.9)) : Tint(0x26);
+        b.Resources["ButtonBackgroundPointerOver"] = Theme.Brush(hover);
+        b.Resources["ButtonBackgroundPressed"] = Theme.Brush(hover);
+        b.Resources["ButtonForegroundPointerOver"] = Theme.Brush(fg);
+        b.Resources["ButtonForegroundPressed"] = Theme.Brush(fg);
         b.Click += (_, _) => click();
         return b;
     }
