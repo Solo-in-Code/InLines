@@ -1096,7 +1096,7 @@ dependencies = [
 
 [[package]]
 name = "inlines-cli"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "inlines-core",
  "tokio",
@@ -1106,7 +1106,7 @@ dependencies = [
 
 [[package]]
 name = "inlines-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "aws-lc-rs",
  "data-encoding",
@@ -1127,7 +1127,7 @@ dependencies = [
 
 [[package]]
 name = "inlines-ffi"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "data-encoding",
  "inlines-core",
@@ -1139,7 +1139,7 @@ dependencies = [
 
 [[package]]
 name = "inlines-gtk"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "async-channel",
  "gtk4",

@@ -6,6 +6,8 @@ page on GitHub shows its section from here.
 
 ## Unreleased
 
+## 1.0.0
+
 The first release: InLines keeps KeePass databases (`.kdbx`) identical on your
 own devices, directly between them, with no server or account.
 
@@ -38,8 +40,9 @@ own devices, directly between them, with no server or account.
 - Background sync when iOS allows it, and for about half a minute after leaving.
 
 ### Mac
-- Stays in the menu bar. *New vault* inside an InLines Vaults folder you choose
-  once, or in any folder.
+- Laid out like the Linux app. Stays in the menu bar and starts at login
+  (*Settings › Synchronize in the background*). *New vault* inside an InLines
+  Vaults folder you choose once, or in any folder.
 
 ### Linux
 - Universal package (Arch, Debian, Ubuntu, Fedora, openSUSE…) and Flatpak;
