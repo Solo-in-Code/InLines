@@ -37,6 +37,11 @@ Lines project must use another name and icon (see [`Branding/README.md`](../Bran
 
 ## Microsoft Store (`windows/`)
 
+**On hold (December 2026):** Partner Center asks for personal identity
+documents, as Google Play does, so InLines for Windows is published on GitHub
+only for now. The Store package can still be built (`-p:InLinesStore=true`;
+the Windows workflow no longer builds it) and the steps below stay for later.
+
 The Store app is the Windows app packaged as MSIX (`-p:InLinesStore=true`):
 Microsoft signs it, so Smart App Control lets it run, and the Store keeps it
 up to date. The GitHub zips stay as they are, unsigned.
@@ -58,10 +63,11 @@ up to date. The GitHub zips stay as they are, unsigned.
 
 ### Each version: the upload files
 
-Every run of the Windows workflow (and of the Release workflow, from a
-`v<version>` tag) keeps the artifact **`inlines-windows-store`**: two files,
-`InLines_<version>.0_x64.msixupload` and `…_arm64.msixupload`. Take them from
-the run of the release tag, so the Store version is the GitHub version.
+Build both packages on Windows from the release tag, so the Store version is
+the GitHub version (`dotnet build windows/InLines/InLines.csproj -c Release
+-p:Platform=x64 -r win-x64 -p:InLinesStore=true`, then the same with ARM64 and
+`win-arm64`): `dist/store/` then holds
+`InLines_<version>.0_x64.msixupload` and `…_arm64.msixupload`.
 
 ### Each version: the submission
 

@@ -2,8 +2,8 @@
   <!--
     InLines for Windows: WinUI 3 on .NET 10 and the Windows App SDK, unpackaged and
     self-contained (no MSIX, no installer needed: unzip and run).
-    With -p:InLinesStore=true it is the Microsoft Store package instead (MSIX, signed by the
-    Store; see docs/APP_STORE.md).
+    With -p:InLinesStore=true it is a Microsoft Store package instead (MSIX, signed by the
+    Store). Not used for now: InLines for Windows is on GitHub only (docs/APP_STORE.md).
     Run ..\build-core.ps1 first: it builds inlines_ffi.dll (the Rust core) for x64 and ARM64.
     The C# bindings (Generated\InLinesCore.cs) and texts (Generated\Strings.cs) are committed.
   -->

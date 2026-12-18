@@ -56,10 +56,11 @@ to the one that asked (for example an engine change for Desktop is an issue in S
 - **Windows:** WinUI 3, .NET 10, Windows App SDK 2, unpackaged and self-contained; pages built in
   code like the Linux app's (`windows/InLines/Pages/`); texts via `L.Tr` from
   `Generated/Strings.cs`; C# bindings committed in `Generated/InLinesCore.cs`
-  (`windows/build-core.ps1 -Bindings`; CI fails if stale). `-p:InLinesStore=true` builds the
-  Microsoft Store package instead (MSIX, Store-signed, startup task instead of the Run key); the
-  GitHub zips are unsigned, so Smart App Control blocks them (said in the README and release
-  notes). Store steps: `docs/APP_STORE.md`.
+  (`windows/build-core.ps1 -Bindings`; CI fails if stale). Published on GitHub only: the
+  Microsoft Store is on hold (it asks for identity documents, like Google Play). The zips are
+  unsigned, so Smart App Control blocks them (said in the README and release notes).
+  `-p:InLinesStore=true` still builds a Store package (MSIX, startup task instead of the Run
+  key), not built in CI; steps for later in `docs/APP_STORE.md`.
 
 ## Working agreements
 
@@ -72,8 +73,7 @@ to the one that asked (for example an engine change for Desktop is an issue in S
   downloads. Android: `inlines-android-test-apk`; Linux: `inlines-linux-x86_64` (universal package
   for every distribution, Arch included) and `inlines-linux-flatpak`; Apple: `InLines-mac.zip` and
   `InLines-unsigned.ipa`; Windows: `InLines-windows-x64.zip` and `InLines-windows-arm64.zip` (these
-  four are uploaded as they are, `archive: false`, so they download without an extra zip around them)
-  and `inlines-windows-store` (the two `.msixupload` files for Partner Center).
+  four are uploaded as they are, `archive: false`, so they download without an extra zip around them).
 - **Releases**: `python3 scripts/version.py set <version>` and a `CHANGELOG.md` section, then a
   `v<version>` tag; the Release workflow builds a draft GitHub release (APK unsigned). The owner
   signs it on their own computer with `scripts/sign-release.sh` (Android key; `SHA256SUMS` with the

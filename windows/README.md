@@ -16,25 +16,11 @@ The zip is not signed with a code-signing certificate:
 
 * While **Smart App Control** is on (*Windows Security › App & browser
   control › Smart App Control*), Windows blocks it and offers no way to open
-  it anyway. Turn Smart App Control off to run it, or get InLines from the
-  **Microsoft Store** instead, where Microsoft signs it.
+  it anyway: turn Smart App Control off to run InLines.
 * Otherwise SmartScreen may say *Windows protected your PC* the first time:
   choose *More info › Run anyway*.
 
 Check the download first (README, *Checking a download*).
-
-### Microsoft Store
-
-The Store app is the same app as an MSIX package, signed by Microsoft. It
-updates itself and starts at sign-in through the package's startup task
-(*Settings › Apps › Startup* lists it). It is built with
-`-p:InLinesStore=true` (see `.github/workflows/windows.yml`); publishing it is
-described in [`docs/APP_STORE.md`](../docs/APP_STORE.md#microsoft-store-windows).
-
-To remove it: in InLines, turn off *Settings › Background* (which removes it
-from start at sign-in), quit it from its icon in the notification area, and
-delete its folder. Its data is in `%LOCALAPPDATA%\InLines`; your vaults stay
-where they are.
 
 ## What it does
 
