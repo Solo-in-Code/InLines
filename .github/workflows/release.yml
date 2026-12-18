@@ -121,7 +121,7 @@ jobs:
           - **Linux:** `InLines-…-linux-x86_64.tar.gz` (any distribution: unpack and run `install.sh`) or `InLines-…-x86_64.flatpak` (`flatpak install --user`)
           - **Mac:** `InLines-…-mac.zip` (macOS 14+; right-click › Open the first time)
           - **iPhone and iPad:** `InLines-…-iphone-unsigned.ipa`, to sign yourself, or build it with Xcode (see `apple/README.md`)
-          - **Windows 10 and 11:** `InLines-…-windows-x64.zip` (most PCs) or `InLines-…-windows-arm64.zip` (ARM PCs such as Copilot+ PCs): unpack it anywhere and run `InLines.exe`. These zips are not signed: Windows blocks them while **Smart App Control** is on (*Windows Security › App & browser control*); turn it off to run InLines, or get it from the **Microsoft Store**, where Microsoft signs it. Without Smart App Control, SmartScreen may ask the first time (*More info › Run anyway*)
+          - **Windows 10 and 11:** `InLines-…-windows-x64.zip` (most PCs) or `InLines-…-windows-arm64.zip` (ARM PCs such as Copilot+ PCs): unpack it anywhere and run `InLines.exe`. These zips are not signed: Windows blocks them while **Smart App Control** is on (*Windows Security › App & browser control*); turn it off to run InLines. Without Smart App Control, SmartScreen may ask the first time (*More info › Run anyway*)
 
           ### Checking a download
           `SHA256SUMS` is signed with the Solo-in-Code release key (the key of SeedLock's releases too), fingerprint `E435 21D9 44AE 9BAA 9FB2  D11D 08B6 5FB6 5CB1 D806`, also on keys.openpgp.org:

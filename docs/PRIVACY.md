@@ -32,7 +32,7 @@ Nothing is sent anywhere else.
 
 ## App stores
 
-If you install InLines from an app store (Microsoft Store, App Store), the
+If you install InLines from an app store, the
 store itself may collect data under its own policy, such as the download and
 crash reports you allow in your system settings. InLines does not receive
 that data.
