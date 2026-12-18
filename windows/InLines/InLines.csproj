@@ -23,6 +23,9 @@
     <WindowsPackageType>None</WindowsPackageType>
     <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
     <SelfContained>true</SelfContained>
+    <!-- Needed unpackaged too: builds InLines.pri (the compiled XAML and resources), without
+         which the window cannot load and InLines closes at start without a word. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <!-- Program.cs starts the app itself (one instance only). -->

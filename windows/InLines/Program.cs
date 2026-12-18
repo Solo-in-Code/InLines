@@ -20,9 +20,35 @@ public static class Program
     /// <summary>Started at sign-in: stay in the notification area.</summary>
     public static bool StartHidden { get; private set; }
 
+    private static string? _log;
+
+    /// <summary>
+    /// Notes a step of the start in %LOCALAPPDATA%\InLines\startup.log (written anew at each
+    /// start), so that even a start Windows cuts short shows how far it got.
+    /// </summary>
+    public static void Trace(string step)
+    {
+        try
+        {
+            if (_log is null)
+            {
+                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "InLines");
+                Directory.CreateDirectory(dir);
+                _log = Path.Combine(dir, "startup.log");
+                File.WriteAllText(_log, $"{DateTime.Now:u} InLines {typeof(Program).Assembly.GetName().Version} on {Environment.OSVersion} {RuntimeInformation.ProcessArchitecture}\n");
+            }
+            File.AppendAllText(_log, $"{DateTime.Now:HH:mm:ss.fff} {step}\n");
+        }
+        catch (Exception)
+        {
+            // A log that cannot be written must not stop InLines.
+        }
+    }
+
     [STAThread]
     public static int Main(string[] args)
     {
+        Trace("start");
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
         {
             if (e.ExceptionObject is Exception ex) Fail(ex);
@@ -45,17 +71,29 @@ public static class Program
         var main = AppInstance.FindOrRegisterForKey("InLines");
         if (!main.IsCurrent)
         {
+            Trace("already running: bringing that one forward");
             var activation = AppInstance.GetCurrent().GetActivatedEventArgs();
             Task.Run(() => main.RedirectActivationToAsync(activation).AsTask()).Wait();
             return 0;
         }
         main.Activated += (_, _) => App.Instance?.ShowWindowFromAnyThread();
+        Trace("starting WinUI");
         Application.Start(_ =>
         {
-            SynchronizationContext.SetSynchronizationContext(
-                new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
-            new App();
+            try
+            {
+                SynchronizationContext.SetSynchronizationContext(
+                    new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+                new App();
+            }
+            catch (Exception e)
+            {
+                // Inside WinUI an exception would end the process without a word.
+                Fail(e);
+                Environment.Exit(1);
+            }
         });
+        Trace("WinUI ended");
         return 0;
     }
 
@@ -63,8 +101,9 @@ public static class Program
     /// Says why InLines stopped instead of closing without a word: a message box, and the
     /// details in %LOCALAPPDATA%\InLines\startup-error.txt.
     /// </summary>
-    private static void Fail(Exception e)
+    public static void Fail(Exception e)
     {
+        Trace("failed: " + e.GetType().Name + ": " + e.Message);
         var file = "";
         try
         {
