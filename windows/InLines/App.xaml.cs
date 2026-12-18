@@ -15,18 +15,37 @@ public partial class App : Application
     {
         Instance = this;
         L.Use(Prefs.Current.Language);
+        Program.Trace("loading XAML resources");
         InitializeComponent();
+        // An exception WinUI does not handle would end InLines without a word: say it first.
+        UnhandledException += (_, e) =>
+        {
+            Program.Fail(e.Exception);
+            Environment.Exit(1);
+        };
+        Program.Trace("XAML resources loaded");
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        _window = new MainWindow();
-        if (Prefs.Current.Background) Background.SetAutostart(true);
-        NodeService.Instance.Open(_window.DispatcherQueue, () => { });
-        // Started at sign-in: stay in the notification area (only while synchronizing in the background).
-        if (!(Program.StartHidden && Prefs.Current.Background)) _window.Activate();
-        var code = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("inlines://pair?", StringComparison.Ordinal));
-        if (code is not null) _window.Join(code);
+        try
+        {
+            Program.Trace("building the window");
+            _window = new MainWindow();
+            if (Prefs.Current.Background) Background.SetAutostart(true);
+            Program.Trace("opening the core");
+            NodeService.Instance.Open(_window.DispatcherQueue, () => { });
+            // Started at sign-in: stay in the notification area (only while synchronizing in the background).
+            if (!(Program.StartHidden && Prefs.Current.Background)) _window.Activate();
+            Program.Trace(Program.StartHidden ? "started in the notification area" : "window shown");
+            var code = Environment.GetCommandLineArgs().FirstOrDefault(a => a.StartsWith("inlines://pair?", StringComparison.Ordinal));
+            if (code is not null) _window.Join(code);
+        }
+        catch (Exception e)
+        {
+            Program.Fail(e);
+            Environment.Exit(1);
+        }
     }
 
     /// <summary>InLines was started again: bring the window forward.</summary>
