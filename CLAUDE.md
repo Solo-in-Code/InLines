@@ -4,7 +4,7 @@
 Post-quantum, peer-to-peer synchronization of KeePass (`.kdbx`) files between your own devices, with
 no server or account. One Rust core (`core/`) holds every security decision; native apps for
 iPhone, iPad and Mac (SwiftUI), Android (Jetpack Compose), Linux (GTK 4 + libadwaita, Rust) and
-Windows (WinUI 3). Not finished yet (no release).
+Windows (WinUI 3). Released: v1.0.0 (18 December 2026), on GitHub Releases.
 
 ## The SaveKey family
 
@@ -17,7 +17,7 @@ attached to the session with push access).
 | SaveKey for iPhone | [SaveKey-for-Iphone](https://github.com/Solo-in-Code/SaveKey-for-Iphone) | SwiftUI app. **The reference**: complete in every feature. | Released (v1.0.0, v1.1.0) |
 | SaveKey for Android | [SaveKey-for-Android](https://github.com/Solo-in-Code/SaveKey-for-Android) | Kotlin, Jetpack Compose. Owns the shared engine (`core/`). | Released (v1.0.0, v1.1.0) |
 | SaveKey for Desktop | [SaveKey-for-Desktop](https://github.com/Solo-in-Code/SaveKey-for-Desktop) | KeePass password manager for Linux, Windows and macOS (Kotlin, Compose for Desktop), with SaveKey for Android's engine. | Released (v1.0.0) |
-| InLines | [InLines](https://github.com/Solo-in-Code/InLines) | This repository. The SaveKey apps open the files it keeps in step. | Not finished yet |
+| InLines | [InLines](https://github.com/Solo-in-Code/InLines) | This repository. The SaveKey apps open the files it keeps in step. | Released (v1.0.0) |
 
 **Parity rule.** SaveKey for iPhone is the reference. Android and Desktop follow it: same features,
 same behaviour, same words, same database files. Anything one of them is missing, can't have on its
