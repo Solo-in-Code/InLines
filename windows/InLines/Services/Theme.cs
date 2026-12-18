@@ -10,7 +10,7 @@ namespace InLines.Services;
 /// <summary>
 /// SaveKey's colours: slate #283438 and ivory in dark mode, grey and white in light mode, a blue
 /// accent, green switches, orange icon tiles (the same palette as the Linux and Apple apps). The
-/// accent and switch colours of WinUI's own controls are set in App.xaml.
+/// accent colour of WinUI's own controls is set in App.xaml; the switches get theirs in Ui.Switch.
 /// </summary>
 public sealed record Palette(
     Color Background, Color Row, Color Text, Color Secondary, Color Accent,

@@ -22,18 +22,9 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <Color x:Key="TextFillColorPrimary">#FF000000</Color>
-                    <!-- Green switches, as in SaveKey. -->
-                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#FF34C759" />
-                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FF2FB350" />
-                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#FF2A9F47" />
-                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#FF34C759" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <Color x:Key="TextFillColorPrimary">#FFFFFFF0</Color>
-                    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#FF30D158" />
-                    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FF3ADB62" />
-                    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#FF29B84D" />
-                    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#FF30D158" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
