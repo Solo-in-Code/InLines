@@ -2,6 +2,8 @@
   <!--
     InLines for Windows: WinUI 3 on .NET 10 and the Windows App SDK, unpackaged and
     self-contained (no MSIX, no installer needed: unzip and run).
+    With -p:InLinesStore=true it is the Microsoft Store package instead (MSIX, signed by the
+    Store; see docs/APP_STORE.md).
     Run ..\build-core.ps1 first: it builds inlines_ffi.dll (the Rust core) for x64 and ARM64.
     The C# bindings (Generated\InLinesCore.cs) and texts (Generated\Strings.cs) are committed.
   -->
@@ -35,6 +37,20 @@
     <Version>0.1.0</Version>
   </PropertyGroup>
 
+  <!-- The Microsoft Store package: MSIX with Package.appxmanifest, the Windows App SDK as a
+       framework the Store installs, an unsigned upload file (the Store signs it). -->
+  <PropertyGroup Condition="'$(InLinesStore)' == 'true'">
+    <WindowsPackageType>MSIX</WindowsPackageType>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <DefineConstants>$(DefineConstants);INLINES_STORE</DefineConstants>
+    <GenerateAppxPackageOnBuild>true</GenerateAppxPackageOnBuild>
+    <UapAppxPackageBuildMode>StoreUpload</UapAppxPackageBuildMode>
+    <AppxPackageSigningEnabled>false</AppxPackageSigningEnabled>
+    <AppxBundle>Never</AppxBundle>
+    <AppxSymbolPackageEnabled>false</AppxSymbolPackageEnabled>
+    <AppxPackageDir>$(MSBuildProjectDirectory)\..\..\dist\store\</AppxPackageDir>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageReference Include="QRCoder" Version="1.6.0" />
@@ -49,8 +65,10 @@
       <Link>inlines_ffi.dll</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <!-- The Store package's manifest; unused by this unpackaged build. -->
+    <!-- The Store package's manifest; unused by the unpackaged build. -->
     <None Remove="Package.appxmanifest" />
+    <AppxManifest Include="Package.appxmanifest" Condition="'$(InLinesStore)' == 'true'" />
+    <Content Include="Assets\*.png" Condition="'$(InLinesStore)' == 'true'" />
   </ItemGroup>
 
   <Target Name="CheckCore" BeforeTargets="Build">

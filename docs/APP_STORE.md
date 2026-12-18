@@ -37,7 +37,64 @@ Lines project must use another name and icon (see [`Branding/README.md`](../Bran
 
 ## Microsoft Store (`windows/`)
 
-* Replace `Identity Name/Publisher` in `Package.appxmanifest` with the values
-  from Partner Center.
-* Capabilities used: `internetClientServer`, `privateNetworkClientServer`,
-  `runFullTrust`.
+The Store app is the Windows app packaged as MSIX (`-p:InLinesStore=true`):
+Microsoft signs it, so Smart App Control lets it run, and the Store keeps it
+up to date. The GitHub zips stay as they are, unsigned.
+
+### Once: the account and the name
+
+1. Open <https://storedeveloper.microsoft.com>, choose **Get started for
+   free** › **Individual developer**, and sign in with your Microsoft account
+   (with two-step verification on). Registration is free for individuals.
+2. In Partner Center: **Apps and games › New product › MSIX or PWA app**, and
+   reserve the name **InLines** (if it is taken, tell Claude which name you
+   reserved instead).
+3. Open the app's **Product management › Product identity** page. It shows
+   three values; they are public, not secrets. Send them to Claude, or put
+   them in `windows/InLines/Package.appxmanifest`:
+   * `Package/Identity/Name` › `Identity Name="…"`
+   * `Package/Identity/Publisher` (starts with `CN=`) › `Identity Publisher="…"`
+   * `Package/Properties/PublisherDisplayName` › `<PublisherDisplayName>`
+
+### Each version: the upload files
+
+Every run of the Windows workflow (and of the Release workflow, from a
+`v<version>` tag) keeps the artifact **`inlines-windows-store`**: two files,
+`InLines_<version>.0_x64.msixupload` and `…_arm64.msixupload`. Take them from
+the run of the release tag, so the Store version is the GitHub version.
+
+### Each version: the submission
+
+In Partner Center, open InLines and start a submission (**Start update** for
+later versions):
+
+* **Pricing and availability:** Free; all markets.
+* **Properties:** category *Utilities & tools* (subcategory *Security* if
+  offered); privacy policy URL
+  <https://github.com/Solo-in-Code/InLines/blob/main/docs/PRIVACY.md>; website
+  <https://github.com/Solo-in-Code/InLines>; support contact: the repository's
+  issues page.
+* **Age ratings:** fill in the questionnaire (no user content, no purchases,
+  no sharing of personal data).
+* **Packages:** upload both `.msixupload` files.
+* **Store listings** (English first; other languages can follow):
+  * Description: *InLines keeps your KeePass databases (.kdbx) in step
+    between your own devices: directly from device to device, with no server,
+    no account and no cloud. Connections use TLS 1.3 with post-quantum key
+    exchange (ML-KEM) and devices prove who they are with Ed25519 and ML-DSA.
+    Every received database is checked before it replaces anything, and
+    earlier versions are kept. Free and open source (GPL-3.0-or-later):
+    https://github.com/Solo-in-Code/InLines*
+  * At least one screenshot (1366×768 or larger): the Vaults and Devices pages.
+  * Logo: the Store uses the package's icons.
+* **Submission options › Notes for certification:** *InLines synchronizes
+  KeePass files between the user's own paired devices. Testing pairing needs
+  a second device running InLines (Windows, Linux, Mac, iPhone or Android);
+  without one, the app can be checked on its own: create a vault and look at
+  Devices and Settings. runFullTrust: InLines is a WinUI 3 desktop app; it
+  listens for and opens TCP connections to the user's paired devices, keeps
+  running in the notification area and starts at sign-in through the
+  package's startup task.*
+* **Submit.** Certification usually takes a few days. Once InLines is live,
+  send Claude the Store link: README, the Windows README and the release notes
+  then point to it.

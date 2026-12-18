@@ -48,14 +48,16 @@ own devices, directly between them, with no server or account.
 - A command-line program for servers and NAS.
 
 ### Windows
-- Windows 10 and 11, x64 and ARM64: a zip to unpack and run, nothing to
-  install. Keeps running in the notification area after its window closes and
-  starts at sign-in; vaults in "InLines Vaults" in your user folder, or in any
-  folder.
+- Windows 10 and 11, x64 and ARM64: from the Microsoft Store, or a zip to
+  unpack and run, nothing to install. Keeps running in the notification area
+  after its window closes and starts at sign-in; vaults in "InLines Vaults" in
+  your user folder, or in any folder.
 
 ### Known limits
-- The Windows app is not signed with a code-signing certificate: the first
-  time, SmartScreen may ask (*More info › Run anyway*).
+- The Windows zip is not signed with a code-signing certificate: Windows
+  blocks it while Smart App Control is on (turn it off, or get InLines from the
+  Microsoft Store, where Microsoft signs it); otherwise SmartScreen may ask the
+  first time (*More info › Run anyway*).
 - iPhone and Mac builds are not from the App Store: the iPhone app is built
   with Xcode or signed by you (a free Apple account renews it every 7 days);
   macOS asks once before opening the Mac app.

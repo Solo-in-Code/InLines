@@ -18,7 +18,11 @@ foreach ($a in $Arch) {
     $t = $targets[$a]
     if (-not $t) { throw "Unknown architecture $a (x64 or ARM64)" }
     rustup target add $t | Out-Null
+    # The C runtime linked in (crt-static): inlines_ffi.dll then needs no Visual C++ runtime,
+    # in the zip as in the Store package.
+    $env:RUSTFLAGS = "-C target-feature=+crt-static"
     cargo build -p inlines-ffi --lib --release --locked --target $t
+    Remove-Item Env:RUSTFLAGS
     if ($LASTEXITCODE -ne 0) { throw "cargo build failed for $t" }
     $dst = "windows\InLines\native\$a"
     New-Item -ItemType Directory -Force $dst | Out-Null

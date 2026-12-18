@@ -12,9 +12,24 @@ of your choice, for example `C:\Users\you\Apps\InLines`, and run
 C++ runtime come with it. If InLines cannot start, it says why and writes the
 details to `%LOCALAPPDATA%\InLines\startup-error.txt`; `startup.log` next to it
 shows how far the last start got.
-The app is not signed with a code-signing certificate, so the first time
-SmartScreen may say *Windows protected your PC*: choose *More info › Run
-anyway*. Check the download first (README, *Checking a download*).
+The zip is not signed with a code-signing certificate:
+
+* While **Smart App Control** is on (*Windows Security › App & browser
+  control › Smart App Control*), Windows blocks it and offers no way to open
+  it anyway. Turn Smart App Control off to run it, or get InLines from the
+  **Microsoft Store** instead, where Microsoft signs it.
+* Otherwise SmartScreen may say *Windows protected your PC* the first time:
+  choose *More info › Run anyway*.
+
+Check the download first (README, *Checking a download*).
+
+### Microsoft Store
+
+The Store app is the same app as an MSIX package, signed by Microsoft. It
+updates itself and starts at sign-in through the package's startup task
+(*Settings › Apps › Startup* lists it). It is built with
+`-p:InLinesStore=true` (see `.github/workflows/windows.yml`); publishing it is
+described in [`docs/APP_STORE.md`](../docs/APP_STORE.md#microsoft-store-windows).
 
 To remove it: in InLines, turn off *Settings › Background* (which removes it
 from start at sign-in), quit it from its icon in the notification area, and
