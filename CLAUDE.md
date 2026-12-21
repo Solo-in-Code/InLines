@@ -15,7 +15,7 @@ attached to the session with push access).
 | Project | Repository | What it is | Status |
 |---|---|---|---|
 | SaveKey for iPhone | [SaveKey-for-Iphone](https://github.com/Solo-in-Code/SaveKey-for-Iphone) | SwiftUI app. **The reference**: complete in every feature. | Released (v1.0.0, v1.1.0) |
-| SaveKey for Android | [SaveKey-for-Android](https://github.com/Solo-in-Code/SaveKey-for-Android) | Kotlin, Jetpack Compose. Owns the shared engine (`core/`). | Released (v1.0.0, v1.1.0) |
+| SaveKey for Android | [SaveKey-for-Android](https://github.com/Solo-in-Code/SaveKey-for-Android) | Kotlin, Jetpack Compose. Owns the shared engine (`core/`). | Released (v1.0.0, v1.1.0, v1.2.0) |
 | SaveKey for Desktop | [SaveKey-for-Desktop](https://github.com/Solo-in-Code/SaveKey-for-Desktop) | KeePass password manager for Linux, Windows and macOS (Kotlin, Compose for Desktop), with SaveKey for Android's engine. | Released (v1.0.0, v1.0.1) |
 | InLines | [InLines](https://github.com/Solo-in-Code/InLines) | This repository. The SaveKey apps open the files it keeps in step. | Released (v1.0.0) |
 
